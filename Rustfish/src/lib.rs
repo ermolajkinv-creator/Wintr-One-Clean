@@ -9,6 +9,7 @@ pub mod movegen;
 pub mod perft;
 pub mod search;
 pub mod uci;
+pub mod partner;
 mod zobrist;
 
 pub use bitboard::Bitboard;

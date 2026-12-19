@@ -46,6 +46,18 @@ fn grade(c: &search::Comparison, played: Move, forced: bool, offer: bool) -> &'s
 }
 
 pub(crate) fn write_report(args: &str, out: &mut impl Write) -> io::Result<()> {
+    with_search(args, out, |game, m, depth| {
+        Ok(search::compare(&game.board, m, &game.previous, depth))
+    })
+}
+
+// External engines supply scores only. Legality, SAN, grading and the output
+// format stay identical for the built-in engine and for all UCI engines.
+pub(crate) fn with_search(
+    args: &str,
+    out: &mut impl Write,
+    mut compare: impl FnMut(&Game, Move, i32) -> io::Result<Option<search::Comparison>>,
+) -> io::Result<()> {
     let mut words = args.split_whitespace();
     let Some(depth @ 2..=4) = words.next().and_then(|v| v.parse::<i32>().ok()) else {
         return writeln!(out, "error|depth");
@@ -60,7 +72,7 @@ pub(crate) fn write_report(args: &str, out: &mut impl Write) -> io::Result<()> {
         };
         let b = game.board;
         let forced = game.moves.len() == 1;
-        let Some(c) = search::compare(&b, m, &game.previous, depth) else {
+        let Some(c) = compare(&game, m, depth)? else {
             return writeln!(out, "error|budget");
         };
         let best = game.san(c.best);

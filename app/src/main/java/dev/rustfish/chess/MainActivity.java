@@ -79,7 +79,12 @@ public final class MainActivity extends Activity {
     }
     private void restore(){
         int side=prefs.getInt("side",0);
-        emit("init","line",prefs.getString("line",""),"side",side,
+        JSONArray bundled=new JSONArray();
+        for(String name:new String[]{"stockfish","plentychess","reckless"}){
+            File file=new File(getApplicationInfo().nativeLibraryDir,"lib"+name+".so");
+            if(file.canExecute())bundled.put(name);
+        }
+        emit("init","engines",bundled,"line",prefs.getString("line",""),"side",side,
             "level",prefs.getInt("skill",Math.min(8,prefs.getInt("depth",3)+2)),
             "flip",prefs.getBoolean("flip",side==1),"palette",prefs.getInt("palette",0),
             "coords",prefs.getBoolean("coordinates",true));
@@ -110,12 +115,18 @@ public final class MainActivity extends Activity {
             case "init":ready=true;restore();break;
             case "engine":{
                 String op=d.getString("op"), moves=line(d);
+                String name=op.equals("snapshot")?"rustfish":d.optString("engine","rustfish");
+                if(!name.matches("rustfish|stockfish|plentychess|reckless|torch"))throw new JSONException("engine");
+                String address=name.equals("torch")?d.optString("address",""):"";
+                if(address.length()>24)throw new JSONException("endpoint");
                 String cmd="position startpos moves "+moves+"\n";
                 if(op.equals("review"))cmd="review "+(d.optInt("depth")==4?4:3)+" "+moves;
                 else if(op.equals("snapshot"))cmd+="snapshot";
-                else if(op.equals("think"))cmd+="go level "+level(d);
+                else if(op.equals("think")){
+                    cmd=name.equals("rustfish")?cmd+"go level "+level(d):"think "+level(d)+" "+moves;
+                }else if(op.equals("probe")&&!name.equals("rustfish"))cmd="probe";
                 else return;
-                execute(d.getInt("id"),cmd);break;
+                execute(d.getInt("id"),cmd,name,address);break;
             }
             case "abort":cancel();break;
             case "save":
@@ -138,14 +149,16 @@ public final class MainActivity extends Activity {
         java.lang.Process p=engine;
         if(p!=null)p.destroy();
     }
-    private void execute(int id,String cmd){
+    private void execute(int id,String cmd,String name,String address){
         cancel();
         final long token=generation;
         queue.execute(()->{
             if(token!=generation)return;
             try{
                 File exe=new File(getApplicationInfo().nativeLibraryDir,"librustfish.so");
-                java.lang.Process p=new ProcessBuilder(exe.getPath()).redirectErrorStream(true).start();
+                ProcessBuilder builder=new ProcessBuilder(exe.getPath());
+                if(!name.equals("rustfish"))builder.command(exe.getPath(),"--engine",name,address);
+                java.lang.Process p=builder.redirectErrorStream(true).start();
                 engine=p;
                 if(token!=generation)return;
                 try(OutputStream s=p.getOutputStream()){s.write((cmd+"\nquit\n").getBytes(StandardCharsets.UTF_8));}
@@ -156,13 +169,16 @@ public final class MainActivity extends Activity {
                         if(row.startsWith("info string invalid")||row.startsWith("error|"))break;
                         if(row.startsWith("info "))continue;
                         String value=row;
-                        done=value.startsWith("state|")||value.startsWith("bestmove ")||value.startsWith("done|");
+                        done=value.equals("engineok "+name)||value.startsWith("state|")||value.startsWith("bestmove ")||value.startsWith("done|");
                         runOnUiThread(()->{if(token==generation)emit("row","id",id,"text",value);});
                     }
                 }
                 if(!done||p.waitFor()!=0)throw new IOException("Incomplete report");
             }catch(Exception e){
-                runOnUiThread(()->{if(token==generation)emit("problem","id",id,"text","Проверь позицию или перезапусти Rustfish");});
+                String reason=name.equals("torch")?"Нет ответа от Torch. Проверь адрес и наличие UCI-сервиса.":
+                    name.equals("rustfish")?"Проверь позицию или перезапусти Rustfish":
+                    "Движок не ответил или вернул неверный ход. Выбери другой в настройках.";
+                runOnUiThread(()->{if(token==generation)emit("problem","id",id,"text",reason);});
             }finally{
                 if(engine!=null)engine.destroy();
                 engine=null;

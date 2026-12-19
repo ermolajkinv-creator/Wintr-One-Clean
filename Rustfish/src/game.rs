@@ -1,6 +1,7 @@
 //! Presentation and history for UCI and the Android board.
 use crate::{Board, Color, Move, Piece, generate_legal_moves, search};
 
+#[derive(Clone)]
 pub(crate) struct Game {
     pub board: Board,
     pub previous: Vec<u64>,

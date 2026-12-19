@@ -114,7 +114,7 @@ impl Budget {
     }
     fn enter(&mut self) -> bool {
         if self.left == 0
-            || (self.visited % 256 == 0
+            || (self.visited.is_multiple_of(256)
                 && self
                     .deadline
                     .is_some_and(|t| std::time::Instant::now() >= t))

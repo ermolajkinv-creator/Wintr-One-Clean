@@ -30,14 +30,39 @@ with sync_playwright() as pw:
                     if d['op']=='think':cmd+='go level '+str(d['level'])
                     if d['op']=='snapshot':cmd+='snapshot'
                     if d['op']=='review':cmd='review '+str(d['depth'])+' '+d['line']
-                    rows=subprocess.check_output([exe],input=cmd+'\nquit\n',text=True).splitlines()
+                    runner=[exe]
+                    if d.get("engine","rustfish")!="rustfish":
+                        runner += ["--engine",d["engine"],d.get("address","")]
+                        if d['op']=='probe':cmd='probe'
+                        if d['op']=='think':cmd='think '+str(d['level'])+' '+d['line']
+                    rows=subprocess.check_output(runner,input=cmd+'\nquit\n',text=True).splitlines()
                     for row in rows:
                         if not row.startswith('info '):event('row',dict(id=d['id'],text=row))
         assert not errors,errors
-    event('init',dict(line='',side=0,level=5,flip=False,palette=0,coords=True))
+    engines=['plentychess','stockfish','reckless'] if os.getenv('UCI_TEST') else []
+    init=dict(line='',side=0,level=5,flip=False,palette=0,coords=True,engines=engines)
+    event('init',init)
     flush()
     assert run("document.querySelectorAll('.man').length")==32
     snap('start')
+    tap('settings');tap('engines');snap('engines')
+    tap('chooseEngine:torch')
+    page.fill('#endpoint','1.2.3.4:80');tap('connect')
+    assert run("pending===null && activeEngine==='rustfish'")
+    page.fill('#endpoint','127.0.0.1:5000');tap('connect')
+    event('problem',dict(id=run("gen"),text="Нет связи"))
+    assert run("activeEngine==='rustfish'")
+    run('events.length=0');tap('engines');tap('dismiss')
+    for engine in engines:
+        tap('settings');tap('engines');tap('chooseEngine:'+engine);flush()
+        assert run('activeEngine')==engine
+        tap('hint');flush()
+        assert run("legal.includes(hint)")
+    if engines:
+        page.reload();event('init',init);flush()
+        assert run("activeEngine==='reckless'")
+        tap('settings');tap('engines');tap('chooseEngine:rustfish');flush()
+        print("PASS real engines, legal hints, selection persistence and Torch failure")
     tap('bots');snap('bots');tap('create')
     page.fill('#nickname','Феликс')
     run("$('level').value='2';$('level').oninput()")
@@ -65,7 +90,16 @@ with sync_playwright() as pw:
     event('response',dict(id=ask['id'],text='Тест',done=True))
     assert page.inner_text('#answer')=='Тест'
     tap('one');assert run("events.at(-1)[1].turns[0].includes('Позиция до хода')")
-    tap('stopCoach');tap('dismiss');tap('closeReview')
+    tap('stopCoach');tap('dismiss')
+    for engine in engines:
+        tap('settings');tap('engines');tap('chooseEngine:'+engine);flush()
+        assert run('activeEngine')==engine and run("report.length===7 && moves.length===7")
+        assert run("report[5].grade==='blunder' && report[6].san==='Qxf7#'")
+        tap('coach');tap('full')
+        assert run("events.at(-1)[1].turns[0].includes('Оценки '+engineName()+',')")
+        tap('stopCoach');tap('dismiss')
+        print('PASS review and prompt with',engine)
+    tap('closeReview')
     tap('bots');tap('pick:r5');tap('seat:1');tap('new');flush()
     assert run('flip && moves.length===1 && side===1')
     page.set_viewport_size(dict(width=860,height=412));snap('landscape')

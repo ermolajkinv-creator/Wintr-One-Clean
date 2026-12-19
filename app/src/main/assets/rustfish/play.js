@@ -19,7 +19,7 @@ function sheet(title,body){
  $('caption').textContent=title;$('body').innerHTML=body;
  $('modal').hidden=false;$('sheet').scrollTop=0;document.body.style.overflow='hidden'
 }
-function dismiss(){$('modal').hidden=true;document.body.style.overflow=''}
+function dismiss(){if(pending?.op==='probe')abort();$('modal').hidden=true;document.body.style.overflow=''}
 function action(k,label,i,cls='primary'){
  return '<button class="'+cls+'" data-do="'+k+'">'+(i?icon(i):'')+esc(label)+'</button>'
 }
@@ -50,7 +50,9 @@ function persist(){
 }
 function abort(){gen++;pending=null;send('abort')}
 function query(op,extra={}){
- pending={op,id:++gen};send('engine',{op,id:gen,line:moves.join(' '),level,...extra})
+ pending={op,id:++gen};
+ const engine=op==='snapshot'?'rustfish':activeEngine;
+ send('engine',{op,id:gen,line:moves.join(' '),level,engine,address:engine==='torch'?endpoint:'',...extra})
 }
 function snapshot(){selected=hint='';query('snapshot');if(fen)statusLine()}
 function loaded(value){
@@ -94,7 +96,7 @@ function resultText(){
  return 'Мат · '+(side===2?(color(fen)?'Белые победили':'Чёрные победили'):humanTurn()?'Победа бота':'Вы победили')
 }
 function statusLine(){
- $('status').textContent=focus>=0?(pending?'Разбор партии…':'Разбор партии'):pending?(pending.op==='think'?(pending.hint?'Ищу подсказку…':player.name+' думает…'):'Сверяю ход…'):
+ $('status').textContent=focus>=0?'Разбор · '+engineName()+(pending?'…':''):pending?(pending.op==='think'?(pending.hint?'Ищу подсказку…':player.name+' думает…'):'Сверяю ход…'):
  finished()?resultText():hint?'Подсказка · '+hint.slice(0,2)+' → '+hint.slice(2,4):
  (status==='check'?'Шах · ':'')+(side===2?(color(fen)?'Ход чёрных':'Ход белых'):'Ваш ход');
  $('counter').textContent=focus>=0?focus+' / '+moves.length:'Ход '+(1+Math.floor(moves.length/2))
@@ -112,7 +114,7 @@ function seatView(id,who,board){
  const name=bot?player.name:side===2?'Игрок '+(who+1):'Вы';
  const avatar=bot?portrait(player):'<span class="face" style="background:'+(who?'#778094':'#dac8a3')+'"><img alt="" src="'+path(who?'k':'K')+'"></span>';
  $(id).className='seat'+(active?' live':'');
- $(id).innerHTML='<button class="row" data-do="'+(bot?'bots':'flip')+'">'+avatar+'<div class="grow"><span class="name">'+esc(name)+'</span><small>'+(who?'Чёрные':'Белые')+(bot?' · ур. '+level:'')+'</small></div></button><span class="caps">'+captured+(balance>0?'<strong>+'+balance+'</strong>':'')+'</span>'+(active&&focus<0?'<span class="turn">Ход</span>':'')
+ $(id).innerHTML='<button class="row" data-do="'+(bot?'bots':'flip')+'">'+avatar+'<div class="grow"><span class="name">'+esc(name)+'</span><small>'+(who?'Чёрные':'Белые')+(bot?' · ур. '+level+' · '+engineName():'')+'</small></div></button><span class="caps">'+captured+(balance>0?'<strong>+'+balance+'</strong>':'')+'</span>'+(active&&focus<0?'<span class="turn">Ход</span>':'')
 }
 function arrow(m){
  let a=index(m.slice(0,2)),b=index(m.slice(2,4));
@@ -200,7 +202,7 @@ function editor(creating){
  '<label for="nickname">Имя</label><input id="nickname" maxlength="28" placeholder="Например, Снежок">'+
  '<label for="bio">Описание</label><input id="bio" maxlength="65" placeholder="Короткая подпись в списке">'+
  '<label class="spread" for="level">Сила игры <b class="accent" id="lv"></b></label><input type="range" min="1" max="8" step="1" id="level">'+
- '<small>Сложность задаёт силу поиска Rustfish. Фото хранится на устройстве.</small>'+action('saveBot','Сохранить бота','check'));
+ '<small>Сложность задаёт силу поиска '+engineName()+'. Фото хранится на устройстве.</small>'+action('saveBot','Сохранить бота','check'));
  $('nickname').value=draft.name;$('bio').value=draft.note;$('level').value=draft.level;
  $('level').oninput=()=>{draft.level=+$('level').value;$('lv').textContent=draft.level+' / 8';$('avatar').innerHTML=portrait(draft)};
  $('level').oninput()
@@ -227,8 +229,73 @@ function games(){
  sheet('История партий',(games.length?games.map((x,i)=>row('load:'+i,x.name,x.stamp+' · '+x.result+' · '+x.line.split(' ').length+' полуходов',icon('save'))).join(''):'<p>Здесь появятся последние 40 игр. Партия сохраняется при старте новой.</p>')+
  action('classic','Старые слоты и UCI','gear','secondary'))
 }
+const engineList={
+ rustfish:['Rustfish','0.5.0','RF','#b1f090'],
+ stockfish:['Stockfish','19','SF','#8ac3ff'],
+ plentychess:['PlentyChess','8.0.0','PC','#ffc777'],
+ reckless:['Reckless','0.9.0','RE','#d3acff'],
+ torch:['Torch','Внешний UCI','T','#ff957c']
+};
+let activeEngine='rustfish',bundled=[],endpoint='';
+function engineName(){return engineList[activeEngine][0]}
+function engineMenu(){
+ const tile=k=>{
+  const [name,ver,mark,color]=engineList[k],local=k!=='torch',available=bundled.includes(k);
+  const caption=local?(available?ver+' · на телефоне':'Нужна сборка ARM64'):(activeEngine===k?endpoint:'Нужен свой UCI-сервис');
+  const face='<span class="engineIcon" style="color:'+color+'">'+mark+'</span>';
+  return row('chooseEngine:'+k,name,caption,face,k===activeEngine)
+ };
+ sheet('Шахматный движок','<p>Используется для игры с ботами, подсказок и разбора партии.</p>'+
+  '<h3>Офлайн</h3><div class="list engines">'+['rustfish','stockfish','plentychess','reckless'].map(tile).join('')+'</div>'+
+  '<h3>По локальной сети</h3><div class="list engines">'+tile('torch')+'</div>'+
+  '<p class="explain">При смене движка ходы сохраняются. Оценки партии и ответ тренера будут сброшены.</p>'+
+  prefRow('credits','Об авторах и лицензиях','Версии и исходный код','save'))
+}
+function credits(){
+ sheet('Движки','<p>Rustfish 0.5.0 отвечает за правила шахмат, запись ходов и присвоение оценок. Остальные программы запускаются отдельно через UCI.</p>'+
+  '<h3>Stockfish 19</h3><p>Stockfish developers · GPLv3<br>github.com/official-stockfish/Stockfish</p>'+
+  '<h3>PlentyChess 8.0.0</h3><p>Yoshie2000 и участники · GPLv3<br>github.com/Yoshie2000/PlentyChess</p>'+
+  '<h3>Reckless 0.9.0</h3><p>Arseniy Surkov, Shahin M. Shahin, Styx · AGPLv3<br>github.com/codedeliveryservice/Reckless</p>'+
+  '<p class="explain">Лицензии и ссылки на исходники находятся в assets/rustfish/licenses внутри APK. Torch в комплект не входит.</p>'+
+  action('engines','К выбору движка','back','secondary'))
+}
+function chooseEngine(k){
+ if(pending)return notice('Дождись завершения текущего действия');
+ if(k==='torch'){
+  sheet('Подключить Torch','<p>Нужен свой сервис Torch с текстовым протоколом UCI по TCP. Обычный аккаунт Chess.com такого адреса не даёт.</p>'+
+   '<label for="endpoint">Локальный IPv4 и порт</label><input id="endpoint" placeholder="192.168.1.25:5000" maxlength="24" autocomplete="off">'+
+   '<p class="explain">Сервис получит ходы партии без шифрования. Используй только доверенную сеть. Проверим имя движка и тестовый ход.</p>'+
+   action('connect','Проверить и выбрать','check')+action('engines','Назад','back','secondary'));
+  $('endpoint').value=endpoint;return
+ }
+ if(!bundled.includes(k))return notice('Этот движок доступен на ARM64');
+ if(k===activeEngine){settings();return}
+ if(k==='rustfish')activate(k,'');else probe(k,'')
+}
+function probe(k,addr){
+ if(pending)return;
+ if(k==='torch'){
+  const [host,port]=addr.split(':'),a=host.split('.').map(Number);
+  if(!/^([0-9]{1,3}\.){3}[0-9]{1,3}:[0-9]{4,5}$/.test(addr)||a.some(n=>n>255)||+port<1024||+port>65535||
+    !(a[0]===127||a[0]===10||a[0]===192&&a[1]===168||a[0]===172&&a[1]>=16&&a[1]<32)){
+    notice('Нужен локальный IPv4 и порт 1024–65535');return
+  }
+ }
+ sheet(engineList[k][0],'<p>Проверяю связь и тестовый ход…</p>'+action('dismiss','Отмена','x','secondary'));
+ query('probe',{engine:k,address:addr,line:''});pending.target=k;pending.addr=addr
+}
+function activate(k,addr){
+ const analyzing=focus>=0,at=focus;
+ activeEngine=k;
+ if(k==='torch'){endpoint=addr;store('endpoint',addr)}
+ store('engine',k);
+ report=[];focus=-1;hint='';resetCoach();dismiss();draw();
+ if(analyzing)startReview(at);
+ else if(!humanTurn()&&!finished()){query('think');statusLine()}
+ notice('Выбран '+engineName())
+}
 function settings(){
- sheet('Настройки',prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
+ sheet('Настройки',prefRow('engines','Шахматный движок',engineName(),'bot')+prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
  prefRow('coords','Координаты',coords?'Показаны':'Скрыты','flip')+
  '<h3>Цвет доски</h3>'+palettes.map((p,i)=>row('palette:'+i,p[2],'','<span class="face" style="background:linear-gradient(45deg,'+p[0]+' 50%,'+p[1]+' 50%)"></span>',i===palette)).join('')+
  prefRow('coach','Тренер LocalMind','Промпт и настройки анализа','stats'))
@@ -251,6 +318,10 @@ function act(k,v){
  if(pending&&pending.op==='snapshot'&&!['dismiss','back','sound'].includes(k))return;
  switch(k){
  case 'dismiss':dismiss();break;case 'back':back();break;
+ case 'engines':engineMenu();break;
+ case 'credits':credits();break;
+ case 'chooseEngine':chooseEngine(v);break;
+ case 'connect':probe('torch',$('endpoint').value.trim());break;
  case 'bots':bots();break;case 'pick':selectBot(v);break;
  case 'create':case 'edit':editor(k==='create');break;
  case 'clearPhoto':draft.photo='';$('avatar').innerHTML=portrait(draft);break;
@@ -291,6 +362,11 @@ function receive(type,d){
  case 'back':back();break;
  case 'row':
   if(!pending||pending.id!==d.id)return;
+  if(pending.op==='probe'){
+   const {target,addr}=pending;
+   if(d.text==='engineok '+target){pending=null;activate(target,addr)}
+   return
+  }
   if(d.text.startsWith('state|'))loaded(d.text);
   else if(d.text.startsWith('bestmove ')){
    const m=d.text.split(' ')[1],ask=pending.hint;pending=null;
@@ -303,12 +379,20 @@ function receive(type,d){
  case 'response':answer(d);break;
  case 'problem':
   if(d.id&&d.id!==gen)return;
+  if(pending?.op==='probe'){
+   const k=pending.target;pending=null;
+   sheet(engineList[k][0]+' недоступен','<p>'+esc(d.text)+'</p><p>Выбранный движок не изменён.</p>'+action('engines','К списку движков','back'));return
+  }
   if(pending&&pending.op==='review'){report=[];closeReview()}
   else if(pending){pending=null;if(waitingMove)moves.pop();waitingMove=null;if(fen)draw()}
-  sheet('Rustfish','<p>'+esc(d.text)+'</p>'+action('bots','Новая партия','plus')+action('classic','Классическая доска','gear','secondary'));break
+  sheet(engineName(),'<p>'+esc(d.text)+'</p>'+action('engines','Выбрать движок','bot','secondary')+action('bots','Новая партия','plus')+action('classic','Классическая доска','gear','secondary'));break
  }
 }
 function readyGame(d){
+ bundled=['rustfish',...(d.engines||[])];
+ const saved=get('engine','rustfish');
+ endpoint=get('endpoint','');
+ activeEngine=(bundled.includes(saved)||(saved==='torch'&&endpoint))?saved:'rustfish';
  moves=d.line?d.line.split(' '):[];
  side=d.side;level=d.level;flip=d.flip;palette=d.palette;coords=d.coords;
  player=allBots().find(b=>b.id===get('player','')&&b.level===level)||roster[level-1];

@@ -20,3 +20,8 @@ offline/
 *.gguf
 *.pyc
 __pycache__/
+
+# Acquired by tools/engines.sh (source and licences in assets/rustfish/licenses)
+/app/src/main/jniLibs/arm64-v8a/libstockfish.so
+/app/src/main/jniLibs/arm64-v8a/libplentychess.so
+/app/src/main/jniLibs/arm64-v8a/libreckless.so

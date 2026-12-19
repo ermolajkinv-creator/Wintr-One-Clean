@@ -39,7 +39,7 @@ function score(n){
 }
 function showReview(){
  $('graph').innerHTML='';$('advice').innerHTML='';
- if(pending){$('advice').textContent='Rustfish сравнивает каждый ход с лучшим вариантом…';return}
+ if(pending){$('advice').textContent=engineName()+' сравнивает каждый ход с лучшим вариантом…';return}
  $('graph').innerHTML=report.map((r,i)=>{
   const white=(i%2?-1:1)*r.after,h=Math.min(50,5+Math.abs(white)/12);
   return '<button aria-label="Полуход '+(i+1)+'" data-do="at:'+(i+1)+'" class="'+(focus===i+1?'now':'')+'"><b style="height:'+h+'%;top:'+(white>0?50-h:50)+'%;background:'+(white>0?'#dce4ef':'#79889e')+'"></b></button>'
@@ -64,8 +64,8 @@ function coach(){
  '<label for="prompt">Твой промпт</label><textarea rows="4" maxlength="850" id="prompt"></textarea>'+
  '<small>Сохраняется на этом устройстве. Имена и фото ботов не передаются модели.</small>'+
  '<div id="answer" '+(notes||running?'':'hidden')+'></div><div id="askControls"></div>'+
- '<h3>Глубина поиска Rustfish</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,n===3?'Быстро · 3':'Глубже · 4','',depth===n?'active':'')).join('')+'</div>'+
- '<p class="explain">Оценка дана со стороны ходившего. 1,00 ≈ одна пешка. М1 означает мат в один ход. На графике белые сверху. «Блестяще» — оценка жертвы по эвристике. Поиск ограничен по числу позиций, поэтому может ошибаться.</p>'+
+ '<h3>Глубина поиска · '+engineName()+'</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,(n===3?'Быстро · ':'Глубже · ')+(activeEngine==='rustfish'?n:n===3?6:9),'',depth===n?'active':'')).join('')+'</div>'+
+ '<p class="explain">Оценка дана со стороны ходившего. 1,00 ≈ одна пешка. М1 означает мат в один ход. На графике белые сверху. «Блестяще» — оценка жертвы по эвристике. При малой глубине движок может упустить сильное продолжение.</p>'+
  action('defaults','Сбросить промпт','undo','secondary'));
  $('prompt').value=promptText;$('prompt').oninput=()=>{promptText=$('prompt').value;store('prompt',promptText)};
  $('answer').textContent=notes;askControls()
@@ -82,7 +82,7 @@ function ask(one){
   auto=true;startReview(0);return
  }
  resetCoach();
- const prefix=(promptText.trim()||defaultPrompt)+'\nОценки Rustfish, для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
+ const prefix=(promptText.trim()||defaultPrompt)+'\nОценки '+engineName()+', для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
  let chunk='';
  for(const r of one?[report[focus-1]]:report){
   const line=Math.ceil(r.n/2)+(r.n%2?'.':'...')+r.san+' '+r.grade+' '+score(r.before)+'/'+score(r.after)+' '+r.bestSan+' '+(r.reply||'—')+'\n';

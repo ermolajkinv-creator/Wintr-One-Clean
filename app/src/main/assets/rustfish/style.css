@@ -106,3 +106,8 @@ body.reviewing #graph{margin:6px 0}
  body.reviewing .face{width:37px;height:37px}
  body.reviewing #graph{height:27px}
 }
+
+.engineIcon{display:grid;place-items:center;min-width:42px;height:42px;background:#14181e;border-radius:13px;font-size:16px;font-weight:800;letter-spacing:-.4px}
+.engines .row{min-height:62px;padding:9px 12px}
+.engines .row small{margin-top:3px}
+#body p{overflow-wrap:anywhere}

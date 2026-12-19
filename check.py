@@ -31,6 +31,21 @@ with zipfile.ZipFile(apk) as z:
     for abi in ('arm64-v8a', 'x86'):
         lib = abi+'/librustfish.so'
         assert z.read('lib/'+lib) == (src/'jniLibs'/lib).read_bytes(), lib
+    for engine, digest in {
+        'stockfish':'ffd8fc2004d3d19f9fdab95d84c92709aea92e8d3af405eda0b281b23cf1daf8',
+        'plentychess':'19ccfa96dcba3d4a5d06a63381a70f807800c9a6a70c877311c37badb298d3d0',
+        'reckless':None,
+    }.items():
+        lib = 'arm64-v8a/lib'+engine+'.so'
+        binary = z.read('lib/'+lib)
+        assert binary.startswith(b'\x7fELF') and int.from_bytes(binary[18:20],'little') == 183
+        assert len(binary)>50000000
+        assert digest is None or hashlib.sha256(binary).hexdigest()==digest
+        original = src/'jniLibs'/lib
+        if original.exists():
+            assert binary == original.read_bytes(), lib
+    dex_files = [s for s in names if re.fullmatch(r'classes\d*\.dex',s)]
+    assert len(set(hashlib.sha256(z.read(f)).digest() for f in dex_files))==len(dex_files)
     classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
     assert b'kuzzyaclicker' not in classes.lower() and b'kuzyaclicker' not in classes.lower()
     for c in ['dev.rustfish.chess.Classic','dev.wintr.suite.PickedPhoto','dev.wintr.explore.Explore','dev.wintr.explore.Mind','dev.wintr.suite.ExploreAudio','com.localmind.chat.BrowserChatService','dev.wintr.suite.Home','com.nachofarm.farm.FarmScene','com.nachofarm.farm.FarmDisplay','dev.wintr.suite.CatMelody','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:

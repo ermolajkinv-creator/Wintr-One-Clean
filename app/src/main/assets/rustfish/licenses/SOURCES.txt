@@ -1,0 +1,29 @@
+Wintr One · Independent UCI executables for Android ARM64
+
+Stockfish 19 © Stockfish developers, GPL v3 (see GPL-3.0.txt)
+Original unmodified executable from the upstream stockfish-android-arm64-universal archive.
+Complete corresponding source, build scripts and authors:
+https://github.com/official-stockfish/Stockfish/tree/sf_19
+https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+NNUE networks (names selected by src/evaluate.h and the upstream build):
+https://github.com/official-stockfish/networks
+
+PlentyChess 8.0.0 © Yoshie2000 and contributors, GPL v3 (see GPL-3.0.txt)
+Original unmodified PlentyChess-8.0.0-android-neon.
+Corresponding source, network.txt (0178r), download and compilation instructions:
+https://github.com/Yoshie2000/PlentyChess/tree/b-v8.0.0
+https://github.com/Yoshie2000/PlentyChess/releases/tag/b-v8.0.0
+
+Reckless 0.9.0 © Arseniy Surkov, Shahin M. Shahin and Styx, AGPL v3
+(see AGPL-3.0.txt). Corresponding source and network:
+https://github.com/codedeliveryservice/Reckless/tree/v0.9.0
+https://github.com/codedeliveryservice/RecklessNetworks/releases/download/networks/v54-5478683c.nnue
+https://crates.io/crates/libc/0.2.175
+Wintr One 1.10.0 packaging changes to build manifest, 2026-12-19:
+Syzygy disabled, omit its build dependencies cc and bindgen, use local libc 0.2.175.
+Engine source code and network are unchanged. Rust 1.100.1, Android NDK r28c.
+Source retrieval, checksums and build instructions for all three engines:
+https://github.com/ermolajkinv-creator/Wintr-One/blob/v1.10.0/tools/engines.sh
+
+Rustfish communicates with the separate programs by UCI over standard I/O.
+Torch is not distributed with this app.
