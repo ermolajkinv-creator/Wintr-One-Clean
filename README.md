@@ -1,5 +1,11 @@
 # Wintr One 1.1
 
+**[Скачать Wintr One 1.1 для Android · 668 МиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Wintr-One-1.1.apk?raw=true)** · [Только Rustfish 0.3.0 · 694 КиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Rustfish-0.3.0.apk?raw=true)
+
+[Проект для сборки](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Wintr-One-1.1-project.zip?raw=true) · [Frost и конвертер](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Frost-0.1.0.zip?raw=true) · [Все файлы](https://github.com/ermolajkinv-creator/Wintr-One/tree/downloads) · [SHA-256](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/SHA256SUMS-1.1)
+
+Войдите на GitHub с доступом к репозиторию. Если вместо скачивания открылась страница файла, нажмите **Download raw file**. Большой APK хранится в Git LFS.
+
 Общее приложение Android с пакетом `dev.wintr.suite`. Минимальная версия Android 9. Для всех модулей нужен 64-битный ARM. Тестовая архитектура x86 поддерживает часть функций. Рабочие данные и разрешения принадлежат новому пакету. Исходные приложения можно оставить установленными. Прошивку iWinter и модели LocalMind нужно выбрать в соответствующем разделе. Не запускайте две копии iWinter одновременно.
 
 ## Состав
