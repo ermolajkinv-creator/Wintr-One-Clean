@@ -108,8 +108,12 @@ function projectionLayer(scene,origin,render,walls,relative){
    nextTry=performance.now()+12000;query=null
   }finally{loading=false}
  }
- function update(){
+ function update(enabled,elevation){
   if(!active)return;
+  for(const v of [front,old])if(v){
+   const p=v.mesh.position;p.y=1.72+elevation(p.x,p.z);v.mesh.visible=enabled
+  }
+  if(!enabled){byline(null);return}
   const now=performance.now();
   if(!front||dist(front.f,pos)>7.5)request(now);
   if(!front)return;

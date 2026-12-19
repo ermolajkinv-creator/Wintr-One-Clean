@@ -17,10 +17,11 @@ function streetCamera(){
  const rand=i=>{const a=Math.sin(i*12.764+20.1)*10270;return a-Math.floor(a)};
  const ground=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
  const world=scenery(scene,styleID,render,rand);
- const floorGeo=new T.PlaneGeometry(2000,2000);
+ let elevation=()=>0,fixedLevel=null;
+ const floorGeo=new T.PlaneGeometry(1664,1664,208,208);
  const texCoord=floorGeo.attributes.uv;
  for(let i=0;i<texCoord.count;i++)texCoord.setXY(i,texCoord.getX(i)*500,texCoord.getY(i)*500);
- floorGeo.setAttribute('color',new T.Float32BufferAttribute(new Array(12).fill(.94),3));
+ floorGeo.setAttribute('color',new T.Float32BufferAttribute(new Array(floorGeo.attributes.position.count*3).fill(.94),3));
  const floor=new T.Mesh(floorGeo,world.grass);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const light=new T.DirectionalLight(styleID===1?0xffcd94:night?0xb5c6e8:0xfff2d9,night?.85:2.4);
  light.position.set(-65,98,52);
@@ -36,7 +37,7 @@ function streetCamera(){
  const origin={x:tx(pos.lon,16384),y:ty(pos.lat,16384)};
  const metres=40075016.68*Math.cos(pos.lat*rad)/16384;
  const relative=(p=pos)=>({x:wrap(p.lon-(origin.x/16384*360-180))*16384/360*metres,z:(ty(p.lat,16384)-origin.y)*metres});
- let tilt=dist(pos,demoPoint)<3&&photoEnabled ? .40 : .065,active=true,meshes=[],last=null,cycle=0,frame=0,drag=null,eye=1.72;
+ let tilt=dist(pos,demoPoint)<3&&photoEnabled ? .40 : dist(pos,vichugaStart)<4?.32:.065,active=true,meshes=[],last=null,cycle=0,frame=0,drag=null,eye=1.72;
  const marker=new T.Mesh(new T.RingGeometry(.35,.47,36),new T.MeshBasicMaterial({color:0xbaff88,side:T.DoubleSide}));
  marker.rotation.x=-Math.PI*.5;marker.visible=false;scene.add(marker);
  function mark(east,north){
@@ -77,7 +78,7 @@ function streetCamera(){
  function tone(hex){if(!palette.has(hex))palette.set(hex,new T.Color(hex));return palette.get(hex)}
  function batch(mat){
   let points=[],colors=[],uv=[];
-  const point=(p,h,col,u=0,v=0)=>{points.push(p[0],h,p[1]);colors.push(col.r,col.g,col.b);if(mat.userData.scale)uv.push(p[0]/mat.userData.scale,-p[1]/mat.userData.scale);else if(mat.map)uv.push(u,v)};
+  const point=(p,h,col,u=0,v=0)=>{points.push(p[0],h+(fixedLevel==null?elevation(p[0],p[1]):fixedLevel),p[1]);colors.push(col.r,col.g,col.b);if(mat.userData.masonry)uv.push((p[0]+p[1])/2.3,h/2.3);else if(mat.userData.scale)uv.push(p[0]/mat.userData.scale,-p[1]/mat.userData.scale);else if(mat.map)uv.push(u,v)};
   function tri(a,b,c,h,col){point(a,h,col);point(b,h,col);point(c,h,col)}
   function quad(a,b,c,d,h,col){tri(a,b,c,h,col);tri(c,d,a,h,col)}
   function wall(a,b,lo,hi,col){
@@ -89,11 +90,17 @@ function streetCamera(){
   return {point,tri,quad,wall,finish:()=>{
    if(!points.length)return;
    let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));if(uv.length)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-   geo.computeVertexNormals();let mesh=new T.Mesh(geo,mat);mesh.receiveShadow=true;mesh.castShadow=[world.tree,world.loft,world.tower].includes(mat);meshes.push(mesh);scene.add(mesh)
+   geo.computeVertexNormals();let mesh=new T.Mesh(geo,mat);mesh.receiveShadow=true;mesh.castShadow=[ground,world.masonry,world.tree,world.loft,world.tower].includes(mat);meshes.push(mesh);scene.add(mesh)
   }}
  }
  function build(data,center){
-  const surface=batch(ground),brick=batch(world.loft),glass=batch(world.tower),crowns=batch(world.tree);
+  fixedLevel=null;
+  const fx=Math.round(center.x/64)*64,fz=Math.round(center.z/64)*64;
+  floor.position.set(fx,-.022,fz);
+  const pts=floorGeo.attributes.position;
+  for(let i=0;i<pts.count;i++)pts.setZ(i,elevation(fx+pts.getX(i),fz-pts.getY(i)));
+  pts.needsUpdate=true;floorGeo.computeVertexNormals();floorGeo.computeBoundingSphere();
+  const surface=batch(ground),masonry=batch(world.masonry),brick=batch(world.loft),glass=batch(world.tower),crowns=batch(world.tree);
   const roads=batch(world.asphalt),paving=batch(world.sidewalk),park=batch(world.grass);
   const white=tone('#ffffff');
   walls.length=0;
@@ -116,7 +123,12 @@ function streetCamera(){
   }
   function strip(a,b,w,h,col,plane=surface){
     const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<.01)return;
-    const rx=-dy*w/l,rz=dx*w/l;plane.quad([a[0]+rx,a[1]+rz],[b[0]+rx,b[1]+rz],[b[0]-rx,b[1]-rz],[a[0]-rx,a[1]-rz],h,col)
+    const rx=-dy*w/l,rz=dx*w/l,n=Math.max(1,Math.min(450,Math.ceil(l/7)));
+    for(let i=0;i<n;i++){
+     const x=a[0]+dx*i/n,z=a[1]+dy*i/n,u=x+dx/n,v=z+dy/n;
+     if(Math.abs(x-center.x)>610||Math.abs(z-center.z)>610)continue;
+     plane.quad([x+rx,z+rz],[u+rx,v+rz],[u-rx,v-rz],[x-rx,z-rz],h,col)
+    }
   }
   function lamp(x,z,dx,dz){
    const a=[x,z],b=[x+dx,z+dz];
@@ -125,7 +137,8 @@ function streetCamera(){
    surface.wall(a,b,5.4,5.51,tone('#576573'));
    surface.quad([b[0]-.37,b[1]-.23],[b[0]+.37,b[1]-.23],[b[0]+.37,b[1]+.23],[b[0]-.37,b[1]+.23],5.38,tone('#fff2cd'))
   }
-  function tree(x,z){
+  function tree(x,z,courtyard=false){
+   if(!courtyard&&church&&Math.hypot(x-church.x,z-church.z)<62)return;
    const height=6+rand(x+z)*4;
    for(let j=0;j<3;j++){
     const a=rand(z)*3+j*Math.PI/3,dx=Math.sin(a)*height*.44,dz=Math.cos(a)*height*.44;
@@ -150,6 +163,16 @@ function streetCamera(){
   const towerX=(tx(2.29450,16384)-origin.x)*metres,towerZ=(ty(48.85826,16384)-origin.y)*metres;
   const paris=Math.hypot(center.x-towerX,center.z-towerZ)<625;
   if(paris)parisTower(surface,towerX,towerZ,tone);
+  const localChurch=relative(churchLocation);
+  const church=Math.hypot(center.x-localChurch.x,center.z-localChurch.z)<620?localChurch:null;
+  if(church){
+   fixedLevel=elevation(church.x,church.z);
+   redChurch(surface,church.x,church.z,tone,masonry);
+   fixedLevel=null;
+   for(const [x,z] of [[-30,15],[-25,15],[-17,14],[-38,6],[-37,-5],[22,-14],[24,-9],[25,3],[29,-3]]){
+    tree(x+church.x,z+church.z,true)
+   }
+  }
   for(const entry of data){
    if(!entry)continue;
    const [layers,ox,oy]=entry;
@@ -206,15 +229,55 @@ function streetCamera(){
        }continue
      }
      if(f.type!==3)continue;
-     const house=id==='building',high=house?clamp(+p.render_height||6,2,670):id==='water'?.04:id==='transportation'?.053:.02;
-     paint(rings,house?'#49647a':id==='water'?'#20769b':id==='transportation'?'#637e93':'#326351');
-     // A feature can straddle two vector tiles. Keep its finishes consistent
-     // across the seam and use an explicit facade colour when mapped.
-     const finish=house&&Number.isSafeInteger(f.id)?Math.abs(f.id):k;
-     const mapped=house&&/^#[a-f0-9]{6}$/i.test(p.colour||'')?p.colour:null;
-     const col=house?tone(t.house[finish%4]):id==='water'?tone(night?t.water:'#377085'):white;
-     const plane=house||id==='water'?surface:id==='transportation'?paving:park;
-     const facade=high>26?glass:brick;
+     if(id==='building'){
+      for(const group of footprints(rings)){
+       const r=group[0],box=roofFrame(r),{x,z,radius}=box;
+       const distance=Math.hypot(x-center.x,z-center.z)-radius;
+       if(distance>555)continue;
+       paint(group,'#69839c');
+       if(church&&Math.abs(z-church.z)<17&&Math.abs(x-church.x+5)<27)continue;
+       const seed=Math.abs(Math.imul(Math.round((origin.x+x/metres)*4096),73856093)^Math.imul(Math.round((origin.y+z/metres)*4096),19349663));
+       const high=clamp(+p.render_height||6,2,670),lo=clamp(+p.render_min_height||0,0,high-.1);
+       const home=high<=9&&group.length===1&&box.rect&&lo===0;
+       const facade=high>26?glass:brick;
+       const tint=tone(/^#[a-f0-9]{6}$/i.test(p.colour||'')?p.colour:
+        ['#fff8e8','#bbcede','#efccb2','#d0e6ea','#d4a080','#acc0b6','#f5e1c4','#dac4c1','#bfc9c9'][seed%9]);
+       fixedLevel=elevation(x,z);
+       polygon(group,high,tone(['#958c82','#777f88','#999695','#838f88'][seed%4]));
+       if(home)cottageRoof(surface,box,high,seed,tone);
+       let edge=0;
+       for(const ring of group)for(let i=0;i<ring.length;i++){
+        const a=ring[i],b=ring[(i+1)%ring.length];
+        if(lo<2)walls.push([a,b]);
+        const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
+        if(l<.05)continue;
+        if(!lo)surface.wall(a,b,-Math.max(1.2,radius*.23),.46,tone('#736d66'));
+        facade.wall(a,b,lo||.45,high,tint);
+        if(distance>165||lo||high<3.6)continue;
+        const at=(u,off=.045)=>[a[0]+u*dx+off*dz/l,a[1]+u*dz-off*dx/l];
+        surface.wall(at(0),at(1),.37,.52,tone('#494745'));
+        if(!home){
+         surface.wall(at(0),at(1),high-.21,high+.11,tone('#636360'));
+         if(high>10&&l>6)surface.wall(at(0),at(1),3.12,3.55,tone(['#45665c','#b57956','#41495a','#994d4a'][seed%4]))
+        }
+        if(l<5||home&&edge++)continue;
+        const w=home?.56:1.13,h=home?2.45:3.05;
+        const side=home?.28:.5;
+        surface.wall(at(side-w/l),at(side+w/l),.1,h,tone(home?'#694034':'#1f2c3b'));
+        surface.wall(at(side-.05/l),at(side+.05/l),.1,h,tone('#94afbb'));
+        const u=(w+.23)/l;
+        surface.quad(at(side-u),at(side+u),at(side+u,1),at(side-u,1),h+.06,tone('#56534f'));
+        surface.wall(at(side-u,1),at(side+u,1),h-.05,h+.08,tone('#c8bba1'))
+       }
+       fixedLevel=null
+      }
+      continue
+     }
+
+     const high=id==='water'?.04:id==='transportation'?.053:.02;
+     paint(rings,id==='water'?'#20769b':id==='transportation'?'#637e93':'#326351');
+     const col=id==='water'?tone(night?t.water:'#377085'):white;
+     const plane=id==='water'?surface:id==='transportation'?paving:park;
      let group=[],sign;
      for(let r of rings){
        if(r.length<4)continue;
@@ -222,24 +285,11 @@ function streetCamera(){
        if(sign===undefined)sign=Math.sign(s);
        if(group.length&&Math.sign(s)===sign){polygon(group,high,col,plane);group=[]}group.push(r);
        if(id==='landcover'&&['wood','forest','scrub'].includes(p.class))plant(r);
-       if(house)for(let i=0;i<r.length;i++){
-        const a=r[i],b=r[(i+1)%r.length],lo=+p.render_min_height||0;
-        if(lo<2)walls.push([a,b]);
-        facade.wall(a,b,lo,high,tone(mapped||['#fff9ee','#a7bacd','#efd1bb','#d0e6ea','#c09377','#8da4bf'][finish%6]));
-        const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
-        if(lo===0&&l>6&&high>4&&Math.hypot(a[0]-center.x,a[1]-center.z)<200){
-         const at=f=>[a[0]+f*dx+.045*dz/l,a[1]+f*dz-.045*dx/l];
-         surface.wall(at(0),at(1),0,.38,tone('#394352'));
-         surface.wall(at(0),at(1),3.12,3.55,tone(['#45665c','#b57956','#41495a','#994d4a'][finish%4]));
-         surface.wall(at(.5-1.25/l),at(.5+1.25/l),0,3.05,tone('#1f2c3b'));
-         surface.wall(at(.5-.05/l),at(.5+.05/l),0,3.05,tone('#94afbb'))
-        }
-       }
      }if(group.length)polygon(group,high,col,plane)
     }
    }
   }
-  for(const m of meshes){scene.remove(m);m.geometry.dispose()}meshes=[];for(const part of [surface,brick,glass,crowns,roads,paving,park])part.finish();shadowAt=null
+  for(const m of meshes){scene.remove(m);m.geometry.dispose()}meshes=[];for(const part of [surface,masonry,brick,glass,crowns,roads,paving,park])part.finish();shadowAt=null
  }
  function refresh(center){
   last=center;let stamp=++cycle,items=[];
@@ -254,6 +304,11 @@ function streetCamera(){
    if(!active||stamp!==cycle)return;
    try{build(results,center);render()}catch(e){console.error(e);toast('Не удалось построить улицу')}
   }
+  reliefAt(origin,metres,center).then(field=>{
+   if(!field||!active||stamp!==cycle)return;
+   elevation=field;
+   if(results.some(Boolean)){clearTimeout(updates);updates=setTimeout(paintLoaded,12)}
+  }).catch(()=>{});
   // Draw tiles as they arrive, even if a neighbour is missing or slow.
   items.forEach((job,i)=>job.then(entry=>{
    if(!active||stamp!==cycle)return;
@@ -277,14 +332,15 @@ function streetCamera(){
     frame=0;if(!active)return;
     const a=relative();
     if(!last||Math.hypot(last.x-a.x,last.z-a.z)>205)refresh(a);
-    guide(a);camera.position.set(a.x,eye+Math.sin(stride*4.7)*.034,a.z);camera.rotation.order='YXZ';camera.rotation.set(tilt,-pos.bearing*rad,0,'YXZ');
-    floor.position.set(Math.round(a.x/4)*4,0,Math.round(a.z/4)*4);
+    const rise=elevation(a.x,a.z);
+    guide(a);camera.position.set(a.x,rise+eye+(eye<2?Math.sin(stride*4.7)*.034:0),a.z);camera.rotation.order='YXZ';camera.rotation.set(tilt,-pos.bearing*rad,0,'YXZ');
+    if(marker.visible)marker.position.y=.137+elevation(marker.position.x,marker.position.z);
     world.dome.position.copy(camera.position);
     if(light.castShadow&&(!shadowAt||Math.hypot(a.x-shadowAt.x,a.z-shadowAt.z)>32)){
-     light.position.set(a.x-130,196,a.z+104);light.target.position.set(a.x,0,a.z);
+     light.position.set(a.x-130,196+rise,a.z+104);light.target.position.set(a.x,rise,a.z);
      renderer.shadowMap.needsUpdate=true;shadowAt=a
     }
-    if(layer)layer.update();
+    if(layer)layer.update(eye<2,elevation);
     marker.renderOrder=12;marker.material.transparent=true;marker.material.depthTest=false;
     renderer.render(scene,camera);
     if(legacy){image.src=el.toDataURL('image/png');}
@@ -325,10 +381,19 @@ function streetCamera(){
   line.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
   const d=line.ray.direction;
   if(d.y>=-.008)return toast('Коснись дороги или земли под ногами');
-  const scale=Math.min(100/Math.hypot(d.x,d.z),-eye/d.y);
+  let scale=Math.min(300/Math.hypot(d.x,d.z),-eye/d.y);
+  const c=camera.position;
+  for(let i=0;i<3;i++)scale=clamp((elevation(c.x+d.x*scale,c.z+d.z*scale)-c.y)/d.y,0,300/Math.hypot(d.x,d.z));
   march(scale*d.x,-scale*d.z)
  };
  el.onlostpointercapture=el.onpointercancel=e=>{if(drag&&(drag.id===e.pointerId||drag.pinch&&drag.pinch.id===e.pointerId))drag=null};
  window.addEventListener('resize',resize);resize();
- return {render,mark,capture:()=>layer&&layer.capture(),ready:()=>!!centre,eye:v=>{eye=v;render()},close:()=>{active=false;if(inset)inset.remove();clearTimeout(retry);marker.material.dispose();marker.geometry.dispose();window.removeEventListener('resize',resize);if(legacy)clearTimeout(frame);else cancelAnimationFrame(frame);meshes.forEach(m=>m.geometry.dispose());floor.geometry.dispose();if(layer)layer.close();world.close();if(light.shadow.map)light.shadow.map.dispose();ground.dispose();renderer.dispose();renderer.forceContextLoss();el.remove();if(image)image.remove()}}
+ function elevationAt(){const a=relative();return elevation(a.x,a.z)}
+ let altitude=0;
+ function raise(){
+  altitude=(altitude+1)%5;eye=[1.72,8,35,110,270][altitude];tilt=[-.055,-.27,-.55,-.84,-1.19][altitude];
+  $('altitude').textContent=altitude?eye+' м':'1,7 м';render()
+ }
+ $('altitude').textContent='1,7 м';
+ return {render,mark,raise,altitude:()=>eye,ground:elevationAt,capture:()=>layer&&layer.capture(),ready:()=>!!centre,eye:v=>{eye=v;render()},close:()=>{active=false;if(inset)inset.remove();clearTimeout(retry);marker.material.dispose();marker.geometry.dispose();window.removeEventListener('resize',resize);if(legacy)clearTimeout(frame);else cancelAnimationFrame(frame);meshes.forEach(m=>m.geometry.dispose());floor.geometry.dispose();if(layer)layer.close();world.close();if(light.shadow.map)light.shadow.map.dispose();ground.dispose();renderer.dispose();renderer.forceContextLoss();el.remove();if(image)image.remove()}}
 }

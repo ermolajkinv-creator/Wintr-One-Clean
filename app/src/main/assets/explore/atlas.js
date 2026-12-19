@@ -103,7 +103,7 @@ function drawFlat(){
  const seen=new Set();
  for(let y=Math.max(0,Math.floor(cy-h/sz/2));y<=Math.min(n-1,cy+h/sz/2);y++)for(let x=Math.floor(cx-w/sz/2);x<=cx+w/sz/2;x++){
   let k=[styleID,z,x,y].join(':'),cv=flats.get(k);
-  if(!cv && styleID===0 && LOCAL_TILES.includes(pathOf(z,x,y))){
+  if(!cv && styleID===0 && LOCAL_PREVIEWS.includes(pathOf(z,x,y))){
    cv=new Image();cv.alt='';cv.src=pathOf(z,x,y).replace('.pbf','.webp');flats.set(k,cv);
   }
   if(cv){

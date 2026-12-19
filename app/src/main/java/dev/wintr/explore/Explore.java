@@ -62,6 +62,7 @@ public final class Explore extends Activity {
                 }else if(!r.isForMainFrame()&&"https".equals(u.getScheme())&&
                     (("tile.googleapis.com".equals(host)&&p!=null&&p.startsWith("/v1/3dtiles/"))
                      ||"tiles.openfreemap.org".equals(host)||"photon.komoot.io".equals(host)
+                     ||("s3.amazonaws.com".equals(host)&&p!=null&&p.startsWith("/elevation-tiles-prod/terrarium/"))
                      ||"api.panoramax.xyz".equals(host)||"panoramax.ign.fr".equals(host)
                      ||"nl.panoramax.xyz".equals(host)||"panoramax.osm.tw".equals(host)
                      ||"images.panoramax.osm.be".equals(host)||"panoramax.openstreetmap.es".equals(host)

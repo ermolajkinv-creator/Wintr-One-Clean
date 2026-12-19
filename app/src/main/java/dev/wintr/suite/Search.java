@@ -5,7 +5,7 @@ import java.util.Locale;
 final class Search {
     static String aliases(String name){
         switch(name){
-            case "WinterExplore":return "wintr explore мир 3d свободная ходьба реалистичный от первого лица карты карта яндекс google yandex стритвью улицы панорамы прогулки 360 путешествия гугл maps street view";
+            case "WinterExplore":return "wintr explore вичуга ивановская область бесплатный город 3d мир 3d свободная ходьба реалистичный от первого лица карты карта яндекс google yandex стритвью улицы панорамы прогулки 360 путешествия гугл maps street view";
             case "Север":return "sever polar night зима поезд";
             case "Rustfish":return "шахматы chess шахматы доска движок фен пгн";
             case "Wintr Wave":return "плеер проигрыватель музыка песни треки music audio mp3 аудио эмбиент дождь волна";

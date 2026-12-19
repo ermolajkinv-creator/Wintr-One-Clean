@@ -53,8 +53,10 @@ function display(){
  const ground=walking;
  $('stick').hidden=!ground;$('speed').hidden=!walking;$('mini').hidden=!walking||!!googleSession;
  $('credits').hidden=!!googleSession||!!external;
+ const credit='© OpenStreetMap · OpenFreeMap'+(walking?' · Mapzen':'');
+ if($('credits').textContent!==credit)$('credits').textContent=credit;
  $('photos').hidden=!!googleSession;
- $('altitude').hidden=!googleSession;
+ $('altitude').hidden=!walking;
  $('googleButton').classList.toggle('active',!!googleSession);
  $('tip').hidden=ground||!!external;
  $('player').classList.toggle('overhead',!ground);
@@ -123,15 +125,38 @@ async function local(q){
  }
  q=q.trim().toLowerCase();const pool=tab===1?favs:tab===2?undo:destinations;
  let arr=pool.filter(p=>[p.name,p.note,p.keywords].join(' ').toLowerCase().includes(q));
+ if($('vcard'))$('vcard').hidden=!!q;
+ if(tab===0&&q){
+  const words=q.replace(/[,.-]/g,' ').replace(/ё/g,'е').split(/\s+/).filter(w=>w&&!['вичуга','вичуге','vichuga','ул','улица','г'].includes(w));
+  if(/^(вичуг[ае]?|vichuga)$/.test(q))arr.unshift({...vichugaStart,note:'Ивановская область · в APK',freeWalk:true});
+  if(words.length&&words.join('').length>1){
+   const choices=vichugaIndex.filter(([name])=>words.every(w=>name.toLowerCase().replace(/ё/g,'е').includes(w))).slice(0,20);
+   for(const [name,lat,lon,isPoi] of choices)arr.push({name,lat,lon,note:'Вичуга · '+(isPoi?'место':'улица')+' · в APK',freeWalk:true})
+  }
+ }
  const m=q.match(/^([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)$/);
  if(m)arr.unshift({lat:+m[1],lon:+m[2],name:'По координатам'});list(arr)
 }
+function vichuga(){
+ present('Вичуга','vichuga','<p>Ивановская область · бесплатная 3D-прогулка. Улицы, здания и рельеф доступны без интернета.</p>'+
+ item('vwalk:0','Красная церковь','Тезино · модель храма и колокольни','city','mint')+
+ item('vwalk:1','Вокзал','Центральная улица','pin','blue')+
+ item('vwalk:2','Площадь Коновалова','В центре города','pin','orange')+
+ item('vwalk:3','Музейный квартал','Краеведческий и художественный музеи','walk','mint')+
+ item('vfind','Найти улицу','Поиск по карте Вичуги без интернета','search','blue')+
+ '<small>Геометрия основана на данных OpenStreetMap. Детали фасадов и форма крыш воссозданы приблизительно.</small>')
+}
+const vstarts=[vichugaStart,
+ {lat:57.219896,lon:41.924051,bearing:4,name:'Вичуга · вокзал'},
+ {lat:57.21332,lon:41.93885,bearing:282,name:'Вичуга · площадь Коновалова'},
+ {lat:57.21201,lon:41.92828,bearing:28,name:'Вичуга · музеи'}];
 function places(n=0){
  tab=n;present('Куда отправимся?','places','<form id="searchform" class="row"><input id="query" type="search" placeholder="Город, адрес или 55.75, 37.62" maxlength="160" autocomplete="off"><button type="submit" class="action" aria-label="Искать">'+icon('search')+'</button></form><div class="googleSearch"><button data-a="googleSearch">Искать в Google Maps '+icon('next')+'</button></div><div class="tabs">'+['Мир' ,'Избранное','История','Рядом'].map((x,i)=>'<button data-a="tab:'+i+'" class="'+(tab===i?'chosen':'')+'">'+x+'</button>').join('')+'</div><div id="results"></div><small>Поиск по адресу через Photon · © OpenStreetMap</small>');
+ if(tab===0)$('results').insertAdjacentHTML('beforebegin','<button id="vcard" data-a="vichuga"><span>'+icon('city')+'</span><b>Вичуга<small>Офлайн · город в 3D</small></b>'+icon('next')+'</button>');
  local('');$('query').oninput=e=>local(e.target.value);
  $('searchform').onsubmit=async e=>{
   e.preventDefault();let q=$('query').value.trim();if(!q)return;
-  if(results.length&&(/^[+\-\d.\s,;]+$/.test(q)||results[0].name.toLowerCase()===q.toLowerCase()))return jump(results[0]);
+  if(results.length&&(/^[+\-\d.\s,;]+$/.test(q)||results[0].name.toLowerCase()===q.toLowerCase()))return actions.go(0);
   const token=++liveQuery;$('query').blur();$('results').innerHTML='<p>Ищу на карте…</p>';
   try{
    let r=await fetch('https://photon.komoot.io/api/?q='+encodeURIComponent(q)+'&limit=8',{signal:deadline(10500)});
@@ -149,7 +174,7 @@ function point(lat,lon){
  const close=destinations.find(p=>dist(p,{lat,lon})<10000);
  target={lat,lon,name:close?close.name:'Точка на карте',bearing:pos.bearing,zoom:Math.max(pos.zoom,16),pitch:pos.pitch};
  present(target.name,'point','<p>'+coords(target)+' · '+(dist(pos,target)/1000).toFixed(2)+' км от центра</p>'+
-  item('land','Идти отсюда','Свободная прогулка от первого лица','walk','mint')+
+  item('land','Идти отсюда','3D от первого лица · без ключа','walk','mint')+
   item('geoHere','Google 3D','Свободная ходьба · нужен ключ','city','blue')+
   item('googleHere','Google Street View','В этой точке','pin','blue')+
   item('yandexHere','Панорамы Яндекса','В этой точке','pin','orange')+
@@ -163,8 +188,9 @@ function save(p){
 const providers={google:'Google Карты',pano:'Google Street View',yandex:'Яндекс Карты',street:'Панорамы Яндекса'};
 function maps(){
  present('Карты и вид','maps','<div class="cards">'+themes.map((t,i)=>'<button data-a="theme:'+i+'" class="'+(i===styleID?'chosen':'')+'" style="--land:'+t.land+';--sky:'+t.water+'">'+t.name+'</button>').join('')+'</div>'+
+ item('vichuga','Вичуга · без интернета','Город и рельеф в APK','city','mint')+
+ item('free','Свободная прогулка','Бесплатно · рельеф и здания без ключа','walk','mint',walking&&!googleSession?'check':'next')+
  item('googleHub','Google Maps','Фотореалистичная 3D-съёмка, спутник, улицы','city','blue',googleSession?'check':'next')+
- item('free','Свободная прогулка','Джойстик и касание земли · 3D','walk','mint',walking&&!googleSession?'check':'next')+
  item('photos','Улицы с фотосъёмкой','Париж, Токио и другие города','city','blue')+
  item('texture','Фотопроекция Panoramax',photoEnabled?'Включена · касание отключит загрузку':'Выключена · коснись, чтобы включить','layers','orange',photoEnabled?'check':'next')+
  item('mainmap','Карта мира','Вид сверху · OpenFreeMap','layers','mint',external||walking?'next':'check')+
@@ -187,9 +213,10 @@ function syncMapCenter(d){
 }
 function leave(){providerQuery='';external='';call('leave');$('provider').hidden=true;$('player').hidden=$('credits').hidden=false;move()}
 window.addEventListener('resize',resizeSite);
-function about(){present('WinterExplore','about','<p>Выбери точку на карте и нажми «Идти отсюда». Веди джойстик или коснись земли. Свайпом меняй направление взгляда, кнопкой ×1 меняй скорость.</p><p>Дома и дороги построены по карте. Вблизи камеры съёмки панорама проецируется на приближённую геометрию, вдали видна модель с типовыми фасадами. Возможны искажения. В «Картах» фотопроекцию можно выключить.</p><p>Виртуальные координаты используются для загрузки участков карты и фотографий. Объекты проходимы, рельеф условный. Это не навигатор. Материалы и небо © Poly Haven · CC0.</p><p>© OpenStreetMap contributors · ODbL 1.0. Векторные данные OpenFreeMap и схема OpenMapTiles. Поиск Photon от komoot. Музыка Wintr Wave.</p>'+item('osm','OpenStreetMap','Авторы данных и лицензия','external')+item('info','Компоненты','Лицензии открытого ПО','folder'))}
+function about(){present('WinterExplore','about','<p>Выбери точку на карте и нажми «Идти отсюда». Веди джойстик или коснись земли. Свайпом меняй направление взгляда, кнопкой ×1 меняй скорость.</p><p>Дома и дороги построены по карте. Вблизи камеры съёмки панорама проецируется на приближённую геометрию, вдали видна модель с типовыми фасадами. Возможны искажения. В «Картах» фотопроекцию можно выключить.</p><p>Виртуальные координаты используются для загрузки участков карты и фотографий. Объекты проходимы, рельеф приближённый (Mapzen Terrain Tiles, AWS). При недоступности высот остаётся плоская карта. Это не навигатор. Материалы и небо © Poly Haven · CC0.</p><p>© OpenStreetMap contributors · ODbL 1.0. Векторные данные OpenFreeMap и схема OpenMapTiles. Поиск Photon от komoot. Музыка Wintr Wave.</p>'+item('osm','OpenStreetMap','Авторы данных и лицензия','external')+item('info','Компоненты','Лицензии открытого ПО','folder'))}
 const actions={
- close:closeSheet,places:()=>places(),tab:i=>places(+i),go:i=>jump(results[i]),jump:()=>jump(target),land:()=>{jump(target);toggleWalk()},pinpoint:()=>save(target),undo:()=>{if(undo.length)jump(undo.shift(),true)},
+ close:closeSheet,places:()=>places(),tab:i=>places(+i),go:i=>results[i].freeWalk?walkHere(results[i]):jump(results[i]),vichuga,
+ vwalk:i=>walkHere(vstarts[i]),vfind:()=>{places();$('query').value='Вичуга ';local('Вичуга ');$('query').focus()},jump:()=>jump(target),land:()=>{jump(target);toggleWalk()},pinpoint:()=>save(target),undo:()=>{if(undo.length)jump(undo.shift(),true)},
  save:()=>{let i=favorite();if(i<0)save(pos);else{favs.splice(i,1);put('favs',favs);display();toast('Убрано из избранного')}},
  view:()=>{view=view==='3D'?'2D':'3D';if(view==='3D')pos.pitch=59;put('view',view);renderStyle();display()},theme:i=>{styleID=+i;put('theme',styleID);closeSheet();if(external)leave();if(googleSession)toggleWalk();else if(walking)restoreStreet();renderStyle()},
  speed:()=>{speed=(speed+1)%4;$('speed').textContent='×'+[1,4,20,100][speed]},walk:()=>toggleWalk(),googleHere:()=>{jump(target);site('pano')},yandexHere:()=>{jump(target);site('street')},cancelGoal:()=>stop(),north:()=>{pos.bearing=0;move()},

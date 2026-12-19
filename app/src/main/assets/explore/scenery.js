@@ -60,10 +60,21 @@ function scenery(scene,style,render,rand){
  function paving(file,scale,fallback){
   const mat=material({color:fallback});
   mat.userData.scale=scale;
-  load(file,img=>{mat.map=texture(img);mat.color.set(0xffffff);mat.needsUpdate=true});
+  load(file,img=>{
+   mat.map=texture(img);
+   mat.color.set(file==='grass_ground'?0xcaffc1:0xffffff);
+   mat.needsUpdate=true
+  });
   return mat
  }
  const asphalt=paving('asphalt_02',5,0x67696b),grass=paving('grass_ground',4,0x58874b);
+ const masonry=material({});
+ masonry.userData.masonry=true;
+ load('brick_wall_001',img=>{
+  const c=canvas(512,512);c.fillStyle='#fff';c.fillRect(0,0,512,512);
+  c.globalAlpha=.48;c.drawImage(img,0,0,512,512);
+  masonry.map=texture(c.canvas);masonry.needsUpdate=true;render()
+ });
  const sidewalk=paving('rectangular_paving',4.5,0x9d9a95);
  function cladding(file,glass){
   const c=canvas(1024,1024),map=texture(c.canvas);
@@ -128,7 +139,7 @@ function scenery(scene,style,render,rand){
   const tex=texture(c.canvas);tex.wrapT=tex.wrapS=T.ClampToEdgeWrapping;
   return material({map:tex,alphaTest:.42})
  }
- return {dome,grass,sidewalk,asphalt,tree:crown(),loft:cladding('brick_wall_001',false),
+ return {dome,masonry,grass,sidewalk,asphalt,tree:crown(),loft:cladding('brick_wall_001',false),
   tower:cladding('concrete_tile_facade',true),
   close(){active=false;dome.geometry.dispose();dome.material.dispose();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose())}}
 }

@@ -97,3 +97,9 @@ body.geo #toast{bottom:calc(223px + var(--creditHeight,40px))}
  #left button{height:36px;width:auto;min-width:36px}
  body.geo #toast{bottom:auto;top:15px;max-width:62%}
 }
+#vcard{display:flex;width:100%;margin:12px 0 6px;padding:13px;border-radius:20px;align-items:center;text-align:left;background:linear-gradient(112deg,#24484c,#1d3641);border:1px solid #88dcbb33;gap:14px}
+#vcard span{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:#a5edd4;color:#163d3f}
+#vcard b{font-size:17px;font-weight:600;flex:1}
+#vcard small{display:block;color:#b9ddd9;margin-top:3px;font-size:13px;font-weight:400}
+#vcard>svg{width:18px;color:#b1e6d3}
+@media(min-height:551px){#left{gap:7px}#left button+button{margin-top:0}}

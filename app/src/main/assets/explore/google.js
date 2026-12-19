@@ -4,9 +4,9 @@ function googleHub(){
  const saved=get('myPlace',null);
  present('Google Maps','google',
   '<p>'+esc(pos.name)+' · '+coords(pos)+'</p>'+
+  (!googleSession?item('free','Гулять бесплатно','Открытая карта · рельеф, дома, улицы','walk','mint'):'')+
   (googleSession?item('mainmap','Завершить сеанс 3D','Вернуться к карте и забыть ключ','back','mint'):
    item('photoreal','Прогулка в Google 3D','Объёмная съёмка · нужен ключ Map Tiles API','walk','mint'))+
-  (!googleSession?item('free','Начать прогулку без ключа','По карте OpenStreetMap · модели домов','walk','mint'):'')+
   item('mapsPano','Street View','Посмотреть фасады в Google Maps на телефоне','external','blue')+
   item('site:satellite','Спутник','Увидеть квартал сверху','layers','blue')+
   item('findHome','Найти адрес','Введи город, улицу и номер дома','search','orange')+
@@ -46,7 +46,7 @@ Object.assign(actions,{
  mapsPano:()=>{if(!bridge)return toast('Google Maps доступен в APK');
   closeSheet();call('mapsApp',{type:'pano',lat:pos.lat,lon:pos.lon,bearing:pos.bearing})},
  saveHome:()=>{put('myPlace',{name:pos.name,lat:pos.lat,lon:pos.lon,bearing:pos.bearing});closeSheet();toast('Точка «Мой город» сохранена')},
- myPlace:()=>jump(get('myPlace',pos)),altitude:()=>{if(googleSession)googleSession.raise()}
+ myPlace:()=>jump(get('myPlace',pos)),altitude:()=>{if(street&&street.raise)street.raise()}
 });
 let enginePromise;
 function loadCesium(){

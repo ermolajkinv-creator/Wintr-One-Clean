@@ -1,0 +1,98 @@
+"""Offline smoke test for the real WinterExplore assets. No provider keys."""
+import mimetypes
+import os
+from pathlib import Path
+import shutil
+
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1] / 'app/src/main/assets/explore'
+origin = 'https://winter.explore.invalid/'
+errors, requests = [], []
+
+
+def offline(route):
+    url = route.request.url
+    requests.append(url)
+    name = url.removeprefix(origin) or 'index.html'
+    path = root / name
+    if url.startswith(origin) and '..' not in name and path.is_file():
+        route.fulfill(path=path, content_type=mimetypes.guess_type(name)[0] or 'application/octet-stream')
+    else:
+        route.abort()
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=shutil.which('chromium'), args=[
+        '--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader',
+        '--disable-dev-shm-usage'])
+    page = browser.new_page(viewport={'width': 418, 'height': 865}, has_touch=True, is_mobile=True)
+    page.route('**/*', offline)
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script('window.Winter={request:()=>{}}')
+    page.add_init_script('localStorage.setItem("we1.visited","true");localStorage.setItem("we1.walk16","true")')
+    page.goto(origin)
+    page.set_default_timeout(45000)
+    run = page.evaluate
+
+    def tap(action):
+        page.locator('button[data-a="' + action + '"]:visible').first.tap()
+
+    def wait_for(expression):
+        for _ in range(160):
+            if run(expression):
+                return
+            page.wait_for_timeout(250)
+        raise AssertionError((expression, errors))
+
+    def ready():
+        wait_for('walking && street && street.ready() && !googleSession')
+
+    def snap(name):
+        if os.getenv('SNAPS'):
+            page.wait_for_timeout(1200)
+            run("$('toast').hidden=true")
+            page.screenshot(path=str(Path(os.environ['SNAPS']) / ('vichuga-' + name + '.png')))
+
+    tap('places')
+    tap('vichuga')
+    tap('vwalk:0')
+    ready()
+    assert run('dist(pos,vichugaStart)<1')
+    assert run('vichugaIndex.filter(a=>!a[3]).length') == 358
+    assert run('vichugaIndex.filter(a=>a[3]).length') == 81
+    snap('church')
+    page.keyboard.down('w')
+    wait_for('dist(pos,vichugaStart)>.15')
+    page.keyboard.up('w')
+    assert run('dist(pos,vichugaStart)<12')
+    for height in (8, 35, 110, 270, 1.72):
+        tap('altitude')
+        assert run('street.altitude()') == height
+        if height == 110:
+            snap('above')
+    delta = run('''() => {
+        const before=street.ground();
+        advance(90,60);move();
+        return street.ground()-before;
+    }''')
+    assert abs(delta) > .01, delta
+    print('PASS walking, altitude cycle, elevation delta (m)', round(delta, 3))
+    for index in (1, 2, 3):
+        tap('places')
+        tap('vichuga')
+        tap('vwalk:' + str(index))
+        ready()
+        assert run(f'dist(pos,vstarts[{index}])<1')
+        print('PASS', run('pos.name'))
+    tap('places')
+    page.locator('#query').fill('Вичуга Центральная')
+    wait_for("results[0]?.name==='Центральная улица'")
+    tap('go:0')
+    ready()
+    assert run("pos.name==='Центральная улица'")
+    assert any(url.startswith(origin + 'terrain/') for url in requests)
+    assert not any('tile.googleapis.com' in url for url in requests)
+    assert not errors, errors
+    print('PASS offline street search and no Google tiles')
+    browser.close()
