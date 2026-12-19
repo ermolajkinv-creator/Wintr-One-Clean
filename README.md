@@ -8,6 +8,12 @@
 
 Общее приложение Android с пакетом `dev.wintr.suite`. Минимальная версия Android 9. Для всех модулей нужен 64-битный ARM. Тестовая архитектура x86 поддерживает часть функций. Рабочие данные и разрешения принадлежат новому пакету. Исходные приложения можно оставить установленными. Прошивку iWinter и модели LocalMind нужно выбрать в соответствующем разделе. Не запускайте две копии iWinter одновременно.
 
+<p>
+  <img src="docs/home.png" alt="Каталог приложений Wintr One" width="30%">
+  <img src="docs/rustfish.png" alt="Партия Rustfish на уровне Эксперт" width="30%">
+  <img src="docs/steam.png" alt="Библиотека и Steam Link" width="30%">
+</p>
+
 ## Состав
 
 * Приложения — LocalMind, Gemma 4 E4B (Frost), iWinter, Winter Browser, Winter Tube, инструменты WinterT, Winter Installer, I AM WINTER, Android Modules.
