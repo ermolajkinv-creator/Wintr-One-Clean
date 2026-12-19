@@ -1,0 +1,138 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.RECORD_AUDIO" />
+  <uses-feature android:name="android.hardware.microphone" android:required="false" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.VIBRATE" />
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+  <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+  <queries>
+    <package android:name="dev.idroid.panel" />
+    <package android:name="moe.shizuku.privileged.api" />
+    <intent>
+      <action android:name="android.intent.action.MAIN" />
+      <category android:name="android.intent.category.LAUNCHER" />
+    </intent>
+    <package android:name="com.google.aiedge.gallery" />
+    <package android:name="com.google.ai.edge.gallery" />
+    <package android:name="com.valvesoftware.steamlink" />
+    <package android:name="com.valvesoftware.android.steam.community" />
+  </queries>
+  <application android:name="dev.iamwinter.WinterApp" android:label="Wintr One" android:icon="@drawable/wintr_one" android:allowBackup="false" android:theme="@style/OneTheme" android:hardwareAccelerated="true" android:resizeableActivity="true" android:extractNativeLibs="true" android:networkSecurityConfig="@xml/localmind_network_security" android:enableOnBackInvokedCallback="false">
+    <activity android:name="dev.iwinter.panel.WinterImport" android:theme="@style/Theme.Idroid" android:exported="false" />
+    <activity android:name="dev.iwinter.panel.WinterFiles" android:theme="@style/Theme.Idroid" android:exported="false" android:windowSoftInputMode="adjustResize" />
+    <activity android:name="dev.iwinter.panel.MainActivity" android:exported="false" android:screenOrientation="unspecified" android:launchMode="singleTop" android:windowSoftInputMode="adjustNothing|stateHidden" android:supportsPictureInPicture="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation" android:theme="@style/Panel">
+            </activity>
+    <activity android:name="dev.iwinter.panel.SettingsActivity" android:exported="false" android:label="@string/settings_title" android:theme="@style/Theme.Idroid" android:taskAffinity="dev.iwinter.panel.settings" android:screenOrientation="portrait" />
+    <activity android:name="dev.iwinter.panel.SetupActivity" android:exported="false" android:theme="@style/Theme.Idroid" android:screenOrientation="portrait" />
+    <provider android:name="dev.iwinter.panel.LogProvider" android:authorities="dev.wintr.suite.logs" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name="dev.iwinter.panel.PrivilegeBinderProvider" android:authorities="dev.wintr.suite.privilege" android:exported="false" />
+    <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="dev.wintr.suite.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL">
+      <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
+    </provider>
+    <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
+    <service android:name="dev.iwinter.panel.BackgroundService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keep the user-started guest OS running while its display is in the background, until shutdown." />
+    </service>
+    <service android:name="dev.iwinter.panel.DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
+    <activity android:name="dev.iwinter.panel.InstallActivity" android:exported="false" android:label="@string/ipa_target" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true">
+            </activity>
+    <activity android:name="dev.iwinter.panel.SendActivity" android:exported="false" android:label="@string/send_target" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            </activity>
+    <provider android:name="dev.iwinter.panel.IosFiles" android:authorities="dev.wintr.suite.files" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+      <intent-filter>
+        <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+      </intent-filter>
+    </provider>
+    <uses-native-library android:name="libvndksupport.so" android:required="false" />
+    <uses-native-library android:name="libOpenCL.so" android:required="false" />
+    <provider android:name="com.localmind.chat.GalleryUsbProvider" android:authorities="${applicationId}.gallery-import" android:exported="false" />
+    <service android:name="com.localmind.chat.BrowserChatService" android:exported="false" />
+    <activity android:name="com.localmind.chat.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme">
+            </activity>
+    <activity android:name="dev.iamwinter.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme">
+            </activity>
+    <service android:name="dev.iamwinter.ServerService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local MCP HTTP listener for on-device AI clients, with an ongoing Stop control" />
+    </service>
+    <activity android:name="dev.sever.polarnight.Game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+   </activity>
+    <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.nachofarm.game.FarmActivity" android:resizeableActivity="true" android:screenOrientation="sensorLandscape" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            </activity>
+    <activity android:name="com.phonesimulator.game.MainActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name="games.signal.collection.MainActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            </activity>
+    <activity android:name="com.example.liquidlauncher.MainActivity" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true" android:windowSoftInputMode="adjustResize" android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|density" android:theme="@android:style/Theme.Material.NoActionBar" android:label="Liquid Launcher" android:taskAffinity="dev.wintr.suite.liquid">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.HOME" />
+      </intent-filter>
+    </activity>
+    <activity android:name="com.windowslauncher.home.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|uiMode" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Windows Launcher" android:taskAffinity="dev.wintr.suite.windows">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.HOME" />
+      </intent-filter>
+    </activity>
+    <activity android:name="gmd.wintersnow.installer.LibraryActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar">
+            </activity>
+    <activity android:name="dev.rustfish.chess.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:theme="@style/FishTheme">
+            </activity>
+    <activity android:name="dev.wintr.suite.Home" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <activity android:name="dev.wintr.suite.Document" android:exported="false" />
+    <activity android:name="gmd.wintersnow.launcher.HomeActivity" android:excludeFromRecents="true" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true" android:theme="@style/WinterHomeTheme" android:windowSoftInputMode="adjustResize" android:label="Winter Launcher" android:taskAffinity="dev.wintr.suite.launcher">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.HOME" />
+      </intent-filter>
+    </activity>
+    <service android:name="gmd.wintersnow.tube.DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
+    <activity android:name="gmd.wintersnow.tube.TubeActivity" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden" android:resizeableActivity="true" android:windowSoftInputMode="adjustResize" android:launchMode="singleTop" android:theme="@style/WinterTubeTheme">
+            </activity>
+    <activity android:name="gmd.wintersnow.browser.BrowserActivity" android:exported="false" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/BrowserTheme">
+            </activity>
+    <activity android:name="gmd.wintersnow.island.SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+            </activity>
+    <service android:name="gmd.wintersnow.island.IslandService" android:exported="false" android:foregroundServiceType="specialUse">
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled ongoing configurable floating notification island" />
+    </service>
+    <service android:name="gmd.wintersnow.island.NotificationFeed" android:label="Winter Island" android:exported="false" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.notification.NotificationListenerService" />
+      </intent-filter>
+    </service>
+    <receiver android:name="gmd.wintersnow.island.BootReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+      </intent-filter>
+    </receiver>
+    <activity android:name="com.yulik.game.MainActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name="dev.wintr.suite.Frost" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" android:windowSoftInputMode="adjustResize" />
+    <activity android:name="dev.wintr.suite.SteamDesk" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" android:windowSoftInputMode="adjustResize" />
+  </application>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+  <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+</manifest>

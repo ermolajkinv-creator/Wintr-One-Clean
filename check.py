@@ -1,0 +1,21 @@
+from pathlib import Path
+import sys, zipfile, re, hashlib, subprocess
+apk = Path(sys.argv[1])
+with zipfile.ZipFile(apk) as z:
+    names = z.namelist()
+    assert len(set(names)) == len(names)
+    assert 'assets/kuzya.html' not in names and not any('clicker' in s.lower() for s in names)
+    assert 'assets/photos.pack' in names and z.getinfo('assets/photos.pack').compress_type == 0
+    assert z.getinfo('assets/photos.pack').file_size==488335220
+    for name in ['Sever.html','Wintru.html','Android-Modules-Catalog.html','index.html','photos.idx','wintr.studio-6.3.0.geode','Wintr-Minimal-16.gmd']:
+        assert z.getinfo('assets/'+name).file_size>0
+    for lib in ['rustfish','frost','localmind_gguf','ikernel','gpuhost','xul']:
+        assert z.getinfo('lib/arm64-v8a/lib'+lib+'.so').file_size>0
+    classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
+    assert b'kuzzyaclicker' not in classes.lower() and b'kuzyaclicker' not in classes.lower()
+    for c in ['dev.wintr.suite.Home','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
+        assert ('L'+c.replace('.','/')+';').encode() in classes, c
+    assert z.testzip() is None
+print('OK,',len(names),'entries')
+with open(apk,'rb') as f: print(hashlib.file_digest(f,'sha256').hexdigest(),apk.name)
+
