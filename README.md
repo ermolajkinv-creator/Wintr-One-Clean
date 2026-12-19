@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.12.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.12.0/Wintr-One-1.12.0.apk) | Android 9+ ARM64, 1 000 МиБ. Koivisto, Ethereal, Weiss, Smallbrain и поиск по движкам |
+| [SHA256SUMS-1.12.0](./SHA256SUMS-1.12.0) | Контрольная сумма APK |
+| [Исходники 1.12.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.12.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.11.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.11.0/Wintr-One-1.11.0.apk) | Android 9+ ARM64, 989 МиБ. Все 365 улиц и переулков из КЛАДР Вичуги, пять новых шахматных движков |
 | [SHA256SUMS-1.11.0](./SHA256SUMS-1.11.0) | Контрольная сумма APK |
 | [Исходники 1.11.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.11.0.zip) | Проект для сборки |
