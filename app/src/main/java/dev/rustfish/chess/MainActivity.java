@@ -11,13 +11,19 @@ import android.widget.*;
 import dev.wintr.explore.Mind;
 import dev.wintr.suite.PickedPhoto;
 import org.json.*;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
     private static final String HOST="rustfish.winter.invalid";
+    // Use the same allow-list for discovery and bridge validation.
+    private static final List<String> ENGINES=Collections.unmodifiableList(Arrays.asList(
+        "stockfish","plentychess","reckless","berserk","obsidian","viridithas","cinder","lc0",
+        "koivisto","ethereal","weiss","smallbrain"));
     private WebView ui;
     private SharedPreferences prefs;
     private Mind mind;
@@ -80,7 +86,7 @@ public final class MainActivity extends Activity {
     private void restore(){
         int side=prefs.getInt("side",0);
         JSONArray bundled=new JSONArray();
-        for(String name:new String[]{"stockfish","plentychess","reckless","berserk","obsidian","viridithas","cinder","lc0"}){
+        for(String name:ENGINES){
             File file=new File(getApplicationInfo().nativeLibraryDir,"lib"+name+".so");
             if(file.canExecute())bundled.put(name);
         }
@@ -116,7 +122,7 @@ public final class MainActivity extends Activity {
             case "engine":{
                 String op=d.getString("op"), moves=line(d);
                 String name=op.equals("snapshot")?"rustfish":d.optString("engine","rustfish");
-                if(!name.matches("rustfish|stockfish|plentychess|reckless|berserk|obsidian|viridithas|cinder|lc0|torch"))throw new JSONException("engine");
+                if(!name.equals("rustfish")&&!name.equals("torch")&&!ENGINES.contains(name))throw new JSONException("engine");
                 String address=name.equals("torch")?d.optString("address",""):"";
                 if(address.length()>24)throw new JSONException("endpoint");
                 String cmd="position startpos moves "+moves+"\n";

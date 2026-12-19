@@ -230,8 +230,12 @@ function games(){
  action('classic','Старые слоты и UCI','gear','secondary'))
 }
 const engineList={
- rustfish:['Rustfish','0.6.0','RF','#b1f090'],
+ rustfish:['Rustfish','0.7.0','RF','#b1f090'],
  stockfish:['Stockfish','19','SF','#8ac3ff'],
+ koivisto:['Koivisto','9.0 · NNUE','KO','#5edbd1'],
+ ethereal:['Ethereal','14.00 · классическая оценка','ET','#ddaaff'],
+ weiss:['Weiss','2.0','WE','#b5ddff'],
+ smallbrain:['Smallbrain','7.0.0 · NNUE','SB','#f4ac9f'],
  plentychess:['PlentyChess','8.0.0','PC','#ffc777'],
  reckless:['Reckless','0.9.0','RE','#d3acff'],
  berserk:['Berserk','14','BE','#fea889'],
@@ -246,19 +250,38 @@ function engineName(){return engineList[activeEngine][0]}
 function engineMenu(){
  const tile=k=>{
   const [name,ver,mark,color]=engineList[k],local=k!=='torch',available=bundled.includes(k);
-  const caption=local?(available?ver+' · на телефоне':'Нужна сборка ARM64'):(activeEngine===k?endpoint:'Нужен свой UCI-сервис');
+  const caption=local?(available?ver:'Нужна сборка ARM64'):(activeEngine===k?endpoint:'Нужен свой UCI-сервис');
   const face='<span class="engineIcon" style="color:'+color+'">'+mark+'</span>';
   return row('chooseEngine:'+k,name,caption,face,k===activeEngine)
  };
- sheet('Шахматный движок','<p>Используется для игры с ботами, подсказок и разбора партии.</p>'+
-  '<h3>Офлайн</h3><div class="list engines">'+Object.keys(engineList).filter(k=>k!=='torch').map(tile).join('')+'</div>'+
-  '<h3>По локальной сети</h3><div class="list engines">'+tile('torch')+'</div>'+
+ const offline=Object.keys(engineList).filter(k=>k!=='torch');
+ const group=(title,keys)=>'<section class="engineGroup"><h3>'+title+'</h3><div class="list engines">'+keys.map(tile).join('')+'</div></section>';
+ sheet('Шахматный движок','<p>Для игры с ботами, подсказок и разбора партии.</p>'+
+  '<input type="search" id="engineFilter" aria-label="Поиск движка" placeholder="Найти движок" autocomplete="off" spellcheck="false">'+
+  group('Офлайн · на телефоне',offline)+group('По локальной сети',['torch'])+
+  '<p id="noEngine" role="status" hidden>Движок не найден. Проверь название.</p>'+
   '<p class="explain">При смене движка ходы сохраняются. Оценки партии и ответ тренера будут сброшены.</p>'+
-  prefRow('credits','Об авторах и лицензиях','Версии и исходный код','save'))
+  prefRow('credits','Об авторах и лицензиях','Версии и исходный код','save'));
+ $('engineFilter').oninput=e=>{
+  const query=e.target.value.trim().toLowerCase();
+  for(const section of $('body').querySelectorAll('.engineGroup')){
+   for(const button of section.querySelectorAll('button')){
+    const key=button.dataset.do.split(':')[1];
+    const [name,,mark]=engineList[key];
+    button.hidden=![key,name,mark].some(s=>s.toLowerCase().includes(query))
+   }
+   section.hidden=!section.querySelector('button:not([hidden])')
+  }
+  $('noEngine').hidden=!!$('body').querySelector('.engineGroup:not([hidden])')
+ }
 }
 function credits(){
- sheet('Движки','<p>Rustfish 0.6.0 отвечает за правила шахмат, запись ходов и присвоение оценок. Остальные программы запускаются отдельно через UCI.</p>'+
+ sheet('Движки','<p>Rustfish 0.7.0 отвечает за правила шахмат, запись ходов и присвоение оценок. Остальные программы запускаются отдельно через UCI.</p>'+
   '<h3>Stockfish 19</h3><p>Stockfish developers · GPLv3<br>github.com/official-stockfish/Stockfish</p>'+
+  '<h3>Koivisto 9.0</h3><p>Kim Kåhre, Finn Eggers · GPLv3<br>github.com/Luecx/Koivisto</p>'+
+  '<h3>Ethereal 14.00</h3><p>Andrew Grant, Alayan, Laldon · GPLv3<br>github.com/AndyGrant/Ethereal</p>'+
+  '<h3>Weiss 2.0</h3><p>Terje Kirstihagen · GPLv3<br>github.com/TerjeKir/weiss</p>'+
+  '<h3>Smallbrain 7.0.0</h3><p>Disservin · GPLv3<br>github.com/Disservin/Smallbrain</p>'+
   '<h3>PlentyChess 8.0.0</h3><p>Yoshie2000 и участники · GPLv3<br>github.com/Yoshie2000/PlentyChess</p>'+
   '<h3>Reckless 0.9.0</h3><p>Arseniy Surkov, Shahin M. Shahin, Styx · AGPLv3<br>github.com/codedeliveryservice/Reckless</p>'+
   '<h3>Berserk 14</h3><p>Jay Honnold · GPLv3<br>github.com/jhonnold/berserk</p>'+

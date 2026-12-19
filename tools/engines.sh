@@ -32,3 +32,4 @@ cargo build --manifest-path Reckless-0.9.0/Cargo.toml --release --no-default-fea
 install -m 755 libstockfish.so libplentychess.so libreckless.so "$dest/"
 
 source "$scripts/uci/extra.sh"
+source "$scripts/uci/mobile.sh"

@@ -100,7 +100,8 @@ impl Session {
         let (child, input, output): (Option<Child>, Box<dyn Write>, Box<dyn Read + Send>) =
             match name {
                 "stockfish" | "plentychess" | "reckless" | "berserk" | "obsidian"
-                | "viridithas" | "cinder" | "lc0" => {
+                | "viridithas" | "cinder" | "lc0" | "koivisto" | "ethereal" | "weiss"
+                | "smallbrain" => {
                     let exe = std::env::current_exe()?.with_file_name(format!("lib{name}.so"));
                     let mut p = Command::new(exe)
                         .stdin(Stdio::piped())

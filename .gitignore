@@ -30,3 +30,7 @@ __pycache__/
 /app/src/main/jniLibs/arm64-v8a/libviridithas.so
 /app/src/main/jniLibs/arm64-v8a/libcinder.so
 /app/src/main/jniLibs/arm64-v8a/liblc0.so
+/app/src/main/jniLibs/arm64-v8a/libkoivisto.so
+/app/src/main/jniLibs/arm64-v8a/libethereal.so
+/app/src/main/jniLibs/arm64-v8a/libweiss.so
+/app/src/main/jniLibs/arm64-v8a/libsmallbrain.so

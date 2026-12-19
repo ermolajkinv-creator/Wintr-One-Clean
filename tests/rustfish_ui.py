@@ -39,13 +39,21 @@ with sync_playwright() as pw:
                     for row in rows:
                         if not row.startswith('info '):event('row',dict(id=d['id'],text=row))
         assert not errors,errors
-    engines=os.getenv('UCI_ENGINES','plentychess,stockfish,reckless,berserk,obsidian,viridithas,cinder,lc0').split(',') if os.getenv('UCI_TEST') else []
+    engines=os.getenv('UCI_ENGINES','plentychess,stockfish,reckless,berserk,obsidian,viridithas,cinder,lc0,koivisto,ethereal,weiss,smallbrain').split(',') if os.getenv('UCI_TEST') else []
     init=dict(line='',side=0,level=5,flip=False,palette=0,coords=True,engines=engines)
     event('init',init)
     flush()
     assert run("document.querySelectorAll('.man').length")==32
     snap('start')
     tap('settings');tap('engines');snap('engines')
+    for query,key in [('kOiVi','koivisto'),('  Ethereal ','ethereal'),('Weiss','weiss'),('SB','smallbrain'),('Lc0','lc0'),('torch','torch')]:
+        page.fill('#engineFilter',query)
+        matches=page.locator('.engines button:visible')
+        assert matches.count()==1 and matches.first.get_attribute('data-do')=='chooseEngine:'+key,query
+    page.fill('#engineFilter','missing-engine')
+    assert page.is_visible('#noEngine') and not page.is_visible('.engineGroup')
+    page.fill('#engineFilter','')
+    assert not page.is_visible('#noEngine') and page.locator('.engines button:visible').count()==14
     tap('chooseEngine:torch')
     page.fill('#endpoint','1.2.3.4:80');tap('connect')
     assert run("pending===null && activeEngine==='rustfish'")

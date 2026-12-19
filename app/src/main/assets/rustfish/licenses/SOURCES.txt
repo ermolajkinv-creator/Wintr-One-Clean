@@ -30,7 +30,7 @@ Torch is not distributed with this app.
 
 Wintr One 1.11.0 · additional ARM64 engines · 2026-12-19
 Sources, pinned network downloads, exact port patches and dependency locks:
-https://github.com/ermolajkinv-creator/Wintr-One/tree/v1.11.0/tools/uci
+https://github.com/ermolajkinv-creator/Wintr-One/tree/v1.12.0/tools/uci
 Run bash tools/engines.sh from the Wintr One source tree (Linux x86_64,
 NDK r28c, Rust 1.100.1, aarch64-linux-android, patch, curl, tar, unzip).
 
@@ -59,3 +59,24 @@ Leela Chess Zero 0.32.1 © LCZero Authors · GPLv3 (GPL-3.0.txt)
 https://github.com/LeelaChessZero/lc0/tree/v0.32.1
 https://github.com/LeelaChessZero/lc0/releases/tag/v0.32.1
 Unmodified Android ARM64 executable and its embedded network, BLAS backend.
+
+Wintr One 1.12.0 · Android ARM64, NDK r28c, unmodified upstream sources.
+Source archives, network checksums and compilation commands:
+https://github.com/ermolajkinv-creator/Wintr-One/blob/v1.12.0/tools/uci/mobile.sh
+
+Koivisto 9.0 © Kim Kåhre, Finn Eggers and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/Luecx/Koivisto/tree/v9.0
+https://github.com/Luecx/KoivistoNetworks/tree/8cae81230c6bf36733a292ee7633602dfbbe9c49
+Embedded default.net from the v9.0 networks submodule.
+
+Ethereal 14.00 © Andrew Grant, Alayan, Laldon and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/AndyGrant/Ethereal/tree/v14.00
+Open classical evaluation (USE_NNUE=0).
+
+Weiss 2.0 © Terje Kirstihagen and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/TerjeKir/weiss/tree/v2.0
+
+Smallbrain 7.0.0 © Disservin and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/Disservin/Smallbrain/tree/7.0.0
+Embedded nn-dfb6dafd17fab88-380.nnue from the same source archive.
+Upstream reports a date-based dev identifier in its UCI handshake.
