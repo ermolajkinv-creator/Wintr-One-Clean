@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.6.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.6.0/Wintr-One-1.6.0.apk) | Android 9+ ARM64, 704 МиБ. Свободная прогулка в WinterExplore |
+| [SHA256SUMS-1.6.0](./SHA256SUMS-1.6.0) | Контрольная сумма APK |
+| [Исходники 1.6.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.6.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.4](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.4.0/Wintr-One-1.4.apk) | Android 9+ ARM64, 670 МиБ. Обновляется поверх 1.3 |
 | [Котики · Кузя 1.1.0](./Kotiki-1.1.0.apk?raw=true) | Только ферма 2D и 3D, 2,4 МиБ. Сохранения отдельно от Wintr One |
 | [SHA256SUMS-1.4](./SHA256SUMS-1.4) | Контрольные суммы обоих APK |
