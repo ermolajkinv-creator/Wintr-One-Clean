@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.3](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.3.0/Wintr-One-1.3.apk) | Android 9+ ARM64, 670 МиБ. Поддерживает обновление с 1.2 |
+| [SHA256SUMS-1.3](./SHA256SUMS-1.3) | Контрольная сумма Wintr One 1.3 |
+| [Исходники 1.3](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.3.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.2](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.2.0/Wintr-One-1.2.apk) | Android 9+ ARM64, 668 МиБ. Обновляется поверх 1.1 |
 | [SHA256SUMS-1.2](./SHA256SUMS-1.2) | Контрольная сумма Wintr One 1.2 |
 | [Исходники 1.2](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.2.0.zip) | Проект для сборки |
