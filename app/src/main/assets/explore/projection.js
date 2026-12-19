@@ -56,8 +56,9 @@ function buildCapture(f,img,position,walls){
 
 // Only this layer knows about capture positions. It never writes to the player's
 // position or interrupts input. Movement and the base map also run while offline.
-function projectionLayer(scene,origin,render,walls,relative){
+function projectionLayer(scene,origin,render,walls,relative,photoWalls){
  let active=true,loading=false,nextTry=0,query=null,frames=[],front=null,old=null,start=0,lastCredit='';
+ let wallCredit=null;
  const city=photoCities.find(c=>dist(c,origin)<3);
  const line=$('byline'),credit=$('credits');
  const context=()=>front&&front.mesh.visible?front.f:null;
@@ -113,7 +114,7 @@ function projectionLayer(scene,origin,render,walls,relative){
   for(const v of [front,old])if(v){
    const p=v.mesh.position;p.y=1.72+elevation(p.x,p.z);v.mesh.visible=enabled
   }
-  if(!enabled){byline(null);return}
+  if(!enabled){photoWalls.show(null,0);wallCredit=null;byline(null);return}
   const now=performance.now();
   if(!front||dist(front.f,pos)>7.5)request(now);
   if(!front)return;
@@ -127,10 +128,12 @@ function projectionLayer(scene,origin,render,walls,relative){
    if(t>=1){drop(old);old=null}
   }
   const f=context();
-  byline(f);
+  const strength=clamp((72-dist(front.f,pos))/20,0,1)*(1-opacity);
+  wallCredit=photoWalls.show(strength>.001?front:null,strength)?front.f:null;
+  byline(f||wallCredit);
   if(t<1)render()
  }
- return {update,capture:context,close(){
+ return {update,capture:context,wallCredit:()=>wallCredit,close(){
   active=false;drop(front);drop(old);front=old=null;byline(null)
  }}
 }

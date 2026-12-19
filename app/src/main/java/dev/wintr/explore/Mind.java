@@ -6,32 +6,34 @@ import java.util.ArrayList;
 import org.json.*;
 
 /** Only talks to Wintr One's private LocalMind service. */
-final class Mind {
-    private final Explore owner;
+public final class Mind {
+    public interface Events { void send(String type, Object... values); }
+    private final Events events;
+    private final android.app.Activity owner;
     private final Handler ui=new Handler(Looper.getMainLooper());
     private long generation;
     private Remote remote;
     private final Runnable timeout=()->{if(remote!=null)remote.fail("LocalMind не ответил вовремя. Проверь выбранную модель.");};
 
-    Mind(Explore owner){this.owner=owner;}
-    void state(){
+    public Mind(android.app.Activity owner, Events events){this.owner=owner;this.events=events;}
+    public void state(){
         SharedPreferences p=owner.getSharedPreferences("models",Context.MODE_PRIVATE);
         boolean file=!p.getBoolean("nanoAllowed",true)||"FILE".equals(p.getString("mode",""));
         String model=file?(p.contains("modelId")?"Модель на устройстве":"Выбрать модель"):"Gemini Nano";
-        owner.event("mind","mode","service","model",model);
+        events.send("mind","mode","service","model",model);
     }
-    void configure(){owner.startActivity(new Intent(owner,com.localmind.chat.MainActivity.class));}
-    void cancel(){
+    public void configure(){owner.startActivity(new Intent(owner,com.localmind.chat.MainActivity.class));}
+    public void cancel(){
         generation++;
         if(remote!=null)remote.stop(true);
     }
     private void reply(long token,int id,String text,boolean done,boolean error){
-        if(token!=generation||owner.gone)return;
+        if(token!=generation||owner.isDestroyed())return;
         if(done&&text.trim().isEmpty()){text="Модель вернула пустой ответ. Проверь шаблон чата.";error=true;}
-        owner.event("response","id",id,"text",text,"error",error,"done",done);
+        events.send("response","id",id,"text",text,"error",error,"done",done);
         if(done){if(remote!=null)remote.stop(false);generation++;}
     }
-    void ask(JSONObject data)throws JSONException{
+    public void ask(JSONObject data)throws JSONException{
         cancel();int id=data.getInt("id");final long token=generation;
         JSONArray list=data.getJSONArray("turns");
         if(list.length()>7||list.length()%2==0)throw new JSONException("Количество реплик");

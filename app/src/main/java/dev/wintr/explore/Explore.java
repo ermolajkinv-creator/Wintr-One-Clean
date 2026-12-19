@@ -41,7 +41,7 @@ public final class Explore extends Activity {
         }
         setContentView(stage);
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
-        mind=new Mind(this);wave=new ExploreAudio(this,(titles,index,playing)->{
+        mind=new Mind(this,this::event);wave=new ExploreAudio(this,(titles,index,playing)->{
             if(started)event("player","titles",titles,"index",index,"playing",playing);
         });
         ui=new WebView(this);configure(ui);
@@ -142,6 +142,7 @@ public final class Explore extends Activity {
             case "song":wave.select(d.getInt("index"));break;
             case "prev":wave.skip(false);break;
             case "next":wave.skip(true);break;
+            case "wallPhoto":dev.wintr.suite.PickedPhoto.open(this);break;
             case "pickSong":pick();break;
             case "credit":
                 String id=d.getString("id");
@@ -207,6 +208,8 @@ public final class Explore extends Activity {
     }
     protected void onActivityResult(int request,int result,Intent i){
         super.onActivityResult(request,result,i);
+        if(dev.wintr.suite.PickedPhoto.read(this,request,result,i,1024,
+                uri->event("wallPhoto","image",uri)))return;
         if(result!=RESULT_OK||i==null)return;
         if(request==1){
             Set<Uri> uris=new LinkedHashSet<>();

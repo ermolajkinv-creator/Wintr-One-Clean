@@ -4,6 +4,7 @@
 pub mod bitboard;
 pub mod board;
 mod game;
+mod review;
 pub mod movegen;
 pub mod perft;
 pub mod search;

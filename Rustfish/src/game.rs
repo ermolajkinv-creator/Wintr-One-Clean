@@ -83,7 +83,7 @@ impl Game {
         }
     }
 
-    fn san(&self, m: Move) -> String {
+    pub(crate) fn san(&self, m: Move) -> String {
         if m.is_castle() {
             return if m.from() < m.to() { "O-O" } else { "O-O-O" }.to_owned();
         }

@@ -308,6 +308,46 @@ pub fn level(board: &Board, level: u8, previous: &[u64], seed: u64) -> Analysis 
     result
 }
 
+// Evaluate the engine choice and the game move with the same horizon and
+// history. Never compare a completed search with a cut-off partial score.
+pub(crate) struct Comparison {
+    pub best: Move,
+    pub before: i32,
+    pub played: i32,
+    pub response: Option<Move>,
+    pub depth: i32,
+}
+
+pub(crate) fn compare(board: &Board, m: Move, previous: &[u64], limit: i32) -> Option<Comparison> {
+    let child = board.make_move(m)?;
+    let mut history = previous.to_vec();
+    let key = repetition_key(board, &crate::generate_legal_moves(board));
+    let mut search = Budget::new(if limit > 3 { 220000 } else { 35000 }, 0);
+    let mut result = None;
+    for depth in 1..=limit {
+        let (before, best) = negamax(board, depth, 0, -MATE, MATE, &mut history, &mut search);
+        if search.stopped {
+            break;
+        }
+        history.push(key);
+        let (reply, response) =
+            negamax(&child, depth - 1, 1, -MATE, MATE, &mut history, &mut search);
+        history.pop();
+        if search.stopped {
+            break;
+        }
+        search.root_move = best;
+        result = Some(Comparison {
+            best: best?,
+            before,
+            played: -reply,
+            response,
+            depth,
+        });
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

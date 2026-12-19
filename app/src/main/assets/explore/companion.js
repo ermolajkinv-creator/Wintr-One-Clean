@@ -66,6 +66,7 @@ Object.assign(actions,{
  guide:()=>{if(busy)return;contextOn=true;$('prompt').value='Что интересного рядом? Предложи три места для прогулки.';ask()},voice:()=>call('voice')
 });
 window.fromAndroid=(type,d)=>{
+ if(type==='wallPhoto')editWall(d.image);
  if(type==='message')toast(d.text);
  if(type==='player'){player=d;showPlayer()}
  if(type==='mind'){mind=d;showMind();if(panel==='model')model()}

@@ -23,12 +23,17 @@ with zipfile.ZipFile(apk) as z:
     for frame in route:
         assert frame['license']=='CC-BY-SA-4.0'
         assert z.read("assets/explore/"+frame["src"]).startswith(b'\xff\xd8')
-    for f in (Path(__file__).parent/'app/src/main/assets/explore').rglob('*'):
-        if f.is_file():
-            assert z.read('assets/explore/'+f.relative_to(Path(__file__).parent/'app/src/main/assets/explore').as_posix())==f.read_bytes(),f
+    src = Path(__file__).parent / 'app/src/main'
+    for folder in ('explore', 'rustfish'):
+        for f in (src / 'assets' / folder).rglob('*'):
+            if f.is_file():
+                assert z.read(f.relative_to(src).as_posix()) == f.read_bytes(), f
+    for abi in ('arm64-v8a', 'x86'):
+        lib = abi+'/librustfish.so'
+        assert z.read('lib/'+lib) == (src/'jniLibs'/lib).read_bytes(), lib
     classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
     assert b'kuzzyaclicker' not in classes.lower() and b'kuzyaclicker' not in classes.lower()
-    for c in ['dev.wintr.explore.Explore','dev.wintr.explore.Mind','dev.wintr.suite.ExploreAudio','com.localmind.chat.BrowserChatService','dev.wintr.suite.Home','com.nachofarm.farm.FarmScene','com.nachofarm.farm.FarmDisplay','dev.wintr.suite.CatMelody','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
+    for c in ['dev.rustfish.chess.Classic','dev.wintr.suite.PickedPhoto','dev.wintr.explore.Explore','dev.wintr.explore.Mind','dev.wintr.suite.ExploreAudio','com.localmind.chat.BrowserChatService','dev.wintr.suite.Home','com.nachofarm.farm.FarmScene','com.nachofarm.farm.FarmDisplay','dev.wintr.suite.CatMelody','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
         assert ('L'+c.replace('.','/')+';').encode() in classes, c
     assert z.testzip() is None
 print('OK,',len(names),'entries')

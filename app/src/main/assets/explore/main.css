@@ -103,3 +103,5 @@ body.geo #toast{bottom:calc(223px + var(--creditHeight,40px))}
 #vcard small{display:block;color:#b9ddd9;margin-top:3px;font-size:13px;font-weight:400}
 #vcard>svg{width:18px;color:#b1e6d3}
 @media(min-height:551px){#left{gap:7px}#left button+button{margin-top:0}}
+#wallEdit{display:block;width:100%;height:auto;max-height:46vh;touch-action:none;border-radius:12px}
+#wallApply{margin:12px auto;width:100%;font-weight:700;min-height:44px}

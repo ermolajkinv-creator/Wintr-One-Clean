@@ -126,6 +126,7 @@ pub fn run(input: impl BufRead, mut out: impl Write) -> io::Result<()> {
                     )?;
                 }
             }
+            "review" => crate::review::write_report(args, &mut out)?,
             "go" => go(&game, args, skill, &mut out)?,
             "d" => writeln!(out, "Fen: {}", game.board.to_fen())?,
             "snapshot" => {

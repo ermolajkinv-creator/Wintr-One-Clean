@@ -37,7 +37,7 @@ function streetCamera(){
  const origin={x:tx(pos.lon,16384),y:ty(pos.lat,16384)};
  const metres=40075016.68*Math.cos(pos.lat*rad)/16384;
  const relative=(p=pos)=>({x:wrap(p.lon-(origin.x/16384*360-180))*16384/360*metres,z:(ty(p.lat,16384)-origin.y)*metres});
- let tilt=dist(pos,demoPoint)<3&&photoEnabled ? .40 : dist(pos,vichugaStart)<4?.32:.065,active=true,meshes=[],last=null,cycle=0,frame=0,drag=null,eye=1.72;
+ let tilt=dist(pos,demoPoint)<3&&photoEnabled ? .40 : dist(pos,vichugaStart)<4?.32:dist(pos,wallSites[2])<4?.014:.065,active=true,meshes=[],last=null,cycle=0,frame=0,drag=null,eye=1.72;
  const marker=new T.Mesh(new T.RingGeometry(.35,.47,36),new T.MeshBasicMaterial({color:0xbaff88,side:T.DoubleSide}));
  marker.rotation.x=-Math.PI*.5;marker.visible=false;scene.add(marker);
  function mark(east,north){
@@ -46,6 +46,7 @@ function streetCamera(){
   if(marker.visible)marker.position.set(a.x+east,.137,a.z-north);
   render()
  }
+ const photoWalls=facadeLayer(scene,origin,metres,render,night);
  const streets=[],walls=[],mini=$('miniCanvas').getContext('2d');
  const inset=legacy?new Image():null;
  if(inset){
@@ -73,7 +74,7 @@ function streetCamera(){
   $('position').textContent=streetTitle||coords(pos)
  }
  const palette=new Map();
- const layer=photoEnabled?projectionLayer(scene,{...pos},render,walls,relative):null;
+ const layer=photoEnabled?projectionLayer(scene,{...pos},render,walls,relative,photoWalls):null;
  let shadowAt=null;
  function tone(hex){if(!palette.has(hex))palette.set(hex,new T.Color(hex));return palette.get(hex)}
  function batch(mat){
@@ -103,7 +104,7 @@ function streetCamera(){
   const surface=batch(ground),masonry=batch(world.masonry),brick=batch(world.loft),glass=batch(world.tower),crowns=batch(world.tree);
   const roads=batch(world.asphalt),paving=batch(world.sidewalk),park=batch(world.grass);
   const white=tone('#ffffff');
-  walls.length=0;
+  walls.length=0;photoWalls.begin();
   streets.length=0;centre=center;
   plan.setTransform(1,0,0,1,512-center.x,512-center.z);
   plan.fillStyle='#263e50';plan.fillRect(center.x-512,center.z-512,1024,1024);
@@ -137,7 +138,11 @@ function streetCamera(){
    surface.wall(a,b,5.4,5.51,tone('#576573'));
    surface.quad([b[0]-.37,b[1]-.23],[b[0]+.37,b[1]-.23],[b[0]+.37,b[1]+.23],[b[0]-.37,b[1]+.23],5.38,tone('#fff2cd'))
   }
+  const museum=relative(wallSites[2]),historyMuseum=relative(wallSites[1]);
   function tree(x,z,courtyard=false){
+   // Keep the walk-up clear of generated trees in front of the museum wings.
+   if(z<museum.z && z>museum.z-54&&Math.abs(x-museum.x)<18)return;
+   if(z<historyMuseum.z&&z>historyMuseum.z-30&&Math.abs(x-historyMuseum.x)<12)return;
    if(!courtyard&&church&&Math.hypot(x-church.x,z-church.z)<62)return;
    const height=6+rand(x+z)*4;
    for(let j=0;j<3;j++){
@@ -251,8 +256,21 @@ function streetCamera(){
         if(lo<2)walls.push([a,b]);
         const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
         if(l<.05)continue;
+        const hasPhoto=photoWalls.register(a,b,lo||.18,high,fixedLevel);
         if(!lo)surface.wall(a,b,-Math.max(1.2,radius*.23),.46,tone('#736d66'));
         facade.wall(a,b,lo||.45,high,tint);
+        if(hasPhoto){
+         // Low stone steps below elevated entrances.
+         if(l>20 && l<29 && high===8 && dist(pos,wallSites[0])<230){
+          const at=(u,d)=>[a[0]+dx*u+dz*d/l,a[1]+dz*u-dx*d/l];
+          for(let n=0;n<12;n++){
+           const h=.2-n*.18,d=.2+n*.32;
+           surface.quad(at(.23,d-.32),at(.77,d-.32),at(.77,d),at(.23,d),h,tone('#b8aea6'));
+           surface.wall(at(.23,d),at(.77,d),h-.18,h,tone('#7f7571'))
+          }
+         }
+         continue
+        }
         if(distance>165||lo||high<3.6)continue;
         const at=(u,off=.045)=>[a[0]+u*dx+off*dz/l,a[1]+u*dz-off*dx/l];
         surface.wall(at(0),at(1),.37,.52,tone('#494745'));
@@ -289,7 +307,7 @@ function streetCamera(){
     }
    }
   }
-  for(const m of meshes){scene.remove(m);m.geometry.dispose()}meshes=[];for(const part of [surface,masonry,brick,glass,crowns,roads,paving,park])part.finish();shadowAt=null
+  for(const m of meshes){scene.remove(m);m.geometry.dispose()}meshes=[];for(const part of [surface,masonry,brick,glass,crowns,roads,paving,park])part.finish();photoWalls.update();shadowAt=null
  }
  function refresh(center){
   last=center;let stamp=++cycle,items=[];
@@ -395,5 +413,5 @@ function streetCamera(){
   $('altitude').textContent=altitude?eye+' м':'1,7 м';render()
  }
  $('altitude').textContent='1,7 м';
- return {render,mark,raise,altitude:()=>eye,ground:elevationAt,capture:()=>layer&&layer.capture(),ready:()=>!!centre,eye:v=>{eye=v;render()},close:()=>{active=false;if(inset)inset.remove();clearTimeout(retry);marker.material.dispose();marker.geometry.dispose();window.removeEventListener('resize',resize);if(legacy)clearTimeout(frame);else cancelAnimationFrame(frame);meshes.forEach(m=>m.geometry.dispose());floor.geometry.dispose();if(layer)layer.close();world.close();if(light.shadow.map)light.shadow.map.dispose();ground.dispose();renderer.dispose();renderer.forceContextLoss();el.remove();if(image)image.remove()}}
+ return {render,mark,raise,pickWall:()=>photoWalls.pick(camera),facadeCount:photoWalls.count,rebuildWalls:()=>{last=null;render()},altitude:()=>eye,ground:elevationAt,wallCredit:()=>layer&&layer.wallCredit(),capture:()=>layer&&layer.capture(),ready:()=>!!centre,eye:v=>{eye=v;render()},close:()=>{active=false;photoWalls.close();if(inset)inset.remove();clearTimeout(retry);marker.material.dispose();marker.geometry.dispose();window.removeEventListener('resize',resize);if(legacy)clearTimeout(frame);else cancelAnimationFrame(frame);meshes.forEach(m=>m.geometry.dispose());floor.geometry.dispose();if(layer)layer.close();world.close();if(light.shadow.map)light.shadow.map.dispose();ground.dispose();renderer.dispose();renderer.forceContextLoss();el.remove();if(image)image.remove()}}
 }

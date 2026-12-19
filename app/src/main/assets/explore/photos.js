@@ -74,6 +74,8 @@ let parisFrames=null,photoEnabled=get('photoSkin',true);
 function photoOptions(message=''){
  present('Улицы с фотосъёмкой','photos',
  (message?'<p>'+esc(message)+'</p>':'')+
+ item('wallTrips','Фасады Вичуги','Дворец культуры и музеи · офлайн','city','mint')+
+ (street&&!googleSession?item('selectWall','Свой фасад','Наведи центр экрана на стену до открытия меню','layers','blue'):'')+
  item('nearest','Идти отсюда','Свободно · фото появится при наличии съёмки','pin','mint')+
  item('site:pano','Google Street View','В выбранной точке · сайт Google','walk','blue')+
  item('site:street','Панорамы Яндекса','В выбранной точке · сайт Яндекса','walk','orange')+
@@ -137,7 +139,7 @@ async function walkHere(place,enable=false){
  else if(enable&&!place)restoreStreet()
 }
 function captureInfo(){
- const f=street&&street.capture();
+ const f=street&&(street.capture()||street.wallCredit());
  if(!f)return;
  present('Фотопроекция','credits','<p>© '+esc(f.author)+' · '+esc(f.date)+'<br>Panoramax · '+esc(f.license)+'</p><p>'+coords(f)+' · точка съёмки. Фотография спроецирована на трёхмерную сцену. Глубина приближённая.</p>'+
   item('source','Открыть источник','Panoramax','external')+(f.license==='CC-BY-SA-4.0'?item('license','CC BY-SA 4.0','Условия использования','external'):''))
