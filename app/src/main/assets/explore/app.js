@@ -13,6 +13,7 @@ function icon(key){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i));
 const bridge=window.Winter,call=(type,data={})=>{if(bridge)bridge.request(type,JSON.stringify(data))};
+let googleSession=null,providerQuery='';
 let stride=0,goal=null,walkingRequest=0,panel='',external='',undo=get('undo',[]),favs=get('favs',[]),speed=0,keys={},axis=[0,0],stepTime=0,motion=0,timer,saveTimer,liveQuery=0;
 const destinations=[
  ['Нью-Йорк','Брайант-парк · США',40.754178,-73.984594,29,'new york manhattan nyc сша'],
@@ -50,7 +51,11 @@ function display(){
  $('undo').hidden=!undo.length;$('marker').hidden=walking;
  $('view').hidden=walking||flat;$('right').querySelector('.zoom').hidden=walking;
  const ground=walking;
- $('stick').hidden=!ground;$('speed').hidden=!walking;$('mini').hidden=!walking;
+ $('stick').hidden=!ground;$('speed').hidden=!walking;$('mini').hidden=!walking||!!googleSession;
+ $('credits').hidden=!!googleSession||!!external;
+ $('photos').hidden=!!googleSession;
+ $('altitude').hidden=!googleSession;
+ $('googleButton').classList.toggle('active',!!googleSession);
  $('tip').hidden=ground||!!external;
  $('player').classList.toggle('overhead',!ground);
  $('dir').style.transform='rotate('+pos.bearing+'deg)';
@@ -86,9 +91,10 @@ function jump(p,backward=false){
  if(!backward&&dist(pos,p)>1)undo.unshift({...pos});
  undo=undo.slice(0,20);put('undo',undo);stop();closeSheet();if(external)leave();
  Object.assign(pos,{lat:p.lat,lon:p.lon,name:p.name||'Моя точка',bearing:flat&&!walking?0:(p.bearing||0),zoom:p.zoom||15.75,pitch:p.pitch||59,anchor:{lat:p.lat,lon:p.lon}});
- if(walking)restoreStreet();move();put('pos',pos)
+ if(googleSession)googleSession.recenter();else if(walking)restoreStreet();move();put('pos',pos)
 }
 function present(title,kind,html){
+ clearTimeout(timer);$('toast').hidden=true;
  ++walkingRequest;
  stop();panel=kind;$('title').textContent=title;$('content').innerHTML=html;$('content').scrollTop=0;
  $('sheet').hidden=$('shade').hidden=false;$('sheet').classList.toggle('chat',kind==='chat');
@@ -121,7 +127,7 @@ async function local(q){
  if(m)arr.unshift({lat:+m[1],lon:+m[2],name:'По координатам'});list(arr)
 }
 function places(n=0){
- tab=n;present('Куда отправимся?','places','<form id="searchform" class="row"><input id="query" type="search" placeholder="Город, адрес или 55.75, 37.62" maxlength="160" autocomplete="off"><button type="submit" class="action" aria-label="Искать">'+icon('search')+'</button></form><div class="tabs">'+['Мир','Избранное','История','Рядом'].map((x,i)=>'<button data-a="tab:'+i+'" class="'+(tab===i?'chosen':'')+'">'+x+'</button>').join('')+'</div><div id="results"></div><small>Поиск по адресу через Photon · © OpenStreetMap</small>');
+ tab=n;present('Куда отправимся?','places','<form id="searchform" class="row"><input id="query" type="search" placeholder="Город, адрес или 55.75, 37.62" maxlength="160" autocomplete="off"><button type="submit" class="action" aria-label="Искать">'+icon('search')+'</button></form><div class="googleSearch"><button data-a="googleSearch">Искать в Google Maps '+icon('next')+'</button></div><div class="tabs">'+['Мир' ,'Избранное','История','Рядом'].map((x,i)=>'<button data-a="tab:'+i+'" class="'+(tab===i?'chosen':'')+'">'+x+'</button>').join('')+'</div><div id="results"></div><small>Поиск по адресу через Photon · © OpenStreetMap</small>');
  local('');$('query').oninput=e=>local(e.target.value);
  $('searchform').onsubmit=async e=>{
   e.preventDefault();let q=$('query').value.trim();if(!q)return;
@@ -144,6 +150,7 @@ function point(lat,lon){
  target={lat,lon,name:close?close.name:'Точка на карте',bearing:pos.bearing,zoom:Math.max(pos.zoom,16),pitch:pos.pitch};
  present(target.name,'point','<p>'+coords(target)+' · '+(dist(pos,target)/1000).toFixed(2)+' км от центра</p>'+
   item('land','Идти отсюда','Свободная прогулка от первого лица','walk','mint')+
+  item('geoHere','Google 3D','Свободная ходьба · нужен ключ','city','blue')+
   item('googleHere','Google Street View','В этой точке','pin','blue')+
   item('yandexHere','Панорамы Яндекса','В этой точке','pin','orange')+
   item('jump','Телепортироваться','Перенести центр карты сюда','send')+
@@ -156,7 +163,8 @@ function save(p){
 const providers={google:'Google Карты',pano:'Google Street View',yandex:'Яндекс Карты',street:'Панорамы Яндекса'};
 function maps(){
  present('Карты и вид','maps','<div class="cards">'+themes.map((t,i)=>'<button data-a="theme:'+i+'" class="'+(i===styleID?'chosen':'')+'" style="--land:'+t.land+';--sky:'+t.water+'">'+t.name+'</button>').join('')+'</div>'+
- item('free','Свободная прогулка','Джойстик и касание земли · 3D','walk','mint',walking?'check':'next')+
+ item('googleHub','Google Maps','Фотореалистичная 3D-съёмка, спутник, улицы','city','blue',googleSession?'check':'next')+
+ item('free','Свободная прогулка','Джойстик и касание земли · 3D','walk','mint',walking&&!googleSession?'check':'next')+
  item('photos','Улицы с фотосъёмкой','Париж, Токио и другие города','city','blue')+
  item('texture','Фотопроекция Panoramax',photoEnabled?'Включена · касание отключит загрузку':'Выключена · коснись, чтобы включить','layers','orange',photoEnabled?'check':'next')+
  item('mainmap','Карта мира','Вид сверху · OpenFreeMap','layers','mint',external||walking?'next':'check')+
@@ -167,23 +175,23 @@ function resizeSite(){
  if(!external||panel)return;
  const r=$('webport').getBoundingClientRect();call('siteRect',{left:r.left/innerWidth,top:r.top/innerHeight,w:r.width/innerWidth,h:r.height/innerHeight})
 }
-function site(k){
+function site(k,query){
  closeSheet();if(!bridge)return toast('Просмотр внешних карт доступен в APK');
  if(walking)toggleWalk();
- external=k;display();$('providerName').textContent=providers[k];$('provider').hidden=false;$('player').hidden=$('credits').hidden=true;
- call('site',{type:k,lat:pos.lat,lon:pos.lon,bearing:pos.bearing});resizeSite()
+ providerQuery=query||'';external=k;display();$('providerName').textContent=providers[k]||'Google Maps';$('provider').hidden=false;$('player').hidden=$('credits').hidden=true;
+ call('site',{type:k,query,lat:pos.lat,lon:pos.lon,bearing:pos.bearing});resizeSite()
 }
 function syncMapCenter(d){
  if(dist(pos,d)<1)return;
  pos.lat=d.lat;pos.lon=d.lon;display();
 }
-function leave(){external='';call('leave');$('provider').hidden=true;$('player').hidden=$('credits').hidden=false;move()}
+function leave(){providerQuery='';external='';call('leave');$('provider').hidden=true;$('player').hidden=$('credits').hidden=false;move()}
 window.addEventListener('resize',resizeSite);
 function about(){present('WinterExplore','about','<p>Выбери точку на карте и нажми «Идти отсюда». Веди джойстик или коснись земли. Свайпом меняй направление взгляда, кнопкой ×1 меняй скорость.</p><p>Дома и дороги построены по карте. Вблизи камеры съёмки панорама проецируется на приближённую геометрию, вдали видна модель с типовыми фасадами. Возможны искажения. В «Картах» фотопроекцию можно выключить.</p><p>Виртуальные координаты используются для загрузки участков карты и фотографий. Объекты проходимы, рельеф условный. Это не навигатор. Материалы и небо © Poly Haven · CC0.</p><p>© OpenStreetMap contributors · ODbL 1.0. Векторные данные OpenFreeMap и схема OpenMapTiles. Поиск Photon от komoot. Музыка Wintr Wave.</p>'+item('osm','OpenStreetMap','Авторы данных и лицензия','external')+item('info','Компоненты','Лицензии открытого ПО','folder'))}
 const actions={
  close:closeSheet,places:()=>places(),tab:i=>places(+i),go:i=>jump(results[i]),jump:()=>jump(target),land:()=>{jump(target);toggleWalk()},pinpoint:()=>save(target),undo:()=>{if(undo.length)jump(undo.shift(),true)},
  save:()=>{let i=favorite();if(i<0)save(pos);else{favs.splice(i,1);put('favs',favs);display();toast('Убрано из избранного')}},
- view:()=>{view=view==='3D'?'2D':'3D';if(view==='3D')pos.pitch=59;put('view',view);renderStyle();display()},theme:i=>{styleID=+i;put('theme',styleID);closeSheet();if(external)leave();if(walking)restoreStreet();renderStyle()},
+ view:()=>{view=view==='3D'?'2D':'3D';if(view==='3D')pos.pitch=59;put('view',view);renderStyle();display()},theme:i=>{styleID=+i;put('theme',styleID);closeSheet();if(external)leave();if(googleSession)toggleWalk();else if(walking)restoreStreet();renderStyle()},
  speed:()=>{speed=(speed+1)%4;$('speed').textContent='×'+[1,4,20,100][speed]},walk:()=>toggleWalk(),googleHere:()=>{jump(target);site('pano')},yandexHere:()=>{jump(target);site('street')},cancelGoal:()=>stop(),north:()=>{pos.bearing=0;move()},
  in:()=>{pos.zoom=Math.min(20,pos.zoom+1);move()},out:()=>{pos.zoom=Math.max(1.2,pos.zoom-1);move()},maps,site,leave,mainmap:()=>{closeSheet();if(walking)toggleWalk();leave()},take:()=>call('take'),launch:()=>call('launch'),about,osm:()=>call('osm'),info:()=>call('info')
 };

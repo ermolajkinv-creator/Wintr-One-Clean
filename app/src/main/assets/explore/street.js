@@ -208,7 +208,11 @@ function streetCamera(){
      if(f.type!==3)continue;
      const house=id==='building',high=house?clamp(+p.render_height||6,2,670):id==='water'?.04:id==='transportation'?.053:.02;
      paint(rings,house?'#49647a':id==='water'?'#20769b':id==='transportation'?'#637e93':'#326351');
-     const col=house?tone(t.house[(k*7)%4]):id==='water'?tone(night?t.water:'#377085'):white;
+     // A feature can straddle two vector tiles. Keep its finishes consistent
+     // across the seam and use an explicit facade colour when mapped.
+     const finish=house&&Number.isSafeInteger(f.id)?Math.abs(f.id):k;
+     const mapped=house&&/^#[a-f0-9]{6}$/i.test(p.colour||'')?p.colour:null;
+     const col=house?tone(t.house[finish%4]):id==='water'?tone(night?t.water:'#377085'):white;
      const plane=house||id==='water'?surface:id==='transportation'?paving:park;
      const facade=high>26?glass:brick;
      let group=[],sign;
@@ -221,12 +225,12 @@ function streetCamera(){
        if(house)for(let i=0;i<r.length;i++){
         const a=r[i],b=r[(i+1)%r.length],lo=+p.render_min_height||0;
         if(lo<2)walls.push([a,b]);
-        facade.wall(a,b,lo,high,tone(['#fff9ee','#a7bacd','#efd1bb','#d0e6ea','#c09377','#8da4bf'][k%6]));
+        facade.wall(a,b,lo,high,tone(mapped||['#fff9ee','#a7bacd','#efd1bb','#d0e6ea','#c09377','#8da4bf'][finish%6]));
         const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
         if(lo===0&&l>6&&high>4&&Math.hypot(a[0]-center.x,a[1]-center.z)<200){
          const at=f=>[a[0]+f*dx+.045*dz/l,a[1]+f*dz-.045*dx/l];
          surface.wall(at(0),at(1),0,.38,tone('#394352'));
-         surface.wall(at(0),at(1),3.12,3.55,tone(['#45665c','#b57956','#41495a','#994d4a'][k%4]));
+         surface.wall(at(0),at(1),3.12,3.55,tone(['#45665c','#b57956','#41495a','#994d4a'][finish%4]));
          surface.wall(at(.5-1.25/l),at(.5+1.25/l),0,3.05,tone('#1f2c3b'));
          surface.wall(at(.5-.05/l),at(.5+.05/l),0,3.05,tone('#94afbb'))
         }

@@ -129,6 +129,7 @@ async function loadFrame(f){
  try{return await fetchFrame(f.src)}catch(e){if(f.sd)return fetchFrame(f.sd);throw e}
 }
 async function walkHere(place,enable=false){
+ if(googleSession)toggleWalk();
  if(enable){photoEnabled=true;put('photoSkin',true)}
  closeSheet();if(external)leave();
  if(place){jump(place);if(flat&&!walking)pos.bearing=place.bearing||0}
@@ -145,7 +146,7 @@ function captureInfo(){
 Object.assign(actions,{
  photoCity:i=>walkHere(photoCities[+i],true),photos:()=>photoOptions(),nearest:()=>walkHere(null,true),
  paris:()=>walkHere(demoPoint,true),free:()=>walkHere(),
- texture:()=>{photoEnabled=!photoEnabled;put('photoSkin',photoEnabled);closeSheet();if(walking)restoreStreet()},
+ texture:()=>{if(googleSession)toggleWalk();photoEnabled=!photoEnabled;put('photoSkin',photoEnabled);closeSheet();if(walking)restoreStreet()},
  copyright:captureInfo,license:()=>call('license')
 });
 window.addEventListener('load',()=>{

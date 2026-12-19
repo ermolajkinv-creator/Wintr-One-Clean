@@ -80,7 +80,11 @@ window.fromAndroid=(type,d)=>{
    question='';partial=''
   }history()
  }
- if(type==='point')jump(d);
+ if(type==='point'){
+  const picked=external==='search'||external==='satellite';
+  jump({...d,name:providerQuery||d.name});
+  if(picked&&!external)googleHub()
+ }
  if(type==='back')back()
 };
 call('state');

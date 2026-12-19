@@ -54,13 +54,14 @@ public final class Explore extends Activity {
                 String host=u.getHost(),p=u.getPath();
                 if("https".equals(u.getScheme())&&HOST.equals(host)&&p!=null&&!p.contains("..")){
                     String file=p.substring(1);
-                    String type=file.endsWith(".hdr")?"application/octet-stream":file.endsWith(".jpg")?"image/jpeg":file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":"application/octet-stream";
+                    String type=file.endsWith(".wasm")?"application/wasm":file.endsWith(".png")?"image/png":file.endsWith(".hdr")?"application/octet-stream":file.endsWith(".jpg")?"image/jpeg":file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":"application/octet-stream";
                     try{
                         InputStream stream=getAssets().open("explore/"+file);
                         return new WebResourceResponse(type,type.startsWith("text")||type.endsWith("javascript")?"UTF-8":null,stream);
                     }catch(IOException ignored){}
                 }else if(!r.isForMainFrame()&&"https".equals(u.getScheme())&&
-                    ("tiles.openfreemap.org".equals(host)||"photon.komoot.io".equals(host)
+                    (("tile.googleapis.com".equals(host)&&p!=null&&p.startsWith("/v1/3dtiles/"))
+                     ||"tiles.openfreemap.org".equals(host)||"photon.komoot.io".equals(host)
                      ||"api.panoramax.xyz".equals(host)||"panoramax.ign.fr".equals(host)
                      ||"nl.panoramax.xyz".equals(host)||"panoramax.osm.tw".equals(host)
                      ||"images.panoramax.osm.be".equals(host)||"panoramax.openstreetmap.es".equals(host)
@@ -72,7 +73,7 @@ public final class Explore extends Activity {
         });
         ui.setWebChromeClient(new WebChromeClient(){
             public boolean onConsoleMessage(ConsoleMessage m){
-                if(m.messageLevel()==ConsoleMessage.MessageLevel.ERROR)android.util.Log.w("WinterExplore",Uri.parse(m.sourceId()).getLastPathSegment()+":"+m.lineNumber()+" "+m.message().split("https?:")[0]);
+                if(m.messageLevel()==ConsoleMessage.MessageLevel.ERROR)android.util.Log.w("WinterExplore",Uri.parse(m.sourceId()).getLastPathSegment()+":"+m.lineNumber()+" "+(m.sourceId().contains("cesium")?"3D renderer error":m.message().split("https?:")[0]));
                 return true;
             }
         });
@@ -92,7 +93,7 @@ public final class Explore extends Activity {
         stage.removeView(site);site.stopLoading();site.destroy();site=null;
     }
     private void showSite(String kind,JSONObject data)throws JSONException{
-        closeSite();siteLink=Sites.url(kind,data.getDouble("lat"),data.getDouble("lon"),data.getDouble("bearing"));
+        closeSite();siteLink=kind.equals("search")?Sites.search(data.getString("query")):Sites.url(kind,data.getDouble("lat"),data.getDouble("lon"),data.getDouble("bearing"));
         site=new WebView(this);configure(site);
         site.setVisibility(View.INVISIBLE);
         site.setWebViewClient(new WebViewClient(){
@@ -154,6 +155,9 @@ public final class Explore extends Activity {
                 catch(ActivityNotFoundException e){note("На устройстве нет голосового ввода");}break;
             case "say":speak(d.getString("text"));break;
             case "speech":if(!d.optBoolean("enabled")){waiting=null;if(speaker!=null)speaker.stop();}break;
+            case "mapsApp":
+                openLink(Sites.url(d.getString("type"),d.getDouble("lat"),d.getDouble("lon"),d.getDouble("bearing")));break;
+            case "tilesHelp":openLink("https://developers.google.com/maps/documentation/tile/get-api-key");break;
             case "site":showSite(d.getString("type"),d);break;
             case "leave":closeSite();break;
             case "siteRect":bounds(d);break;
