@@ -28,10 +28,11 @@ public class MainActivity extends Activity {
     int palette;
     boolean coordinates;
     void appearance(){
-        String[] options={"Лагуна","Орех","Лёд","Сирень",coordinates?"Скрыть координаты":"Показать координаты","Сохранить FEN в блокнот"};
+        String[] options={"Лагуна","Орех","Лёд","Сирень",coordinates?"Скрыть координаты":"Показать координаты","Сохранить FEN в блокнот","Сохранённые партии"};
         options[palette]="✓   "+options[palette];
         new AlertDialog.Builder(this).setTitle("Шахматная доска").setItems(options,(dialog,i)->{
-            if(i==5){if(!fen.isEmpty())dev.wintr.suite.Notebook.capture(this,fen);return;}
+            if(i==6){slots();return;}
+            if(i==5){if(!busy&&!fen.isEmpty())dev.wintr.suite.Notebook.capture(this,fen);return;}
             if(i==4)coordinates=!coordinates;else palette=i;
             prefs.edit().putInt("palette",palette).putBoolean("coordinates",coordinates).apply();
             board.invalidate();
@@ -106,8 +107,9 @@ public class MainActivity extends Activity {
         controls.addView(tools,-1,dp(68));setContentView(root);root.requestApplyInsets();
     }
     void newGame(){
-        String[] sides={"За белых","За чёрных","Вдвоём на телефоне"};
+        String[] sides={"За белых","За чёрных","Вдвоём на телефоне","Сохранённые партии"};
         new AlertDialog.Builder(this).setTitle("Новая партия").setItems(sides,(dialog,i)->{
+            if(i==3){slots();return;}
             if(i==2){reset(i,depth);return;}
             chooseSkill(i);
         }).setNegativeButton("Отмена",null).show();
@@ -130,7 +132,57 @@ public class MainActivity extends Activity {
            .setNeutralButton("Копировать",(d,j)->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("PGN",pgn)))
            .setPositiveButton("Отправить",(d,j)->startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,pgn),"Поделиться PGN"))).show();
     }
+    private void saveSlot(int slot){
+        String key="slot/"+slot+"/";
+        String seat=side==2?"Двое":(side==0?"Белые":"Чёрные")+" · "+LEVELS[depth-1];
+        String date=android.text.format.DateFormat.format("dd.MM.yy  HH:mm",System.currentTimeMillis()).toString();
+        prefs.edit().putString(key+"moves",String.join(" ",moves)).putInt(key+"level",depth)
+            .putInt(key+"side",side).putBoolean(key+"flip",flipped)
+            .putString(key+"title",seat+"   ·   "+date+"\n"+(notation.isEmpty()?"Начало партии":notation.trim().replaceAll(" +"," "))).apply();
+    }
+    private void backupGame(){
+        if(!moves.isEmpty()&&!String.join(" ",moves).equals(prefs.getString("slot/0/moves",null)))saveSlot(0);
+    }
+    private void slots(){
+        String[] names=new String[6];
+        for(int i=0;i<names.length;i++){
+            String label=prefs.getString("slot/"+i+"/title","");
+            if(label.length()>65)label=label.substring(0,63)+"…";
+            names[i]=(i==0?"Предыдущая":("№ "+i))+"   ·   "+(label.isEmpty()?(i==0?"Пока нет":"Сохранить сюда"):label.replace("\n","   "));
+        }
+        new AlertDialog.Builder(this).setTitle("Сохранённые партии").setItems(names,(d,i)->slotActions(i))
+            .setNegativeButton("Закрыть",null).show();
+    }
+    private void slotActions(int slot){
+        String key="slot/"+slot+"/";
+        boolean saved=prefs.contains(key+"moves");
+        if(slot==0&&!saved){Toast.makeText(this,"Здесь останется предыдущая партия после начала новой",Toast.LENGTH_LONG).show();return;}
+        AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(slot==0?"Предыдущая партия":"Партия № "+slot)
+            .setMessage(prefs.getString(key+"title","Сохранить текущую позицию вместе с историей ходов?"))
+            .setNegativeButton("Назад",(d,i)->slots());
+        if(saved)dialog.setPositiveButton("Продолжить",(d,i)->{
+            // Read the complete snapshot before rotating the automatic backup.
+            String line=prefs.getString(key+"moves","");
+            int seat=prefs.getInt(key+"side",0),skill=prefs.getInt(key+"level",3);
+            boolean reverse=prefs.getBoolean(key+"flip",false);
+            backupGame();moves.clear();if(!line.isEmpty())Collections.addAll(moves,line.split(" "));
+            side=seat;depth=skill;flipped=reverse;
+            prefs.edit().putInt("side",side).putInt("skill",depth).putBoolean("flip",flipped).putString("line",line).apply();
+            reload();
+        });
+        if(slot>0)dialog.setNeutralButton(saved?"Заменить":"Сохранить",(d,i)->{
+            Runnable write=()->{
+                if(busy){Toast.makeText(this,"Дождись завершения хода",Toast.LENGTH_SHORT).show();return;}
+                saveSlot(slot);Toast.makeText(this,"Партия сохранена",Toast.LENGTH_SHORT).show();
+            };
+            if(saved)new AlertDialog.Builder(this).setTitle("Заменить сохранение № "+slot+"?")
+                .setNegativeButton("Отмена",null).setPositiveButton("Заменить",(v,k)->write.run()).show();
+            else write.run();
+        });
+        dialog.show();
+    }
     void reset(int i,int level){
+        backupGame();
         side=i;depth=level;flipped=side==1;moves.clear();
         prefs.edit().putBoolean("flip",flipped).putInt("side",side).putInt("skill",depth).apply();reload();
     }

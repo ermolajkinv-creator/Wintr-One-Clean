@@ -7,6 +7,7 @@ final class Search {
         switch(name){
             case "Север":return "sever polar night зима поезд";
             case "Rustfish":return "шахматы chess шахматы доска движок фен пгн";
+            case "Wintr Wave":return "плеер проигрыватель музыка песни треки music audio mp3 аудио эмбиент дождь волна";
             case "Winter Tube":return "youtube ютуб ютюб видео музыка ролики";
             case "WinterT · Инструменты":return "тикток tiktok тик ток клипы";
             case "Winter Browser":return "internet browser браузер интернет сайт вкладки";

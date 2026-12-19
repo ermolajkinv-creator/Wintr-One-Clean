@@ -30,6 +30,7 @@ public final class Home extends Activity {
     }
     static final Item[] catalog={
         new Item(0,"LocalMind","Чат с ИИ на устройстве",R.drawable.ic_localmind,"com.localmind.chat.MainActivity"),
+        new Item(0,"Wintr Wave","Музыка и звуки для фона",R.drawable.one_wave,"dev.wintr.suite.Wave"),
         new Item(0,"Gemma 4 E4B","Frost · Rust и LocalMind",0,"dev.wintr.suite.Frost"),
         new Item(0,"Блокнот","Заметки из приложений и игр",R.drawable.one_note,"dev.wintr.suite.Notebook"),
         new Item(0,"iWinter","Запуск iOS и macOS",R.drawable.winter,"dev.iwinter.panel.MainActivity"),
@@ -60,6 +61,7 @@ public final class Home extends Activity {
     };
     final String[] groups={"Приложения","Игры","Оформление","Отдельные приложения","Для Geometry Dash","Игры с ПК"};
     int tab;boolean wide,searching;
+    Wave.Strip now;
     LinearLayout root,header,list,nav;EditText query;ScrollView scroll;
     SharedPreferences prefs;String pending;Item firstMatch;
     int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
@@ -91,6 +93,11 @@ public final class Home extends Activity {
         root=line(true);root.setBackgroundColor(BG);
         root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         header=line(false);root.addView(header,-1,dp(72));
+        now=new Wave.Strip(this,false,()->{
+            for(Item i:catalog)if(Wave.KEY.equals(i.key)){open(i);break;}
+        });
+        LinearLayout.LayoutParams strip=new LinearLayout.LayoutParams(-1,-2);
+        strip.setMargins(dp(18),0,dp(18),dp(6));root.addView(now,strip);
         scroll=new ScrollView(this);scroll.setVerticalScrollBarEnabled(false);
         list=line(true);scroll.addView(list,-1,-2);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         View rule=new View(this);rule.setBackgroundColor(0xff282934);root.addView(rule,-1,1);
@@ -114,7 +121,7 @@ public final class Home extends Activity {
         }
     }
     protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);b.putString("pending",pending);}
-    @Override protected void onResume(){super.onResume();WinterTools.resumed(this);}
+    @Override protected void onResume(){super.onResume();now.update();WinterTools.resumed(this);}
     @Override protected void onPause(){WinterTools.paused(this);super.onPause();}
     public void onConfigurationChanged(Configuration c){
         super.onConfigurationChanged(c);wide=c.screenWidthDp>=670;refresh();
@@ -161,7 +168,7 @@ public final class Home extends Activity {
             int pos=i;boolean on=tab==i;LinearLayout cell=line(true);cell.setGravity(17);
             Glyph icon=new Glyph(i,on?INK:SOFT);if(on)icon.setBackground(shape(LILAC,20));
             cell.addView(icon,dp(62),dp(32));gap(cell,4);
-            cell.addView(label(TABS[i],12,on?LILAC:SOFT,true));cell.setSelected(on);
+            TextView caption=label(TABS[i],12,on?LILAC:SOFT,true);caption.setGravity(Gravity.CENTER);cell.addView(caption,-1,-2);cell.setSelected(on);
             clickable(cell,0,22,()->change(pos));flex(nav,cell);
         }
     }

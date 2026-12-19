@@ -244,6 +244,10 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                     section("Сейчас "+duration(now)+"    ·    Всего "+duration(now+prefs.getLong("spent/"+key,0)));
                 }
                 action("‹   Вернуться в каталог",true,()->jump(a,""));
+                if(!Wave.KEY.equals(key)){
+                    LinearLayout.LayoutParams music=new LinearLayout.LayoutParams(-1,-2);music.topMargin=d(6);
+                    body.addView(new Wave.Strip(a,true,()->{dialog.dismiss();jump(a,Wave.KEY);}),music);
+                }
                 action("＋   Быстрая заметка",false,()->Notebook.edit(a,key,null,()->{}));
                 action("Открыть блокнот",false,()->jump(a,Notebook.class.getName()));
                 toggle("В избранном","pin/"+key,false);
@@ -251,7 +255,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                 action("Поиск по коллекции",false,()->jump(a,"search"));
                 ArrayList<Item> choices=new ArrayList<>();
                 for(Item i:catalog){
-                    if(i.key.equals(key)||i.section==3||i.section==4||i.key.equals(Notebook.class.getName()))continue;
+                    if(i.key.equals(key)||Wave.KEY.equals(i.key)||i.section==3||i.section==4||i.key.equals(Notebook.class.getName()))continue;
                     if(prefs.getBoolean("pin/"+i.key,false)||prefs.contains("last/"+i.key))choices.add(i);
                 }
                 choices.sort((x,y)->Long.compare(prefs.getLong("last/"+y.key,0),prefs.getLong("last/"+x.key,0)));

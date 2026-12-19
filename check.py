@@ -11,9 +11,14 @@ with zipfile.ZipFile(apk) as z:
         assert z.getinfo('assets/'+name).file_size>0
     for lib in ['rustfish','frost','localmind_gguf','ikernel','gpuhost','xul']:
         assert z.getinfo('lib/arm64-v8a/lib'+lib+'.so').file_size>0
+    # AAPT2 can shorten the packaged filenames.
+    packed = {hashlib.sha256(z.read(n)).digest() for n in names if n.startswith('res/') and n.endswith('.ogg')}
+    for name in ['polar','rain','station']:
+        sound = (Path(__file__).parent/'app/src/main/res/raw'/('wave_'+name+'.ogg')).read_bytes()
+        assert sound.startswith(b'OggS') and hashlib.sha256(sound).digest() in packed
     classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
     assert b'kuzzyaclicker' not in classes.lower() and b'kuzyaclicker' not in classes.lower()
-    for c in ['dev.wintr.suite.Home','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
+    for c in ['dev.wintr.suite.Home','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
         assert ('L'+c.replace('.','/')+';').encode() in classes, c
     assert z.testzip() is None
 print('OK,',len(names),'entries')

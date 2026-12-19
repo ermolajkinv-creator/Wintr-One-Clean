@@ -7,6 +7,9 @@ import android.text.*;
 import android.view.*;
 import android.widget.*;
 import java.util.*;
+import java.io.*;
+import android.net.Uri;
+import java.nio.charset.StandardCharsets;
 import static dev.wintr.suite.Home.*;
 
 /** Small, local notes. We never read window contents, clipboard or web history. */
@@ -15,13 +18,82 @@ public final class Notebook extends Desk {
     private EditText search;
     private LinearLayout items;
     private TextView count;
+    private static final int EXPORT_JSON=51,EXPORT_MD=52,IMPORT=53;
+    private boolean pinnedOnly=false;
+    private void files(){
+        new AlertDialog.Builder(this).setTitle("Мои заметки")
+            .setItems(new String[]{"Сохранить копию · JSON","Экспорт для чтения · Markdown","Добавить из копии · JSON"},
+            (dialog,index)->{
+                try{
+                    if(index==2){
+                        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                            .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),IMPORT);
+                    }else{
+                        if(data.getAll().isEmpty()){toast("Сначала создай заметку");return;}
+                        Intent create=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                            .setType(index==0?"application/json":"text/markdown")
+                            .putExtra(Intent.EXTRA_TITLE,"Wintr Notes"+(index==0?".json":".md"));
+                        startActivityForResult(create,index==0?EXPORT_JSON:EXPORT_MD);
+                    }
+                }catch(ActivityNotFoundException e){toast("Установи приложение для выбора файлов");}
+            }).setNegativeButton("Отмена",null).show();
+    }
+    @Override protected void onActivityResult(int request,int result,Intent intent){
+        super.onActivityResult(request,result,intent);
+        if(request<EXPORT_JSON||request>IMPORT||result!=RESULT_OK||intent==null||intent.getData()==null)return;
+        Uri uri=intent.getData();
+        if(!"content".equals(uri.getScheme())){toast("Нужен файл из хранилища Android");return;}
+        io.execute(()->{
+            try{
+                if(request==IMPORT){
+                    List<NotebookBackup.Entry> incoming;
+                    try(InputStream in=getContentResolver().openInputStream(uri)){
+                        if(in==null)throw new IOException();
+                        incoming=NotebookBackup.read(in);
+                    }
+                    runOnUiThread(()->{
+                        if(isDestroyed()||isFinishing())return;
+                        new AlertDialog.Builder(this).setTitle("Записей в файле · "+incoming.size())
+                        .setMessage("Твои заметки сохранятся. Повторы с тем же текстом и источником будут пропущены.")
+                        .setNegativeButton("Отмена",null).setPositiveButton("Добавить",(dialog,i)->{
+                            int count=NotebookBackup.merge(data,incoming);
+                            refresh();toast("Добавлено · "+count);
+                        }).show();
+                    });
+                }else{
+                    List<NotebookBackup.Entry> entries=NotebookBackup.snapshot(data.getAll());
+                    ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                    try(Writer writer=new OutputStreamWriter(bytes,StandardCharsets.UTF_8)){
+                        NotebookBackup.export(entries,writer,request==EXPORT_MD);
+                    }
+                    if(request==EXPORT_JSON&&bytes.size()>NotebookBackup.MAX_BYTES)throw new IOException();
+                    try(OutputStream out=getContentResolver().openOutputStream(uri,"wt")){
+                        if(out==null)throw new IOException();
+                        bytes.writeTo(out);
+                    }
+                    runOnUiThread(()->toast("Сохранено заметок · "+entries.size()));
+                }
+            }catch(IOException|RuntimeException e){
+                runOnUiThread(()->toast(request==IMPORT?"Не удалось прочитать копию Wintr Notes · JSON до 16 МБ":"Не удалось записать файл"));
+            }
+        });
+    }
 
     private static SharedPreferences notes(Context c){return c.getSharedPreferences("one.notes",MODE_PRIVATE);}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);openPage("Блокнот",LEMON);data=notes(this);
         button("＋   Новая заметка",true,()->edit(this,"",null,this::refresh));
         search=input("Найти по тексту или приложению",false);
-        count=note("");items=group();page.addView(items,-1,-2);
+        LinearLayout filters=new LinearLayout(this);filters.setGravity(Gravity.CENTER_VERTICAL);
+        TextView star=btn("☆   Только важные",false,()->{});
+        star.setOnClickListener(v->{
+            pinnedOnly=!pinnedOnly;star.setText(pinnedOnly?"★   Важные":"☆   Только важные");
+            star.setTextColor(pinnedOnly?LEMON:LIGHT);refresh();
+        });
+        filters.addView(star,new LinearLayout.LayoutParams(0,-2,1));
+        filters.addView(new Space(this),d(8),1);
+        filters.addView(btn("Файлы  •••",false,this::files));page.addView(filters);
+        space(12);count=note("");items=group();page.addView(items,-1,-2);
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int before,int after){}
             public void afterTextChanged(Editable s){}
@@ -72,12 +144,13 @@ public final class Notebook extends Desk {
         ArrayList<String> order=new ArrayList<>();
         for(String key:data.getAll().keySet())if(key.startsWith("text/")){
             String id=key.substring(5);
+            if(pinnedOnly&&!data.getBoolean("star/"+id,false))continue;
             String all=source(data.getString("origin/"+id,""))+" "+data.getString(key,"");
             if(all.toLowerCase(Locale.ROOT).contains(q))order.add(id);
         }
         order.sort(Comparator.comparing((String id)->!data.getBoolean("star/"+id,false))
             .thenComparing((String id)->-data.getLong("time/"+id,0)));
-        count.setText(order.isEmpty()?(q.isEmpty()?"Зажми W в игре или приложении и выбери «Быстрая заметка». Твои записи останутся на этом устройстве.":"Заметок не найдено"):"Заметок · "+order.size());
+        count.setText(order.isEmpty()?(q.isEmpty()&&!pinnedOnly?"Зажми W в игре или приложении и выбери «Быстрая заметка». Твои записи останутся на этом устройстве.":"Заметок не найдено"):"Заметок · "+order.size());
         for(String id:order){
             String key=data.getString("origin/"+id,""),text=data.getString("text/"+id,"");
             boolean pinned=data.getBoolean("star/"+id,false);

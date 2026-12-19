@@ -1,16 +1,28 @@
-# Wintr One 1.2
+# Wintr One 1.3
 
-**[Скачать APK для Android · 668 МиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/bb9b0704126e230a33357b561174257ca30523a8/Wintr-One-1.2.apk?raw=true)** · [Проект для сборки](https://github.com/ermolajkinv-creator/Wintr-One/archive/refs/tags/v1.2.0.zip) · [SHA-256](https://github.com/ermolajkinv-creator/Wintr-One/blob/bb9b0704126e230a33357b561174257ca30523a8/SHA256SUMS-1.2) · [Предыдущие версии и отдельные приложения](https://github.com/ermolajkinv-creator/Wintr-One/tree/downloads)
+**[Скачать APK для Android · 670 МиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/0ac06acb9caf37f9b0e20b7b2c3b31032da0301a/Wintr-One-1.3.apk?raw=true)** · [Проект для сборки](https://github.com/ermolajkinv-creator/Wintr-One/archive/refs/tags/v1.3.0.zip) · [SHA-256](https://github.com/ermolajkinv-creator/Wintr-One/blob/0ac06acb9caf37f9b0e20b7b2c3b31032da0301a/SHA256SUMS-1.3) · [Предыдущие версии и отдельные приложения](https://github.com/ermolajkinv-creator/Wintr-One/tree/downloads)
 
-Установите APK поверх Wintr One 1.1. Удалять приложение и очищать данные не нужно. Если GitHub Mobile показывает три строки с `git-lfs`, откройте ссылку в браузере, войдите в аккаунт с доступом к репозиторию и нажмите **Download raw file**. Полный файл занимает 700 836 325 байт.
+Установите APK поверх Wintr One 1.2. Удалять приложение и очищать данные не нужно. Если GitHub Mobile показывает три строки с `git-lfs`, откройте ссылку в браузере, войдите в аккаунт с доступом к репозиторию и нажмите **Download raw file**. Полный файл занимает 702 483 197 байт.
 
 Общее приложение Android с пакетом `dev.wintr.suite`. Минимальная версия Android 9. Для всех модулей нужен 64-битный ARM. Тестовая архитектура x86 поддерживает часть функций. Рабочие данные и разрешения принадлежат новому пакету. Исходные приложения можно оставить установленными. Прошивку iWinter и модели LocalMind нужно выбрать в соответствующем разделе. Не запускайте две копии iWinter одновременно.
 
 <p>
   <img src="docs/home.png" alt="Каталог приложений Wintr One" width="30%">
-  <img src="docs/rustfish.png" alt="Rustfish и кнопка W" width="30%">
+  <img src="docs/wave.png" alt="Wintr Wave, Полярная ночь" width="30%">
   <img src="docs/menu.png" alt="Быстрое меню Wintr One" width="30%">
 </p>
+
+## Новое в 1.3
+
+**Wintr Wave.** Включите «Полярную ночь», «Дождь за окном» или «Последний поезд», нажмите **W** и откройте игру. В каталоге над карточками появится плеер. Внутри игры удерживайте **W**. На панели можно поставить музыку на паузу, перейти к следующему треку или открыть плеер нажатием на название. При выходе через W действует обычный порядок закрытия текущего модуля.
+
+* Выбирайте до 128 своих аудиофайлов через **＋ Из файлов**. Android предоставляет доступ только к выбранным документам. Плеер запоминает ссылки на них. При удалении из очереди исходный файл остаётся на месте.
+* Нажмите **По кругу**, чтобы перейти к повтору одного трека или перемешиванию. Есть перемотка и таймер сна на 5, 15, 30, 60 и 120 минут.
+* Звук воспроизводится в фоне через медиаслужбу Android. Системные кнопки доступны в уведомлении. Если другой модуль запрашивает аудиофокус, плеер может встать на паузу. Для завершения воспроизведения нажмите «Остановить плеер».
+
+**Rustfish.** В меню **＋ Партия → Сохранённые партии** есть пять мест для ручного сохранения. Чтобы продолжить, выберите заполненную ячейку. Восстанавливаются ходы, сторона, ориентация доски, сложность и режим игры вдвоём. Когда вы начинаете новую партию или загружаете другую, текущая партия с ходами попадает в «Предыдущую».
+
+**Блокнот.** Фильтр «Только важные» показывает закреплённые заметки. В меню **Файлы** можно выгрузить все записи в Markdown для чтения или JSON для восстановления. Копии содержат обычный текст, сохраняйте их в приватную папку. При импорте Wintr Notes приложение показывает число записей и просит подтвердить добавление. Совпадения по тексту и источнику пропускаются. Лимит копии JSON составляет 5 000 записей и 16 МиБ.
 
 ## Как вернуться в каталог
 
@@ -30,7 +42,7 @@
 
 ## Состав
 
-* Приложения — Блокнот, LocalMind, Gemma 4 E4B (Frost), iWinter, Winter Browser, Winter Tube, инструменты WinterT, Winter Installer, I AM WINTER, Android Modules.
+* Приложения — Wintr Wave, Блокнот, LocalMind, Gemma 4 E4B (Frost), iWinter, Winter Browser, Winter Tube, инструменты WinterT, Winter Installer, I AM WINTER, Android Modules.
 * Оформление — Winter Island, Wintru, Winter Launcher, Liquid Launcher и Windows Launcher. Выбор постоянного домашнего экрана выполняется в настройках Android.
 * Игры — Rustfish, Север, Котики, Говорящий Юлик, Сигнал и Phone Case Simulator.
 * В разделе игр можно экспортировать Wintr Studio и Wintr Minimal. Для них нужны совместимые приложения Geometry Dash и Geode.
@@ -42,7 +54,7 @@
 
 В архиве находится подготовленный проект Gradle после объединения. Нужны Linux, JDK 21, Gradle 9.4.1, Android SDK Platform 37.2, Build Tools 36.0.0, NDK 28.2.13676358, Bash, Python 3.11+, curl, OpenSSL, unzip и sha256sum. Укажите ANDROID_HOME и добавьте JDK и Gradle в PATH.
 
-1. При наличии готового Wintr-One-1.2.apk положите его в каталог с from-source.sh. Скрипт извлечёт только набор фотографий «Сигнала». Иначе при первом запуске загрузит релиз Signal Winter 2.7.1 с GitHub и проверит SHA-256.
+1. При наличии готового Wintr-One-1.3.apk положите его в каталог с from-source.sh. Скрипт извлечёт только набор фотографий «Сигнала». Иначе при первом запуске загрузит релиз Signal Winter 2.7.1 с GitHub и проверит SHA-256.
 2. Запустите `bash from-source.sh`. Обычная задача assembleRelease создаёт только промежуточный APK. Скрипт дополнительно включает DEX игры «Говорящий Юлик» и несжатый архив фотографий, выравнивает APK, подписывает и проверяет его. Ваш ключ и файл с паролем создаются в ~/.android. Сохраните их отдельно для обновлений. Ключ предоставленного APK не входит в архив.
 3. При самостоятельной сборке используйте отдельное тестовое устройство или профиль для проверки. При несовпадении ключей Android откажется обновлять старое приложение. Не удаляйте приложения без резервной копии данных.
 
@@ -55,14 +67,20 @@
 
 ```sh
 mkdir -p build/check-search
-javac -encoding UTF-8 -d build/check-search app/src/main/java/dev/wintr/suite/Search.java tests/SearchTest.java
+javac -encoding UTF-8 -d build/check-search app/src/main/java/dev/wintr/suite/{Search,WaveQueue}.java tests/{Search,WaveQueue}Test.java
 java -cp build/check-search dev.wintr.suite.SearchTest
+java -cp build/check-search dev.wintr.suite.WaveQueueTest
 (cd Rustfish && cargo test --release)
 (cd Frost && cargo test --release)
-python3 check.py Wintr-One-1.2.apk
+python3 check.py Wintr-One-1.3.apk
 ```
 
 На тестовом эмуляторе с установленным APK запустите `python3 tests/android_smoke.py`. Сценарий открывает Rustfish из каталога, проверяет меню W, возврат к играм, открытие блокнота и возврат в приложения. С параметром `--write-note` он также создаёт запись WintrSmoke и проверяет её в блокноте. Параметр `--drag` дополнительно проверяет перетаскивание кнопки и её положение после перехода из Steam в Блокнот. Снимки экрана и разметка сохраняются в `build/qa`. Используйте тестовый профиль без личных записей.
+
+Команда `bash tests/android/backup.sh` запускает отдельный тест форматов JSON и Markdown на эмуляторе. Он использует системные классы Android, тестовые записи и хранилище в памяти.
+На тестовом эмуляторе Android 9 с остановленным плеером запустите `python3 tests/android_wave.py`, чтобы проверить воспроизведение через меню W и системное управление. Команда `python3 tests/android_wave.py --chess` проверяет сохранение и загрузку текущей партии через свободную ячейку. Эти тесты меняют состояние плеера и игры.
+
+Оригинальные дорожки Wave созданы программно. Команда `python3 tools/compose_wave.py` заново генерирует Ogg-файлы при наличии NumPy и FFmpeg с libvorbis. В проект включены готовые дорожки, этот шаг при сборке можно пропустить.
 
 ## Новое в 1.1
 

@@ -8,6 +8,8 @@ public final class SearchTest {
         checked++;
     }
     public static void main(String[] args) {
+        match(true, "музыка wave", "Wintr Wave");
+        match(true, "плеер", "Wintr Wave");
         match(true, "chess", "Rustfish");
         match(true, "  ШаХмАтЫ   rust ", "Rustfish");
         match(true, "ЮТУБ", "Winter Tube");
