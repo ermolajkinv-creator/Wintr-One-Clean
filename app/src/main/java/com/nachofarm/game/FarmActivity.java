@@ -139,17 +139,7 @@ public final class FarmActivity extends Activity {
             var25[var3] = var32.getLong(var66.toString(), 0L);
          }
 
-         var4 = this.a().getInt("followingCatId", -1);
-         int var46 = var2;
-         if (var4 >= 0) {
-            var46 = var2;
-            if (var4 < CatCatalog.TOTAL_CATS) {
-               var2 = var4 / 2;
-               var46 = CatCatalog.NAMES.size() * (var4 % 2) + var2;
-            }
-         }
-
-         var33 = new TypeB(var25, var46);
+         var33 = new TypeB(var25, CatCatalog.restoreId(this.a().getInt("followingCatId", -1)));
       } else {
          long[] var34 = new long[CatCatalog.TOTAL_CATS];
          if (this.a().contains("pairedFollowing")) {
@@ -290,11 +280,26 @@ public final class FarmActivity extends Activity {
          this.a().getBoolean("welcomeRewardClaimed", false)
       );
       FarmView var38 = new FarmView(this, var37, new TypeH(this), new TypeF(this, var37, 0));
-      this.setContentView(var38);
+      farm = new com.nachofarm.farm.FarmDisplay(this, var38);
+      this.setContentView(farm);
       this.b();
       if (!this.a().getBoolean("introSeen", false)) {
          var38.post(new TypeG(var38, this, 0));
       }
+   }
+
+   private com.nachofarm.farm.FarmDisplay farm;
+
+   @Override public void onBackPressed() {
+      if (!farm.back()) super.onBackPressed();
+   }
+   @Override protected void onResume() {
+      super.onResume();
+      farm.resumeScene();
+   }
+   @Override protected void onPause() {
+      farm.pauseScene();
+      super.onPause();
    }
 
    @Override

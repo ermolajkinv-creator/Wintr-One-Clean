@@ -8054,6 +8054,57 @@ if (typeof String.prototype.endsWith === 'undefined') {
     if (get_tab() === 1)
       document.getElementById('search').value = get_searchText();
   }
+  // Keep the comparison separate from inventory and the case-opening economy.
+  var referencePhone = null;
+  function compareControl(id) {
+    var body = document.querySelector('#overlay .modalbody');
+    var panel = document.createElement('div');
+    var button = document.createElement('button');
+    button.className = 'action related-phone';
+    var key = 'wintr.reference.phone';
+    if (referencePhone == null) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (raw !== null && /^\d+$/.test(raw) && +raw < get_phones().get_size_woubt6_k$()) referencePhone = +raw;
+      } catch (_) {}
+    }
+    function refresh() {
+      panel.textContent = '';
+      if (referencePhone != null && id !== referencePhone) {
+        var title = document.createElement('h3');
+        title.textContent = 'Сравнение моделей';
+        panel.appendChild(title);
+        var cols = document.createElement('div');
+        cols.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-size:13px;text-align:left;overflow-wrap:anywhere';
+        [referencePhone,id].forEach(function(number) {
+          var p = get_phones().get_c1px32_k$(number);
+          var item = document.createElement('div');
+          item.style.cssText = 'white-space:pre-line;background:#8e827521;border-radius:12px;padding:10px';
+          var img = document.createElement('img');
+          img.src = art('phone'+number);
+          img.style.cssText='display:block;width:100%;height:90px;object-fit:contain;margin-bottom:8px';
+          item.appendChild(img);
+          item.appendChild(document.createTextNode(p.name_1+'\n'+get_yearLabel(p)+'\n'+get_tiers().get_c1px32_k$(p.tier_1)+'\n'+rubles_0(p.price_1)+'\nВыкуп '+rubles_0(get_tradeIn(p))));
+          cols.appendChild(item);
+        });
+        panel.appendChild(cols);
+      } else if (id===referencePhone) panel.textContent = 'Теперь открой другую модель для сравнения.';
+      button.textContent = referencePhone==null?'Добавить к сравнению':'Сбросить сравнение';
+    }
+    button.onclick = function(event) {
+      event.stopPropagation();
+      referencePhone = referencePhone==null?id:null;
+      try {
+        if (referencePhone==null) localStorage.removeItem(key);
+        else localStorage.setItem(key,String(referencePhone));
+      } catch (_) {}
+      refresh();
+      button.scrollIntoView({block:'nearest'});
+    };
+    body.insertBefore(panel,body.lastElementChild);
+    body.insertBefore(button,body.lastElementChild);
+    refresh();
+  }
   function showPhone(id, reward) {
     reward = reward === VOID ? null : reward;
     _init_properties_Game_kt__8erhxu();
@@ -8075,6 +8126,7 @@ if (typeof String.prototype.endsWith === 'undefined') {
     var related = tmp_0;
     var text = reward == null ? (get_owned().contains_aljjnj_k$(id) ? '\u0412 \u0442\u0432\u043E\u0435\u0439 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438. ' : '\u041F\u043E\u043A\u0430 \u043D\u0435\u0442 \u0432 \u043A\u043E\u043B\u043B\u0435\u043A\u0446\u0438\u0438. ') + p.note_1 : reward;
     openModal('<div class="modalbg"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="model-title"><div class="rewardpic r' + p.tier_1 + '"><img src="' + art('phone' + id) + '" alt="' + p.name_1 + '"><button class="close" data-act="close" aria-label="\u0417\u0430\u043A\u0440\u044B\u0442\u044C">\xD7<\/button><\/div><div class="modalbody">' + rarity(p) + '<h2 id="model-title">' + p.name_1 + '<\/h2>' + rankLine + '<p>\u041E\u0446\u0435\u043D\u043A\u0430 \u043C\u043E\u0434\u0435\u043B\u0438 \u2014 <b>' + rubles_0(p.price_1) + '<\/b><br>\u0412\u044B\u043A\u0443\u043F \u043F\u043E\u0432\u0442\u043E\u0440\u0430 \u2014 ' + rubles_0(get_tradeIn(p)) + '<\/p><p>' + text + '<\/p><small class="credit">' + get_yearLabel(p) + ' \xB7 ' + p.credit_1 + '<\/small>' + related + wishButton(id) + btn('close', reward == null ? '\u0417\u0430\u043A\u0440\u044B\u0442\u044C' : '\u041F\u0440\u043E\u0434\u043E\u043B\u0436\u0438\u0442\u044C') + '<\/div><\/section><\/div>');
+    if (reward==null) compareControl(id);
   }
   function showIphoneMemory() {
     _init_properties_Game_kt__8erhxu();

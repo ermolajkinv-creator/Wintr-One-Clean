@@ -514,7 +514,8 @@ small{display:block;font-size:12px;color:#abbfd4;line-height:1.65}
       <div id="actionRow"><button id="pinPoint">Метка</button><button id="travel">Телепорт</button></div>
      </header>
      <div id="scroller"><button id="carPin">Моя машина</button><button id="busTimes">Автобус № 7</button><button id="peerPin" hidden>● Напарник</button><button id="clearMark">Убрать метку</button>
-     <div id="shortcuts"><button id="otherCars">Машины рядом</button><button id="waterPins">Озёра и реки</button></div>
+     <button id="savePlace">☆ В избранные места</button>
+     <div id="shortcuts"><button id="myPlaces">★ Места</button><button id="otherCars">Машины рядом</button><button id="waterPins">Озёра и реки</button></div>
      <div id="quickPins" hidden></div>
      <button id="allTimes">Расписание поездов</button><button id="nearest">Ближайшая станция</button><div id="destinations"></div></div>
     </section>
@@ -4697,25 +4698,53 @@ function placePin(k){
 }
 const carPin=()=>({...car,k:-3,name:'Моя машина',detail:'Сесть за руль'})
 const vehiclePin=b=>({...b,k:-4,name:models[b.model],detail:'Стоянка'})
+const favKey='sever.dolina.places-1'
+function readPlaces(){
+ try{
+  let ids=JSON.parse(localStorage.getItem(favKey))
+  return new Set(Array.isArray(ids)?ids.filter(i=>Number.isInteger(i)&&i>=0&&i<waterStart+hydroPins.length):[])
+ }catch(_){return new Set()}
+}
+let savedPlaces=readPlaces()
+function showPlaceButton(){
+ const b=$('savePlace')
+ b.hidden=!picked||picked.k<0
+ if(b.hidden)return
+ b.textContent=savedPlaces.has(picked.k)?'★ Убрать из избранных мест':'☆ В избранные места'
+ b.setAttribute('aria-pressed',String(savedPlaces.has(picked.k)))
+}
+function togglePlace(){
+ if(!picked||picked.k<0)return
+ const next=new Set(savedPlaces)
+ if(!next.delete(picked.k))next.add(picked.k)
+ try{localStorage.setItem(favKey,JSON.stringify([...next]))}
+ catch(_){toast('Не удалось сохранить места');return}
+ savedPlaces=next
+ const list=$('quickPins')
+ if(!list.hidden&&list.dataset.group==='myPlaces'){
+   list.hidden=true;quickPins('myPlaces')
+ }
+ showPlaceButton()
+}
 function quickPins(id){
  const list=$('quickPins'),vehicles=id==='otherCars'
  const active=list.hidden||list.dataset.group!==id
  list.hidden=!active;list.dataset.group=id
- for(const key of ['otherCars','waterPins'])$(key).setAttribute('aria-pressed',active&&key===id)
+ for(const key of ['myPlaces','otherCars','waterPins'])$(key).setAttribute('aria-pressed',active&&key===id)
  if(!active)return
  list.textContent=''
- const options=vehicles?nearCars.map(vehiclePin):hydroPins.map((_,i)=>placePin(i+waterStart))
+ const options=id==='myPlaces'?[...savedPlaces].map(placePin):vehicles?nearCars.map(vehiclePin):hydroPins.map((_,i)=>placePin(i+waterStart))
  options.sort((a,b)=>reach(a)-reach(b))
  const shown=new Set()
  for(const a of options){
-   if(shown.has(a.name))continue
+   if(id!=='myPlaces'&&shown.has(a.name))continue
    shown.add(a.name)
    let b=document.createElement('button')
    let d=document.createElement('small');d.textContent=distanceText(reach(a))
    b.textContent=a.name;b.appendChild(d);list.appendChild(b)
    b.onclick=()=>{selectMap(a,true);for(let t of list.children)t.classList.toggle('chosen',t===b)}
  }
- if(!shown.size)list.textContent='Поблизости нет стоянок'
+ if(!shown.size)list.textContent=id==='myPlaces'?'Выбери место на карте и нажми ☆, чтобы вернуться сюда позже.':'Поблизости нет стоянок'
  else selectMap(options[0],true)
 }
 function stationPin(ln,i){
@@ -4839,7 +4868,8 @@ function setupMap(){
  $('zoomIn').onclick=()=>{zoom(1.7);drawChart()}
  $('zoomOut').onclick=()=>{zoom(1/1.7);drawChart()}
  $('locate').onclick=()=>{frameMap(player.x,player.z,538,401);drawChart()}
- for(const key of ['otherCars','waterPins'])$(key).onclick=()=>quickPins(key)
+ $('savePlace').onclick=togglePlace
+ for(const key of ['myPlaces','otherCars','waterPins'])$(key).onclick=()=>quickPins(key)
  $('carPin').onclick=()=>selectMap(occupied.has(car.id)?peerPin(occupied.get(car.id)):carPin(),true)
  $('peerPin').onclick=()=>selectMap(peerPin(),true)
  $('pinPoint').onclick=()=>{
@@ -5067,6 +5097,7 @@ function drawChart(){
   line(15,Y,15+len,Y,color,a);for(let u of [15,15+len])line(u,Y-4,u,Y+3,color,a)
  }
  text(distanceText(l),max(29,15+len*.5),Y-13,11,snow)
+ showPlaceButton()
  $('clearMark').hidden=!route
  $('peerPin').hidden=!partner
  if(partner)$('peerPin').textContent='● '+peerName(partner.uid)+' · '+distanceText(reach(partner))

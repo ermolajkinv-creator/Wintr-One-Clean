@@ -25,7 +25,11 @@ public final class CatCatalog {
         new Cat("Чипи", R.drawable.chipi),
         new Cat("Дуся", R.drawable.dusya),
         new Cat("Кокос", R.drawable.kokos),
-        new Cat("Кузя", R.drawable.kuzya)
+        new Cat("Кузя", R.drawable.kuzya),
+        new Cat("Ириска", 0), new Cat("Графит", 0),
+        new Cat("Снежка", 0), new Cat("Латте", 0),
+        new Cat("Пятнышко", 0), new Cat("Черника", 0),
+        new Cat("Васаби", 0), new Cat("Плюша", 0)
     ));
     public static final int TOTAL_CATS = CATS.size() * 2;
     public static final List<String> NAMES;
@@ -34,6 +38,14 @@ public final class CatCatalog {
         List<String> names = new ArrayList<>(CATS.size());
         for (Cat cat : CATS) names.add(cat.name);
         NAMES = Collections.unmodifiableList(names);
+    }
+
+    public static final int FIRST_NEW = 17;
+    public static final int COLUMNS = 8;
+    public static final int ROWS = (TOTAL_CATS + COLUMNS - 1) / COLUMNS;
+
+    public static int restoreId(int id) {
+        return id < 0 || id >= TOTAL_CATS ? -1 : id / 2 + id % 2 * CATS.size();
     }
 
     private CatCatalog() {}

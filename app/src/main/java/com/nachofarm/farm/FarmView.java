@@ -33,6 +33,7 @@ import java.util.ListIterator;
 import java.util.NoSuchElementException;
 
 public final class FarmView extends View {
+   FarmDisplay display;
    public static final int A0 = 0;
    public final RectF A;
    public final RectF B;
@@ -130,7 +131,8 @@ public final class FarmView extends View {
       this.g = 3600.0F;
       ArrayList<Bitmap> sprites = new ArrayList<>(CatCatalog.CATS.size());
       for (CatCatalog.Cat cat : CatCatalog.CATS) {
-         sprites.add(BitmapFactory.decodeResource(getResources(), cat.sprite));
+         sprites.add(cat.sprite == 0 ? CatArt.portrait(sprites.size())
+                 : BitmapFactory.decodeResource(getResources(), cat.sprite));
       }
       this.h = sprites;
       List var34 = com.nachofarm.runtime.c.TypeK.g(dev.wintr.suite.R.drawable.myao_side, dev.wintr.suite.R.drawable.yulik_side, dev.wintr.suite.R.drawable.sima_side);
@@ -144,7 +146,7 @@ public final class FarmView extends View {
 
       this.i = var20;
       this.j = new Paint(3);
-      RectF var21 = new RectF(1050.0F, 58.0F, 1370.0F, 378.0F);
+      RectF var21 = new RectF(995.0F, 54.0F, 1411.0F, 388.0F);
       this.k = var21;
       float var63 = var21.centerX();
       this.l = var63;
@@ -162,102 +164,17 @@ public final class FarmView extends View {
       RectF var47 = new RectF(var7 - var60, var8 - var60, var63 - 28.0F, var8 + var60);
       var7 = var21.bottom;
       this.n = com.nachofarm.runtime.c.TypeK.g(var36, var13, var55, var47, new RectF(var63 + 28.0F, var7 - var60, var21.right + var60, var7 + var60));
-      Iterable var37 = TypeB.e(0, 36);
-      com.nachofarm.runtime.k.TypeC.c(var37, "<this>");
-      ArrayList var38;
-      if (var37 instanceof Collection) {
-         var38 = new ArrayList((Collection)var37);
-      } else {
-         ArrayList var22 = new ArrayList();
-         Iterator var56 = var37.iterator();
-
-         while (true) {
-            com.nachofarm.runtime.n.TypeB var48 = (com.nachofarm.runtime.n.TypeB)var56;
-            var38 = var22;
-            if (!var48.c) {
-               break;
-            }
-
-            var22.add(var48.next());
-         }
+      // Shuffle slots, never pet IDs. Leave a free aisle in front of the gate.
+      List<Integer> slots = new ArrayList<>();
+      for (int i = 0; i < CatCatalog.COLUMNS * CatCatalog.ROWS; ++i) slots.add(i);
+      Collections.shuffle(slots);
+      this.o = new ArrayList<>(CatCatalog.TOTAL_CATS);
+      for (int id = 0; id < CatCatalog.TOTAL_CATS; ++id) {
+         int slot = slots.get(id);
+         float cx = k.left + (slot % CatCatalog.COLUMNS + .5f) * k.width() / CatCatalog.COLUMNS;
+         float cy = k.top + 39 + (slot / CatCatalog.COLUMNS) * 45;
+         o.add(new TypeUpperC(new RectF(cx-23,cy-36,cx+23,cy+4),cx,cy+9,TypeUpperD.CAT,id));
       }
-
-      Collections.shuffle(var38);
-      int var12 = CatCatalog.TOTAL_CATS;
-      if (var12 < 0) {
-         StringBuilder var31 = new StringBuilder("Requested element count ");
-         var31.append(var12);
-         var31.append(" is less than zero.");
-         throw new IllegalArgumentException(var31.toString().toString());
-      }
-
-      List var23 = com.nachofarm.runtime.c.TypeR.a;
-      if (var12 != 0) {
-         if (var12 >= var38.size()) {
-            int var79 = var38.size();
-            if (var79 != 0) {
-               if (var79 != 1) {
-                  var23 = new ArrayList(var38);
-               } else {
-                  var23 = Collections.singletonList(var38.get(0));
-                  com.nachofarm.runtime.k.TypeC.b(var23, "singletonList(...)");
-               }
-            }
-         } else if (var12 == 1) {
-            if (var38.isEmpty()) {
-               throw new NoSuchElementException("List is empty.");
-            }
-
-            var23 = Collections.singletonList(var38.get(0));
-            com.nachofarm.runtime.k.TypeC.b(var23, "singletonList(...)");
-         } else {
-            ArrayList var49 = new ArrayList(var12);
-            Iterator var39 = var38.iterator();
-            int var80 = 0;
-
-            while (var39.hasNext()) {
-               var49.add(var39.next());
-               int var11 = var80 + 1;
-               var80 = var11;
-               if (var11 == var12) {
-                  break;
-               }
-            }
-
-            var80 = var49.size();
-            if (var80 != 0) {
-               if (var80 != 1) {
-                  var23 = var49;
-               } else {
-                  var23 = Collections.singletonList(var49.get(0));
-                  com.nachofarm.runtime.k.TypeC.b(var23, "singletonList(...)");
-               }
-            }
-         }
-      }
-
-      ArrayList var40 = new ArrayList(com.nachofarm.runtime.c.TypeL.h(var23));
-      Iterator var24 = var23.iterator();
-
-      for (int var82 = 0; var24.hasNext(); var82++) {
-         Object var50 = var24.next();
-         if (var82 < 0) {
-            throw new ArithmeticException("Index overflow has happened.");
-         }
-
-         int var85 = ((Number)var50).intValue();
-         var63 = this.k.left;
-         var7 = var85 % 6;
-         com.nachofarm.runtime.l.TypeE.a.getClass();
-         com.nachofarm.runtime.l.TypeA var51 = com.nachofarm.runtime.l.TypeE.b;
-         var63 = var7 * 48.0F + (var63 + 41.0F) + var51.d();
-         var7 = this.k.top;
-         var8 = var85 / 6 * 46.0F + (var7 + 58.0F) + var51.d();
-         var7 = 20;
-         var40.add(new TypeUpperC(new RectF(var63 - var7, var8 - 35, var63 + var7, var8 + var60), var63, var8 + 8, TypeUpperD.d, var82));
-      }
-
-      this.o = var40;
       this.p = 1200.0F;
       this.q = 940.0F;
       this.r = 20.0F;
@@ -369,7 +286,7 @@ public final class FarmView extends View {
       this.W = 401.0F;
       this.d0 = 1.0F;
       this.e0 = 1.0F;
-      this.k0 = "Иди направо к загону и коснись котика, чтобы познакомиться.";
+      this.k0 = "Нажми «Коты» и выбери, с кем пойти гулять.";
       this.l0 = SystemClock.uptimeMillis() + 11000;
       var63 = this.T;
       this.m0 = var63;
@@ -1106,11 +1023,6 @@ public final class FarmView extends View {
    public final void n(Canvas var1, long var2, boolean var4) {
       RectF var15 = this.C;
       this.b(var1, var15.left, var15.top, var15.right, var15.bottom, 18.0F, this.O);
-      String var24 = this.getContext().getString(dev.wintr.suite.R.string.app_name);
-      com.nachofarm.runtime.k.TypeC.b(var24, "getString(...)");
-      Typeface var16 = this.R;
-      com.nachofarm.runtime.k.TypeC.b(var16, "titleFont");
-      z(this, var1, var24, 47.0F, 51.0F, 30.0F, this.P, var16, null, 256);
       var15 = this.D;
       this.b(var1, var15.left, var15.top, var15.right, var15.bottom, 12.0F, this.Q);
       z(this, var1, "♪  Музыка", var15.centerX(), 50.0F, 16.0F, this.O, null, null, 448);
@@ -1126,7 +1038,7 @@ public final class FarmView extends View {
       var27.append(var18.d);
       String var28 = var27.toString();
       Align var35 = Align.RIGHT;
-      z(this, var1, var28, 912.0F, 50.0F, 19.0F, this.P, null, var35, 128);
+      z(this, var1, var28, 912.0F, 50.0F, 17.0F, this.P, null, var35, 128);
       boolean[] var29 = var18.u;
       int var10 = var29.length;
       byte var9 = 0;
@@ -1277,7 +1189,7 @@ public final class FarmView extends View {
       Dialog var26 = this.u0;
       com.nachofarm.runtime.c.TypeH var28 = this.I;
       FarmState var27 = this.a;
-      if (var26 == null || !var26.isShowing()) {
+      if (!display.browsing() && (var26 == null || !var26.isShowing())) {
          if (var27.j >= 0) {
             com.nachofarm.runtime.c.TypeH var29 = this.t0;
             PointF var153;
@@ -1596,6 +1508,8 @@ public final class FarmView extends View {
       } else {
          var152 = false;
       }
+
+      if (display.renderScene(var1, var19, var23, var152)) return;
 
       var1.drawColor(-9462947);
       float var37 = this.getWidth();
@@ -2040,6 +1954,7 @@ public final class FarmView extends View {
 
    @Override
    public final boolean onTouchEvent(MotionEvent var1) {
+      if (display.gesture(var1)) return true;
       int var9 = 0;
       com.nachofarm.runtime.k.TypeC.c(var1, "event");
       if (var1.getActionMasked() == 1) {
@@ -2115,13 +2030,15 @@ public final class FarmView extends View {
 
          var2 = this.o() + this.h0 + var5;
          float var3 = (var1.getY() - this.g0) / this.e0;
+         boolean companionButton = this.B.contains(var5, var3);
+         if (display.is3D()) var3 = FarmDisplay.depth(var3);
          boolean touchedPlayer = Math.abs(var2 - this.q0) <= 22.0F
             && var3 <= this.r0 && this.r0 - 48.0F <= var3;
 
          FarmState var14 = this.a;
          var9 = var14.j;
          ArrayList var15 = this.o;
-         if (var9 >= 0 && (this.B.contains(var5, var3) || touchedPlayer)) {
+         if (var9 >= 0 && (companionButton || touchedPlayer)) {
             this.w((TypeUpperC)var15.get(var14.j));
             super.performClick();
             return true;
@@ -2131,7 +2048,7 @@ public final class FarmView extends View {
          float var30 = -var31;
          if (var5 <= var31 + 960.0F && var30 <= var5 && 34.0F <= var2) {
             var5 = 34;
-            if (var2 <= this.g - var5 && 76.0F <= var3 && var3 <= 479.0F) {
+            if (var2 <= this.g - var5 && 54.0F <= var3 && var3 <= 479.0F) {
                TypeUpperC var21 = null;
                for (Object item : this.F) {
                   TypeUpperC target = (TypeUpperC) item;
@@ -2520,7 +2437,7 @@ public final class FarmView extends View {
       com.nachofarm.runtime.k.TypeC.c(var2, "onFinish");
       List var6 = com.nachofarm.runtime.c.TypeK.g(
          new com.nachofarm.runtime.b.TypeB("Прогулка", "Коснись земли, и герой пойдёт туда. В меню «Куда идти?» можно выбрать место на ферме."),
-         new com.nachofarm.runtime.b.TypeB("Котики", "Подойди к котику в загоне и коснись его. В меню можно погладить, поиграть или позвать на прогулку."),
+         new com.nachofarm.runtime.b.TypeB("Котики", "Нажми «Коты», выбери питомца и нажми «К коту». Кнопка 3D меняет вид фермы. В меню можно погладить, поиграть или позвать на прогулку."),
          new com.nachofarm.runtime.b.TypeB(
             "Первое дело", "В «Куда идти?» есть список первых заданий. Начни с знакомства с котиком, а затем попробуй сделать портрет или выполнить заказ."
          )

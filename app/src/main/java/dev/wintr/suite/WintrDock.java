@@ -244,6 +244,8 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                     section("Сейчас "+duration(now)+"    ·    Всего "+duration(now+prefs.getLong("spent/"+key,0)));
                 }
                 action("‹   Вернуться в каталог",true,()->jump(a,""));
+                if("com.yulik.game.MainActivity".equals(key))
+                    action("♫   Повтори мелодию Юлика",false,()->new CatMelody(a).show());
                 if(!Wave.KEY.equals(key)){
                     LinearLayout.LayoutParams music=new LinearLayout.LayoutParams(-1,-2);music.topMargin=d(6);
                     body.addView(new Wave.Strip(a,true,()->{dialog.dismiss();jump(a,Wave.KEY);}),music);

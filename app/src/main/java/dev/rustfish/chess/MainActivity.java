@@ -107,8 +107,9 @@ public class MainActivity extends Activity {
         controls.addView(tools,-1,dp(68));setContentView(root);root.requestApplyInsets();
     }
     void newGame(){
-        String[] sides={"За белых","За чёрных","Вдвоём на телефоне","Сохранённые партии"};
+        String[] sides={"За белых","За чёрных","Вдвоём на телефоне","Сохранённые партии","Просмотр по ходам"};
         new AlertDialog.Builder(this).setTitle("Новая партия").setItems(sides,(dialog,i)->{
+            if(i==4){replay();return;}
             if(i==3){slots();return;}
             if(i==2){reset(i,depth);return;}
             chooseSkill(i);
@@ -196,7 +197,10 @@ public class MainActivity extends Activity {
     boolean cpu(){return side!=2&&(white?0:1)!=side;}
     interface Result{void accept(String reply);}
     void command(String cmd,Result result){
-        final String pre="position startpos moves "+String.join(" ",moves);
+        commandAt(moves.size(),cmd,result);
+    }
+    void commandAt(int size,String cmd,Result result){
+        final String pre="position startpos moves "+String.join(" ",moves.subList(0,size));
         final int request=epoch;
         queue.execute(()->{
             java.lang.Process p=null;
@@ -287,7 +291,58 @@ public class MainActivity extends Activity {
     protected void onDestroy(){epoch++;queue.shutdownNow();super.onDestroy();}
 
 
+    void replay(){
+        if(busy||moves.isEmpty()){
+            Toast.makeText(this,busy?"Дождись ответа движка":"Сначала сделай ход",Toast.LENGTH_SHORT).show();
+            return;
+        }
+        LinearLayout body=line(true);
+        body.setPadding(dp(12),dp(10),dp(12),dp(8));body.setBackgroundColor(BG);
+        BoardView preview=new BoardView();
+        preview.replayFen=fen;
+        preview.setContentDescription("Доска просмотра");
+        preview.setClickable(false);
+        TextView state=txt("",16,PAPER);state.setGravity(17);
+        body.addView(state,-1,dp(38));
+        body.addView(preview,-1,Math.min(dp(344),getResources().getDisplayMetrics().heightPixels*49/100));
+        LinearLayout row=line(false);
+        int count=moves.size();
+        String[] played=notation.trim().replaceAll("[0-9]+[.]\\s*","").split("\\s+");
+        int[] cursor={count},ticket={0};
+        AlertDialog dialog=new AlertDialog.Builder(this).setView(body).create();
+        class Stepper {
+            void go(int i){
+                cursor[0]=Math.max(0,Math.min(i,count));
+                int pos=cursor[0],job=++ticket[0];
+                String text=pos==0?"Старт":((pos+1)/2)+(pos%2==1?". ":"… ")+(pos<=played.length?played[pos-1]:moves.get(pos-1));
+                state.setText(text+"    ·    "+pos+" / "+count);
+                if(pos==count){set(pos,fen);return;}
+                commandAt(pos,"snapshot",s->{
+                    if(job!=ticket[0]||!dialog.isShowing())return;
+                    set(pos,s.substring(s.indexOf("state|")).split("\\|",-1)[1]);
+                });
+            }
+            void set(int pos,String f){
+                preview.replayFen=f;preview.replayLast=pos==0?"":moves.get(pos-1);
+                preview.invalidate();
+            }
+        }
+        Stepper steps=new Stepper();
+        String[] labels={"Старт","Назад","Вперёд","Конец","Готово"};
+        for(int i=0;i<5;i++){
+            int action=i;
+            TextView v=txt(labels[i],13,i==4?FIRE:PAPER); v.setGravity(17);v.setPadding(0,0,0,0);
+            v.setOnClickListener(x->{
+                if(action==4){dialog.dismiss();return;}
+                steps.go(action==0?0:action==3?count:cursor[0]+(action==1?-1:1));
+            });
+            row.addView(v,new LinearLayout.LayoutParams(0,dp(48),1));
+        }
+        body.addView(row);dialog.show();steps.go(count);
+    }
+
     class BoardView extends View {
+        String replayFen,replayLast="";
         final String key="PNBRQKpnbrqk";
         final Drawable[] pieces=new Drawable[12];
         final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -300,18 +355,20 @@ public class MainActivity extends Activity {
         String id(int i){int j=flipped?63-i:i;return ""+(char)('a'+j%8)+(char)('8'-j/8);}
         public boolean performClick(){super.performClick();return true;}
         public boolean onTouchEvent(android.view.MotionEvent e){
+            if(replayFen!=null)return true;
             int x=(int)Math.floor((e.getX()-x0)/tile),y=(int)Math.floor((e.getY()-y0)/tile);
             if(e.getActionMasked()==1&&x>=0&&y>=0&&x<8&&y<8){performClick();tap(id(8*y+x));}
             return true;
         }
         protected void onDraw(Canvas c){
             tile=Math.min(getWidth(),getHeight())/8f;x0=(getWidth()-8*tile)/2;y0=(getHeight()-8*tile)/2;
-            if(fen.isEmpty())return;
+            String shown=replayFen==null?fen:replayFen;
+            if(shown.isEmpty())return;
             int[] indices=new int[64];Arrays.fill(indices,-1);int n=0;
-            for(char k:fen.split(" ")[0].toCharArray()){
+            for(char k:shown.split(" ")[0].toCharArray()){
                 if(k=='/')continue;if(Character.isDigit(k))n+=k-'0';else indices[n++]=key.indexOf(k);
             }
-            String highlight=hint.isEmpty()?(moves.isEmpty()?"":moves.get(moves.size()-1)):hint;
+            String highlight=replayFen!=null?replayLast:hint.isEmpty()?(moves.isEmpty()?"":moves.get(moves.size()-1)):hint;
             c.save();c.translate(x0,y0);
             Path clip=new Path();clip.addRoundRect(0,0,tile*8,tile*8,dp(9),dp(9),Path.Direction.CW);c.clipPath(clip);
             for(int i=0;i<64;i++){
@@ -319,13 +376,13 @@ public class MainActivity extends Activity {
                 String sq=id(i);boolean light=(file+row)%2==0;
                 int color=PALETTES[palette][light?0:1];
                 if(highlight.contains(sq))color=light?0xffffd896:0xffdc9e60;
-                if(select.equals(sq))color=FIRE;
-                if(status.equals("check")&&idx==(white?5:11))color=0xffdb6352;
+                if(replayFen==null&&select.equals(sq))color=FIRE;
+                if(replayFen==null&&status.equals("check")&&idx==(white?5:11))color=0xffdb6352;
                 pen.setColor(color);c.drawRect(x,y,x+tile+0.5f,y+tile+0.5f,pen);
                 if(idx>=0){
                     Drawable d=pieces[idx];d.setBounds(Math.round(x+tile*.03f),Math.round(y+tile*.03f),Math.round(x+tile*.97f),Math.round(y+tile*.97f));d.draw(c);
                 }
-                if(!select.isEmpty())for(String m:legal)if(m.startsWith(select+sq)){
+                if(replayFen==null&&!select.isEmpty())for(String m:legal)if(m.startsWith(select+sq)){
                     pen.setColor(0x880f3030);
                     if(idx>=0){pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(tile*.075f);}
                     c.drawCircle(x+tile/2,y+tile/2,tile*(idx>=0?.45f:.135f),pen);pen.setStyle(Paint.Style.FILL);break;
