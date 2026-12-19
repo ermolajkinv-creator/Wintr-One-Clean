@@ -448,7 +448,7 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
     private void menu() {
         closeTray();
         String[] items={"Новая вкладка","Назад","Вперёд",browser.current.loading?"Остановить":"Обновить",
-            browser.isPrivate()?"Завершить инкогнито":"История","Оформление и ИИ","О браузере","Копировать чистую ссылку","Добавить в список чтения","Список чтения"};
+            browser.isPrivate()?"Завершить инкогнито":"История","Оформление и ИИ","О браузере","Копировать чистую ссылку","Добавить в список чтения","Список чтения","Страница в блокнот"};
         showDialog(new AlertDialog.Builder(this).setItems(items,(dialog,i)->{
             GeckoSession session=browser.current.session;
             switch(i){
@@ -463,6 +463,11 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
                 case 7:cleanLink();break;
                 case 8:savePage();break;
                 case 9:readingList();break;
+                case 10:
+                    if(browser.isPrivate())note("В инкогнито страницы не сохраняются");
+                    else if(!readable())note("Сначала открой страницу");
+                    else dev.wintr.suite.Notebook.capture(this,(browser.current.title==null?"":browser.current.title+"\n")+browser.current.url);
+                    break;
             }
         }).create());
 

@@ -146,7 +146,9 @@ final class WinterTools {
         button(body,"Шаблоны текста",false,()->startList(WinterLibrary.TEMPLATE));
         button(body,"Очистить ссылку",false,this::cleanPage);
         button(body,"Напоминание о перерыве",false,this::timer);
+        button(body,"Быстрая заметка",false,()->Notebook.edit(activity,"tools",null,()->{}));
         button(body,"Резервная копия",false,this::backup);
+        button(body,"‹   В каталог Wintr One",false,dialog::dismiss);
     }
     private void startList(String kind){filter="";stars=false;listing(kind);}
     private boolean links(String kind){return WinterLibrary.LINK.equals(kind);}
@@ -210,6 +212,8 @@ final class WinterTools {
             catch(ActivityNotFoundException e){launch(video);}
         });
         button(body,links(kind)?"Копировать ссылку":"Копировать текст",!links(kind),()->copy(value));
+        button(body,"В блокнот",false,()->Notebook.edit(activity,"tools",null,()->{},
+            row.optString("title")+"\n"+value+"\n"+row.optString("note")));
         button(body,"Поделиться",false,()->share(value));
         button(body,row.optBoolean("starred")?"Убрать из избранного":"В избранное",false,()->{
             try{JSONObject changed=new JSONObject(row.toString()).put("starred",!row.optBoolean("starred"));

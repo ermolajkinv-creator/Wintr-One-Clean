@@ -28,9 +28,10 @@ public final class Home extends Activity {
         }
         boolean isGame(){return section==1||section==4||section==5;}
     }
-    final Item[] catalog={
+    static final Item[] catalog={
         new Item(0,"LocalMind","Чат с ИИ на устройстве",R.drawable.ic_localmind,"com.localmind.chat.MainActivity"),
         new Item(0,"Gemma 4 E4B","Frost · Rust и LocalMind",0,"dev.wintr.suite.Frost"),
+        new Item(0,"Блокнот","Заметки из приложений и игр",R.drawable.one_note,"dev.wintr.suite.Notebook"),
         new Item(0,"iWinter","Запуск iOS и macOS",R.drawable.winter,"dev.iwinter.panel.MainActivity"),
         new Item(0,"Winter Browser","Браузер на GeckoView",R.drawable.winter_mark,"gmd.wintersnow.browser.BrowserActivity"),
         new Item(0,"Winter Tube","Видео и плейлисты",R.drawable.winter_tube,"gmd.wintersnow.tube.TubeActivity"),
@@ -60,7 +61,7 @@ public final class Home extends Activity {
     final String[] groups={"Приложения","Игры","Оформление","Отдельные приложения","Для Geometry Dash","Игры с ПК"};
     int tab;boolean wide,searching;
     LinearLayout root,header,list,nav;EditText query;ScrollView scroll;
-    SharedPreferences prefs;String pending;
+    SharedPreferences prefs;String pending;Item firstMatch;
     int dp(float v){return Math.round(v*getResources().getDisplayMetrics().density);}
     LinearLayout line(boolean vertical){
         LinearLayout l=new LinearLayout(this);l.setOrientation(vertical?1:0);l.setGravity(Gravity.CENTER_VERTICAL);return l;
@@ -83,6 +84,7 @@ public final class Home extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("one.home",0);
+        if(prefs.getBoolean("resumeTab",true))tab=prefs.getInt("tab",APPS);
         if(b!=null){tab=b.getInt("tab");pending=b.getString("pending");}
         wide=getResources().getConfiguration().screenWidthDp>=670;
         getWindow().getDecorView().setSystemUiVisibility(1792);
@@ -94,8 +96,18 @@ public final class Home extends Activity {
         View rule=new View(this);rule.setBackgroundColor(0xff282934);root.addView(rule,-1,1);
         nav=line(false);nav.setBackgroundColor(0xff15161f);root.addView(nav,-1,dp(75));
         setContentView(root);root.requestApplyInsets();top(false);tabs();refresh();
-        if(b==null && "dev.wintr.suite.OPEN".equals(getIntent().getAction())){
-            String id=getIntent().getStringExtra("module");
+        if(b==null)route(getIntent());
+    }
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);route(intent);}
+    void route(Intent intent){
+        if(WintrDock.RETURN.equals(intent.getAction())){
+            String target=intent.getStringExtra(WintrDock.EXTRA);
+            if("favorites".equals(target)){change(FAV);return;}
+            if("search".equals(target)){top(true);return;}
+            if(target==null||target.isEmpty()){refresh();return;}
+        }
+        if("dev.wintr.suite.OPEN".equals(intent.getAction())||WintrDock.RETURN.equals(intent.getAction())){
+            String id=intent.getStringExtra(WintrDock.RETURN.equals(intent.getAction())?WintrDock.EXTRA:"module");
             for(Item item:catalog)if(item.key.equals(id)&&item.section!=3&&item.section!=4){
                 change(item.isGame()?GAMES:APPS);root.post(()->open(item));break;
             }
@@ -109,7 +121,7 @@ public final class Home extends Activity {
     }
     public void onBackPressed(){if(searching)change(tab);else if(tab!=0)change(0);else super.onBackPressed();}
     void change(int i){
-        tab=i;if(searching)getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
+        tab=i;if(prefs.getBoolean("resumeTab",true))prefs.edit().putInt("tab",tab).apply();if(searching)getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
         top(false);tabs();refresh();scroll.scrollTo(0,0);
     }
     void top(boolean search){
@@ -118,16 +130,27 @@ public final class Home extends Activity {
             Glyph back=new Glyph(BACK,LIGHT);back.setContentDescription("Закрыть поиск");clickable(back,0,26,()->change(tab));header.addView(back,dp(44),dp(44));
             query=new EditText(this);query.setHint("Поиск по всей коллекции");query.setHintTextColor(SOFT);query.setTextColor(LIGHT);
             query.setSingleLine();query.setTextSize(17);query.setBackground(null);pad(query,10,5);flex(header,query);
+            query.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+            query.setOnEditorActionListener((v,a,e)->{
+                if(firstMatch!=null&&v.getText().toString().trim().length()>0)open(firstMatch);
+                return true;
+            });
+            TextView clear=label("×",24,LILAC,true);clear.setGravity(17);clear.setContentDescription("Очистить запрос");
+            clickable(clear,CARD,23,()->query.setText(""));header.addView(clear,dp(43),dp(43));
             query.addTextChangedListener(new TextWatcher(){
                 public void beforeTextChanged(CharSequence s,int a,int b,int c){}
                 public void onTextChanged(CharSequence s,int a,int b,int c){refresh();scroll.scrollTo(0,0);}
                 public void afterTextChanged(Editable s){}
             });
-            query.requestFocus();query.post(()->getSystemService(InputMethodManager.class).showSoftInput(query,0));
+            EditText active=query;
+            active.requestFocus();active.post(()->{if(searching&&active==query)getSystemService(InputMethodManager.class).showSoftInput(active,0);});
             refresh();scroll.scrollTo(0,0);return;
         }
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.wintr_one);header.addView(mark,dp(38),dp(38));gap(header,11);
-        TextView word=label("Wintr One",23,LIGHT,true);word.setLetterSpacing(-.04f);flex(header,word);
+        TextView word=label("Wintr One",getResources().getConfiguration().screenWidthDp<360?17:21,LIGHT,true);word.setLetterSpacing(-.04f);flex(header,word);
+        TextView settings=label("⋯",24,LILAC,true);settings.setGravity(17);settings.setContentDescription("Настройки Wintr One");
+        clickable(settings,CARD,25,()->new WintrDock.Panel(this,null,this::refresh).open());
+        header.addView(settings,dp(43),dp(43));gap(header,7);
         TextView recent=label("↺",26,LILAC,true);recent.setGravity(17);recent.setContentDescription("Недавние");
         clickable(recent,CARD,25,this::recent);header.addView(recent,dp(43),dp(43));gap(header,9);
         Glyph btn=new Glyph(SEARCH,LIGHT);btn.setContentDescription("Поиск");clickable(btn,CARD,25,()->top(true));header.addView(btn,dp(43),dp(43));
@@ -171,16 +194,33 @@ public final class Home extends Activity {
     void refresh(){
         list.removeAllViews();pad(list,18,6);
         String q=searching?norm(query.getText().toString()):"";
-        Item main=searching||tab==2?null:catalog[tab==0?0:14];
+        firstMatch=null;
+        Item main=null;
+        if(!searching&&tab!=FAV)for(Item i:catalog)if(i.section==tab){main=i;break;}
         if(main!=null)list.addView(hero(main),-1,dp(wide?188:174));
+        if(main!=null&&!prefs.getBoolean("dock.help.seen",false)){
+            gap(list,12);
+            LinearLayout tip=line(false);tip.setBackground(shape(0xff242333,18));pad(tip,11,8);
+            ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.wintr_one);
+            tip.addView(mark,dp(34),dp(34));gap(tip,9);
+            TextView detail=label("Внутри приложения нажми W, чтобы вернуться. Удерживай для меню или перетащи к краю.",14,LIGHT,false);
+            detail.setSingleLine(false);flex(tip,detail);
+            TextView done=label("×",23,LILAC,true);done.setGravity(17);done.setContentDescription("Скрыть подсказку");
+            clickable(done,0,20,()->{prefs.edit().putBoolean("dock.help.seen",true).apply();refresh();});
+            tip.addView(done,dp(40),dp(44));list.addView(tip,-1,-2);
+        }
         int count=0;
         for(int group:new int[]{0,1,5,2,4,3}){
             ArrayList<Item> items=new ArrayList<>();
             for(Item item:catalog)if(item.section==group&&item!=main){
-                if(searching?!norm(item.title+item.desc+item.key).contains(q):tab==FAV?!saved(item):item.isGame()!=(tab==GAMES))continue;
+                if(group==3&&!prefs.getBoolean("external",true))continue;
+                if(searching?!Search.matches(query.getText().toString(),item.title,item.desc,item.key,groups[group]):tab==FAV?!saved(item):item.isGame()!=(tab==GAMES))continue;
                 items.add(item);
             }
             if(items.isEmpty())continue;
+            if(prefs.getBoolean("alpha",false))items.sort((a,b)->a.title.compareToIgnoreCase(b.title));
+            if(searching)items.sort(Comparator.comparing(i->!norm(i.title).startsWith(q)));
+            if(firstMatch==null)firstMatch=items.get(0);
             gap(list,count==0&&main==null?4:20);
             LinearLayout labelRow=line(false);flex(labelRow,label(groups[group],20,LIGHT,true));
             TextView total=label(String.valueOf(items.size()+(main!=null&&main.section==group?1:0)),13,LILAC,true);
@@ -197,7 +237,7 @@ public final class Home extends Activity {
             }
             count+=items.size();
         }
-        if(count==0){
+        if(count==0&&main==null){
             gap(list,68);Glyph g=new Glyph(searching?SEARCH:STAR,LILAC);list.addView(g,-1,dp(55));
             TextView t=label(searching?"Совпадений нет":"Здесь пока пусто",20,LIGHT,true);t.setGravity(17);list.addView(t,-1,dp(44));
             t=label(searching?"Попробуй другое название":"Нажми на звезду рядом с игрой или приложением",14,SOFT,false);t.setSingleLine(false);t.setGravity(17);list.addView(t,-1,-2);
@@ -299,7 +339,7 @@ public final class Home extends Activity {
         if(i.section==3||i.section==4)return;
         v.setOnLongClickListener(x->{
             android.content.pm.ShortcutManager m=getSystemService(android.content.pm.ShortcutManager.class);
-            AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(i.title).setMessage(i.desc+"\nОткрытий из меню · "+prefs.getInt("runs/"+i.key,0)).setNegativeButton("Закрыть",null).setPositiveButton("Открыть",(d,w)->open(i));
+            AlertDialog.Builder dialog=new AlertDialog.Builder(this).setTitle(i.title).setMessage(i.desc+"\nОткрытий из меню · "+prefs.getInt("runs/"+i.key,0)+"\nНа экране · "+WintrDock.duration(prefs.getLong("spent/"+i.key,0))).setNegativeButton("Закрыть",null).setPositiveButton("Открыть",(d,w)->open(i));
             if(m!=null&&m.isRequestPinShortcutSupported())dialog.setNeutralButton("Ярлык",(d,w)->{
                 try{
                     Intent go=new Intent(this,Home.class).setAction("dev.wintr.suite.OPEN").putExtra("module",i.key);
@@ -312,9 +352,11 @@ public final class Home extends Activity {
         });
     }
     void remember(Item i){
+        if(!prefs.getBoolean("history",true))return;
         prefs.edit().putLong("last/"+i.key,System.currentTimeMillis()).putInt("runs/"+i.key,1+prefs.getInt("runs/"+i.key,0)).apply();
     }
     void open(Item i){
+        if(searching)getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
         String k=i.key;
         try{
             if(k.equals("tools")){WinterTools.open(this);remember(i);return;}

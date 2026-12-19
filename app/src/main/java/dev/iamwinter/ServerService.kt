@@ -12,6 +12,7 @@ class WinterApp:Application(){
     override fun onCreate(){
         super.onCreate()
         Hub.setup(this)
+        registerActivityLifecycleCallbacks(dev.wintr.suite.WintrDock())
     }
 }
 

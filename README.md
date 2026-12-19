@@ -1,22 +1,36 @@
-# Wintr One 1.1
+# Wintr One 1.2
 
-**[Скачать Wintr One 1.1 для Android · 668 МиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Wintr-One-1.1.apk?raw=true)** · [Только Rustfish 0.3.0 · 694 КиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Rustfish-0.3.0.apk?raw=true)
+**[Скачать APK для Android · 668 МиБ](https://github.com/ermolajkinv-creator/Wintr-One/blob/bb9b0704126e230a33357b561174257ca30523a8/Wintr-One-1.2.apk?raw=true)** · [Проект для сборки](https://github.com/ermolajkinv-creator/Wintr-One/archive/refs/tags/v1.2.0.zip) · [SHA-256](https://github.com/ermolajkinv-creator/Wintr-One/blob/bb9b0704126e230a33357b561174257ca30523a8/SHA256SUMS-1.2) · [Предыдущие версии и отдельные приложения](https://github.com/ermolajkinv-creator/Wintr-One/tree/downloads)
 
-[Проект для сборки](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Wintr-One-1.1-project.zip?raw=true) · [Frost и конвертер](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/Frost-0.1.0.zip?raw=true) · [Все файлы](https://github.com/ermolajkinv-creator/Wintr-One/tree/downloads) · [SHA-256](https://github.com/ermolajkinv-creator/Wintr-One/blob/890765c03bc20cd5413d68a4df6d5d162d90896c/SHA256SUMS-1.1)
-
-Войдите на GitHub с доступом к репозиторию. Если вместо скачивания открылась страница файла, нажмите **Download raw file**. Большой APK хранится в Git LFS.
+Установите APK поверх Wintr One 1.1. Удалять приложение и очищать данные не нужно. Если GitHub Mobile показывает три строки с `git-lfs`, откройте ссылку в браузере, войдите в аккаунт с доступом к репозиторию и нажмите **Download raw file**. Полный файл занимает 700 836 325 байт.
 
 Общее приложение Android с пакетом `dev.wintr.suite`. Минимальная версия Android 9. Для всех модулей нужен 64-битный ARM. Тестовая архитектура x86 поддерживает часть функций. Рабочие данные и разрешения принадлежат новому пакету. Исходные приложения можно оставить установленными. Прошивку iWinter и модели LocalMind нужно выбрать в соответствующем разделе. Не запускайте две копии iWinter одновременно.
 
 <p>
   <img src="docs/home.png" alt="Каталог приложений Wintr One" width="30%">
-  <img src="docs/rustfish.png" alt="Партия Rustfish на уровне Эксперт" width="30%">
-  <img src="docs/steam.png" alt="Библиотека и Steam Link" width="30%">
+  <img src="docs/rustfish.png" alt="Rustfish и кнопка W" width="30%">
+  <img src="docs/menu.png" alt="Быстрое меню Wintr One" width="30%">
 </p>
+
+## Как вернуться в каталог
+
+* Коснитесь **W** у края экрана. Откроется прежняя вкладка. Обычная кнопка «Назад» по-прежнему управляет текущим приложением.
+* Удерживайте **W**, чтобы записать заметку, открыть поиск или избранное, перейти к недавнему приложению или приглушить экран только здесь. Меню показывает время текущего сеанса и общее время в модуле, если история включена.
+* Перетащите **W** к удобному краю. Для горизонтального и вертикального экрана положение сохраняется отдельно. В меню **⋯** каталога можно сбросить положение, сделать кнопку полупрозрачной и управлять историей.
+* Кнопка работает в окнах встроенных приложений и игр. Закройте открытое диалоговое окно, чтобы увидеть её. В инструментах WinterT используйте **×**. Сторонние приложения, режим «картинка в картинке» и системный домашний экран сохраняют собственную навигацию.
+
+## Новое в 1.2
+
+* В **Блокноте** собраны записи из разных приложений. Их можно найти по содержимому или источнику, закрепить, изменить, скопировать, отправить или удалить с подтверждением. Данные хранятся на устройстве.
+* В каталоге работают поиск по нескольким словам и синонимам («шахматы», «chess», «ютуб»), сортировка по алфавиту в группах, запоминание вкладки и скрытие внешних приложений.
+* В **LocalMind** и **Frost** можно сохранить ответ в блокнот. **Winter Browser** сохраняет ссылку из обычной вкладки, **Winter Installer** — сведения о версии, инструменты **WinterT** — заготовку для ролика. В **Winter Tube** можно задать таймер сна от 1 до 240 минут и посмотреть оставшееся время.
+* В **Rustfish** откройте меню «Rustfish ▾», чтобы выбрать одну из четырёх палитр, переключить координаты или записать позицию в FEN.
+* У библиотеки **Steam** появились фильтр, случайная игра и заметки. В **Phone Case Simulator** есть статистика и продажа повторов с подтверждением. В коллекции остаётся по одному экземпляру.
+* При выходе через **W** игра **«Север»** запрашивает сохранение мира и настроек неба. Во время поездки действуют обычные ограничения сохранения игры.
 
 ## Состав
 
-* Приложения — LocalMind, Gemma 4 E4B (Frost), iWinter, Winter Browser, Winter Tube, инструменты WinterT, Winter Installer, I AM WINTER, Android Modules.
+* Приложения — Блокнот, LocalMind, Gemma 4 E4B (Frost), iWinter, Winter Browser, Winter Tube, инструменты WinterT, Winter Installer, I AM WINTER, Android Modules.
 * Оформление — Winter Island, Wintru, Winter Launcher, Liquid Launcher и Windows Launcher. Выбор постоянного домашнего экрана выполняется в настройках Android.
 * Игры — Rustfish, Север, Котики, Говорящий Юлик, Сигнал и Phone Case Simulator.
 * В разделе игр можно экспортировать Wintr Studio и Wintr Minimal. Для них нужны совместимые приложения Geometry Dash и Geode.
@@ -28,7 +42,7 @@
 
 В архиве находится подготовленный проект Gradle после объединения. Нужны Linux, JDK 21, Gradle 9.4.1, Android SDK Platform 37.2, Build Tools 36.0.0, NDK 28.2.13676358, Bash, Python 3.11+, curl, OpenSSL, unzip и sha256sum. Укажите ANDROID_HOME и добавьте JDK и Gradle в PATH.
 
-1. При наличии готового Wintr-One-1.1.apk положите его в каталог с from-source.sh. Скрипт извлечёт только набор фотографий «Сигнала». Иначе при первом запуске загрузит релиз Signal Winter 2.7.1 с GitHub и проверит SHA-256.
+1. При наличии готового Wintr-One-1.2.apk положите его в каталог с from-source.sh. Скрипт извлечёт только набор фотографий «Сигнала». Иначе при первом запуске загрузит релиз Signal Winter 2.7.1 с GitHub и проверит SHA-256.
 2. Запустите `bash from-source.sh`. Обычная задача assembleRelease создаёт только промежуточный APK. Скрипт дополнительно включает DEX игры «Говорящий Юлик» и несжатый архив фотографий, выравнивает APK, подписывает и проверяет его. Ваш ключ и файл с паролем создаются в ~/.android. Сохраните их отдельно для обновлений. Ключ предоставленного APK не входит в архив.
 3. При самостоятельной сборке используйте отдельное тестовое устройство или профиль для проверки. При несовпадении ключей Android откажется обновлять старое приложение. Не удаляйте приложения без резервной копии данных.
 
@@ -36,6 +50,19 @@
 
 Этот проект включает готовые нативные компоненты iWinter и LocalMind, оригинальный двоичный модуль Юлика и ресурсы. Их полные исходники здесь не поставляются. Исходные проекты на GitHub находятся в профиле ermolajkinv-creator, включая ветки venadix-geode-mods и репозитории PhoneCaseSimulator, Liquid-launcher, Windows-Launcher, WinterInstaller. Файлы лицензий и атрибуция фотографий находятся в app/src/main/assets. Перед распространением проверьте условия для каждого компонента.
 
+
+## Проверка
+
+```sh
+mkdir -p build/check-search
+javac -encoding UTF-8 -d build/check-search app/src/main/java/dev/wintr/suite/Search.java tests/SearchTest.java
+java -cp build/check-search dev.wintr.suite.SearchTest
+(cd Rustfish && cargo test --release)
+(cd Frost && cargo test --release)
+python3 check.py Wintr-One-1.2.apk
+```
+
+На тестовом эмуляторе с установленным APK запустите `python3 tests/android_smoke.py`. Сценарий открывает Rustfish из каталога, проверяет меню W, возврат к играм, открытие блокнота и возврат в приложения. С параметром `--write-note` он также создаёт запись WintrSmoke и проверяет её в блокноте. Параметр `--drag` дополнительно проверяет перетаскивание кнопки и её положение после перехода из Steam в Блокнот. Снимки экрана и разметка сохраняются в `build/qa`. Используйте тестовый профиль без личных записей.
 
 ## Новое в 1.1
 

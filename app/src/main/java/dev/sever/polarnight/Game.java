@@ -63,6 +63,17 @@ public final class Game extends Activity {
     @Override public void onResume(){
         super.onResume();if(bridge!=null)bridge.pause(false);if(panel!=null){ panel.onResume(); fullscreen(); }
     }
+    private boolean leaving;
+    public void beforeLeaving(Runnable done){
+        if(leaving)return;
+        leaving=true;
+        if(panel==null){done.run();return;}
+        // Wait for the WebView's save hook, but allow exit even after a WebGL crash.
+        java.util.concurrent.atomic.AtomicBoolean sent=new java.util.concurrent.atomic.AtomicBoolean();
+        Runnable once=()->{if(sent.compareAndSet(false,true))done.run();};
+        panel.postDelayed(once,750);
+        panel.evaluateJavascript("window.saveWintr && window.saveWintr()",result->once.run());
+    }
     @Override public void onBackPressed(){
         if(panel!=null)panel.evaluateJavascript("if(window.backSever)backSever()",null);
     }

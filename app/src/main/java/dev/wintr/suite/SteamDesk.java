@@ -37,6 +37,13 @@ public final class SteamDesk extends Desk {
             i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);startActivityForResult(i,77);
         });
         note("Можно выбрать несколько файлов из папки steamapps на своём ПК. Rust считывает только номер и название игры. Список хранится на телефоне.");
+        button("Случайная игра из библиотеки",false,()->{
+            ArrayList<String> ids=new ArrayList<>(saved.getAll().keySet());
+            if(ids.isEmpty()){toast("Сначала добавь игры");return;}
+            String id=ids.get(new Random().nextInt(ids.size()));
+            revision++;results.removeAllViews();status.setText("Выбор на сегодня");
+            card(id,saved.getString(id,""),"App ID "+id,true);
+        });
         library();
     }
     void runApp(String pkg){
@@ -47,6 +54,11 @@ public final class SteamDesk extends Desk {
     void library(){
         revision++;results.removeAllViews();ArrayList<String> ids=new ArrayList<>(saved.getAll().keySet());
         ids.sort(Comparator.comparing(id->saved.getString(id,"").toLowerCase(Locale.ROOT)));
+        String q=query.getText().toString().trim().toLowerCase(Locale.ROOT);
+        if(!q.isEmpty()){
+            ids.removeIf(id->!id.contains(q)&&!saved.getString(id,"").toLowerCase(Locale.ROOT).contains(q));
+            if(ids.isEmpty()){status.setText("В библиотеке совпадений нет. Очисти запрос или ищи в магазине.");return;}
+        }
         status.setText(ids.isEmpty()?"Добавь игры из поиска или импортируй их с ПК.":"На устройстве · "+ids.size());
         for(String id:ids)card(id,saved.getString(id,""),"App ID "+id,true);
     }
@@ -64,6 +76,7 @@ public final class SteamDesk extends Desk {
             else{saved.edit().putString(id,title).apply();save.setText("Убрать");}
         });
         bar.addView(save,new LinearLayout.LayoutParams(0,-2,1));body.addView(bar);
+        body.addView(btn("В блокнот",false,()->Notebook.capture(this,title+"\nhttps://store.steampowered.com/app/"+id+"/")));
         results.addView(body);results.addView(new Space(this),-1,d(8));
     }
     void find(){

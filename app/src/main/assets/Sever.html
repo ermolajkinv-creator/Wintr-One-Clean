@@ -6545,6 +6545,7 @@ function setupInput(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused)setPause(true)})
  addEventListener('pagehide',save)
  window.backSever=backGame
+ window.saveWintr=()=>{if(window.ready){save();saveSky()}}
  renderer.domElement.addEventListener('webglcontextrestored',()=>location.reload())
 }
 async function start(){

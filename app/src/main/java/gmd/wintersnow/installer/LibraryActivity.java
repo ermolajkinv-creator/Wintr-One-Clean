@@ -129,8 +129,12 @@ public final class LibraryActivity extends Activity implements Library.Listener 
         if(Build.VERSION.SDK_INT>=29 && a.kind().equals("APK"))actions.add("Сохранить в другую папку");
         if(saved!=null&&a.kind().equals("APK"))actions.add("Установить APK");
         if(!a.repo.equals("device"))actions.add("Релиз на GitHub");
+        actions.add("Записать название и версию");
         dialog().setTitle(display(a)).setItems(actions.toArray(new String[0]),(d,n)->{
             if(n==0){pick(Collections.singletonList(a));return;}
+            if(actions.get(n).equals("Записать название и версию")){
+                dev.wintr.suite.Notebook.capture(this,display(a)+"\n"+a.shortVersion());return;
+            }
             if(actions.get(n).equals("Сохранить в другую папку")){pick(Collections.singletonList(a),true);return;}
             if(actions.get(n).equals("Установить APK")){
                 try{startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(saved,"application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));}

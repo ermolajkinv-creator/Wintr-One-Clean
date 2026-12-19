@@ -34,6 +34,10 @@ public final class Frost extends Desk {
         prompt.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(1200)});
         ask=btn("Ответить на устройстве",true,this::send);page.addView(ask,-1,-2);space(15);
         answer=txt("",17,LIGHT,false);answer.setTextIsSelectable(true);page.addView(answer);space(18);
+        button("В блокнот",false,()->{
+            String text=answer.getText().toString().trim();
+            if(text.isEmpty())toast("Сначала получи ответ");else Notebook.capture(this,text);
+        });
         button("Gemma 4 E4B в LocalMind  ↗",false,()->startActivity(new Intent().setClassName(this,"com.localmind.chat.MainActivity").putExtra("showE4B",true)));
         button("Оригинальная модель Google  ↗",false,()->web("https://huggingface.co/google/gemma-4-E4B-it"));
         button("Удалить импортированную копию",false,()->{

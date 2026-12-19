@@ -8,7 +8,7 @@ if [ ! -e "$ks" ]; then
     openssl rand -hex 21 > "$pass"
     keytool -genkeypair -keystore "$ks" -alias wintr-one -keyalg RSA -keysize 3072 -validity 10000 -storepass:file "$pass" -keypass:file "$pass" -dname "CN=Wintr One" -storetype PKCS12
 fi
-out="$PWD/Wintr-One-1.1.apk"
+out="$PWD/Wintr-One-1.2.apk"
 if [ "$#" -gt 0 ];then out="$RF/check.apk";fi
 zipalign -P 16 -f 4 "$W/app/build/outputs/apk/release/app-release-unsigned.apk" "$RF/aligned.apk"
 python3 pack.py "$RF/aligned.apk" "$IN/cat-games/Talking-Yulik-1.5.dex.zip" "$W/offline/assets/photos.pack" "$@"

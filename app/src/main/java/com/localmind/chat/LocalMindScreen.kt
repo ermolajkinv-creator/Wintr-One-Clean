@@ -507,10 +507,17 @@ private fun MessageBubble(message: Turn) {
         if (message.detail.isNotBlank()) Text(message.detail, style = MaterialTheme.typography.labelSmall,
             color = scheme.onSurfaceVariant)
         if (message.accepted) {
+            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             ChatGlyphButton(ChatIcon.Copy, "Копировать", {
                 val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 clipboard.setPrimaryClip(android.content.ClipData.newPlainText("LocalMind", message.text))
             })
+            if (context is android.app.Activity && message.text.isNotBlank()) {
+                androidx.compose.material3.TextButton(onClick = { dev.wintr.suite.Notebook.capture(context, message.text) }) {
+                    Text("В блокнот")
+                }
+            }
+            }
         }
     }
 }

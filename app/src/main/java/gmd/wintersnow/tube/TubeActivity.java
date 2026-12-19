@@ -671,7 +671,19 @@ public final class TubeActivity extends Activity {
     if(remaining>0)sleepClock.postDelayed(sleepTask,remaining);
   }
   private void sleepChooser(){
-    new AlertDialog.Builder(this).setTitle("Таймер сна").setItems(new String[]{"Через 10 минут","Через 20 минут","Через 30 минут","Через час","Выключить"},(d,t)->{
+    String remaining=sleepAt>SystemClock.elapsedRealtime()?" · осталось "+((sleepAt-SystemClock.elapsedRealtime()+59999)/60000)+" мин":"";
+    new AlertDialog.Builder(this).setTitle("Таймер сна"+remaining).setItems(new String[]{"Через 10 минут","Через 20 минут","Через 30 минут","Через час","Выключить","Своё время…"},(d,t)->{
+       if(t==5){
+          android.widget.EditText min=new android.widget.EditText(this);
+          min.setHint("От 1 до 240 минут");min.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+          AlertDialog pick=new AlertDialog.Builder(this).setTitle("Через сколько минут остановить?")
+              .setView(min).setNegativeButton("Отмена",null).setPositiveButton("Включить",null).create();
+          pick.setOnShowListener(x->pick.getButton(-1).setOnClickListener(v->{
+              int n=0;try{n=Integer.parseInt(min.getText().toString());}catch(NumberFormatException ignored){}
+              if(n<1||n>240){min.setError("Введи число от 1 до 240");return;}
+              setSleep(n*60000L);pick.dismiss();if(dialog!=null)dialog.dismiss();toast("До паузы "+n+" мин");
+          }));pick.show();return;
+       }
        long m=new long[]{10,20,30,60,0}[t];setSleep(m*60000);
        if(dialog!=null)dialog.dismiss();toast(m==0?"Таймер выключен":"До паузы "+m+" мин");
     }).show();

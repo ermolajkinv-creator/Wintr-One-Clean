@@ -24,6 +24,19 @@ public class MainActivity extends Activity {
     static final String[] LEVELS={"1 · Случайные ходы","2 · Новичок","3 · Любитель","4 · Тактик","5 · Клубный","6 · Опытный","7 · Эксперт","8 · Максимум"};
     boolean flipped,busy,white;
     BoardView board;
+    static final int[][] PALETTES={{0xffe6e3d2,0xff648f8a},{0xfff0e2c9,0xffaf7952},{0xffdeeaff,0xff537ab0},{0xffeee5fd,0xff8979ac}};
+    int palette;
+    boolean coordinates;
+    void appearance(){
+        String[] options={"Лагуна","Орех","Лёд","Сирень",coordinates?"Скрыть координаты":"Показать координаты","Сохранить FEN в блокнот"};
+        options[palette]="✓   "+options[palette];
+        new AlertDialog.Builder(this).setTitle("Шахматная доска").setItems(options,(dialog,i)->{
+            if(i==5){if(!fen.isEmpty())dev.wintr.suite.Notebook.capture(this,fen);return;}
+            if(i==4)coordinates=!coordinates;else palette=i;
+            prefs.edit().putInt("palette",palette).putBoolean("coordinates",coordinates).apply();
+            board.invalidate();
+        }).setNegativeButton("Закрыть",null).show();
+    }
     TextView title,history,above,below,score;
     HorizontalScrollView track;
     int dp(int d){return Math.round(getResources().getDisplayMetrics().density*d);}
@@ -63,7 +76,8 @@ public class MainActivity extends Activity {
         root.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft()+dp(12),i.getSystemWindowInsetTop()+dp(4),i.getSystemWindowInsetRight()+dp(12),i.getSystemWindowInsetBottom()+dp(10));return i;});
         LinearLayout bar=line(false);
         ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.logo);bar.addView(logo,dp(41),dp(41));
-        title=txt(" Rustfish",24,PAPER);fill(bar,title);
+        palette=prefs.getInt("palette",0);coordinates=prefs.getBoolean("coordinates",true);
+        title=txt(" Rustfish  ▾",21,PAPER);title.setOnClickListener(v->appearance());title.setContentDescription("Настроить доску");fill(bar,title);
         TextView start=txt("＋  Партия",15,BG);start.setGravity(17);start.setBackground(shape(FIRE,22));
         start.setOnClickListener(v->newGame());bar.addView(start,dp(114),dp(42));
         root.addView(bar,-1,dp(56));
@@ -251,7 +265,7 @@ public class MainActivity extends Activity {
             for(int i=0;i<64;i++){
                 int file=i%8,row=i/8,idx=indices[flipped?63-i:i];float x=file*tile,y=row*tile;
                 String sq=id(i);boolean light=(file+row)%2==0;
-                int color=light?0xffe6e3d2:0xff648f8a;
+                int color=PALETTES[palette][light?0:1];
                 if(highlight.contains(sq))color=light?0xffffd896:0xffdc9e60;
                 if(select.equals(sq))color=FIRE;
                 if(status.equals("check")&&idx==(white?5:11))color=0xffdb6352;
@@ -265,8 +279,8 @@ public class MainActivity extends Activity {
                     c.drawCircle(x+tile/2,y+tile/2,tile*(idx>=0?.45f:.135f),pen);pen.setStyle(Paint.Style.FILL);break;
                 }
                 pen.setTextSize(tile*.20f);pen.setColor(light?0xff406665:0xfff0f3db);pen.setTypeface(Typeface.DEFAULT_BOLD);
-                if(file==0)c.drawText(sq.substring(1),x+tile*.05f,y+tile*.21f,pen);
-                if(row==7)c.drawText(sq.substring(0,1),x+tile*.8f,y+tile*.94f,pen);
+                if(coordinates&&file==0)c.drawText(sq.substring(1),x+tile*.05f,y+tile*.21f,pen);
+                if(coordinates&&row==7)c.drawText(sq.substring(0,1),x+tile*.8f,y+tile*.94f,pen);
             }
             c.restore();
         }

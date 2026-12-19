@@ -128,6 +128,7 @@
       </intent-filter>
     </receiver>
     <activity android:name="com.yulik.game.MainActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name="dev.wintr.suite.Notebook" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" />
     <activity android:name="dev.wintr.suite.Frost" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" android:windowSoftInputMode="adjustResize" />
     <activity android:name="dev.wintr.suite.SteamDesk" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" android:windowSoftInputMode="adjustResize" />
   </application>

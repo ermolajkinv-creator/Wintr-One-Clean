@@ -6,7 +6,7 @@ export W="$PWD" IN="$PWD/vendor" RF="$PWD/build/packaging"
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 mkdir -p "$W/offline/assets" "$RF"
 if [[ ! -s offline/assets/photos.pack ]]; then
-    source_apk="$PWD/Wintr-One-1.1.apk"
+    source_apk="$PWD/Wintr-One-1.2.apk"
     if [[ ! -f "$source_apk" ]]; then
         source_apk="$RF/Signal-Winter-2.7.1.apk"
         curl -fL --retry 3 'https://github.com/ermolajkinv-creator/PhoneCaseSimulator/releases/download/signal-winter-2.7.1/Signal-Winter-2.7.1.apk' -o "$source_apk"
@@ -18,5 +18,5 @@ fi
 sha256sum -c photos.sha256
 gradle --console plain :app:assembleRelease -x :app:lintVitalRelease
 bash sign.sh
-python3 check.py Wintr-One-1.1.apk
+python3 check.py Wintr-One-1.2.apk
 
