@@ -80,7 +80,7 @@ public final class MainActivity extends Activity {
     private void restore(){
         int side=prefs.getInt("side",0);
         JSONArray bundled=new JSONArray();
-        for(String name:new String[]{"stockfish","plentychess","reckless"}){
+        for(String name:new String[]{"stockfish","plentychess","reckless","berserk","obsidian","viridithas","cinder","lc0"}){
             File file=new File(getApplicationInfo().nativeLibraryDir,"lib"+name+".so");
             if(file.canExecute())bundled.put(name);
         }
@@ -116,7 +116,7 @@ public final class MainActivity extends Activity {
             case "engine":{
                 String op=d.getString("op"), moves=line(d);
                 String name=op.equals("snapshot")?"rustfish":d.optString("engine","rustfish");
-                if(!name.matches("rustfish|stockfish|plentychess|reckless|torch"))throw new JSONException("engine");
+                if(!name.matches("rustfish|stockfish|plentychess|reckless|berserk|obsidian|viridithas|cinder|lc0|torch"))throw new JSONException("engine");
                 String address=name.equals("torch")?d.optString("address",""):"";
                 if(address.length()>24)throw new JSONException("endpoint");
                 String cmd="position startpos moves "+moves+"\n";
@@ -158,6 +158,9 @@ public final class MainActivity extends Activity {
                 File exe=new File(getApplicationInfo().nativeLibraryDir,"librustfish.so");
                 ProcessBuilder builder=new ProcessBuilder(exe.getPath());
                 if(!name.equals("rustfish"))builder.command(exe.getPath(),"--engine",name,address);
+                // Viridithas maps its decompressed NNUE from a private, evictable file.
+                builder.directory(getCacheDir());
+                builder.environment().put("TMPDIR",getCacheDir().getAbsolutePath());
                 java.lang.Process p=builder.redirectErrorStream(true).start();
                 engine=p;
                 if(token!=generation)return;

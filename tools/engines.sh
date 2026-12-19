@@ -2,6 +2,7 @@
 # Independent UCI programs, never linked into Rustfish or the Android application.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+scripts="$PWD/tools"
 dest="$PWD/app/src/main/jniLibs/arm64-v8a"
 mkdir -p "$dest" build
 work=$(mktemp -d "$PWD/build/uci.XXXXXX")
@@ -29,3 +30,5 @@ export GIT_CEILING_DIRECTORIES="$work"
 cargo build --manifest-path Reckless-0.9.0/Cargo.toml --release --no-default-features --offline --target aarch64-linux-android
 "$ndk/llvm-strip" -o libreckless.so "$CARGO_TARGET_DIR/aarch64-linux-android/release/reckless"
 install -m 755 libstockfish.so libplentychess.so libreckless.so "$dest/"
+
+source "$scripts/uci/extra.sh"

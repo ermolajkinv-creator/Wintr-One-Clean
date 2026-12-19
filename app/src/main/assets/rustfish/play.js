@@ -230,10 +230,15 @@ function games(){
  action('classic','Старые слоты и UCI','gear','secondary'))
 }
 const engineList={
- rustfish:['Rustfish','0.5.0','RF','#b1f090'],
+ rustfish:['Rustfish','0.6.0','RF','#b1f090'],
  stockfish:['Stockfish','19','SF','#8ac3ff'],
  plentychess:['PlentyChess','8.0.0','PC','#ffc777'],
  reckless:['Reckless','0.9.0','RE','#d3acff'],
+ berserk:['Berserk','14','BE','#fea889'],
+ obsidian:['Obsidian','16.0','OB','#a4b9d1'],
+ viridithas:['Viridithas','20.0.0','VI','#75e6b2'],
+ cinder:['Cinder','0.6.1','CI','#ffce97'],
+ lc0:['Leela Chess Zero (Lc0)','0.32.1 · нейросеть','L0','#aaa9ff'],
  torch:['Torch','Внешний UCI','T','#ff957c']
 };
 let activeEngine='rustfish',bundled=[],endpoint='';
@@ -246,16 +251,21 @@ function engineMenu(){
   return row('chooseEngine:'+k,name,caption,face,k===activeEngine)
  };
  sheet('Шахматный движок','<p>Используется для игры с ботами, подсказок и разбора партии.</p>'+
-  '<h3>Офлайн</h3><div class="list engines">'+['rustfish','stockfish','plentychess','reckless'].map(tile).join('')+'</div>'+
+  '<h3>Офлайн</h3><div class="list engines">'+Object.keys(engineList).filter(k=>k!=='torch').map(tile).join('')+'</div>'+
   '<h3>По локальной сети</h3><div class="list engines">'+tile('torch')+'</div>'+
   '<p class="explain">При смене движка ходы сохраняются. Оценки партии и ответ тренера будут сброшены.</p>'+
   prefRow('credits','Об авторах и лицензиях','Версии и исходный код','save'))
 }
 function credits(){
- sheet('Движки','<p>Rustfish 0.5.0 отвечает за правила шахмат, запись ходов и присвоение оценок. Остальные программы запускаются отдельно через UCI.</p>'+
+ sheet('Движки','<p>Rustfish 0.6.0 отвечает за правила шахмат, запись ходов и присвоение оценок. Остальные программы запускаются отдельно через UCI.</p>'+
   '<h3>Stockfish 19</h3><p>Stockfish developers · GPLv3<br>github.com/official-stockfish/Stockfish</p>'+
   '<h3>PlentyChess 8.0.0</h3><p>Yoshie2000 и участники · GPLv3<br>github.com/Yoshie2000/PlentyChess</p>'+
   '<h3>Reckless 0.9.0</h3><p>Arseniy Surkov, Shahin M. Shahin, Styx · AGPLv3<br>github.com/codedeliveryservice/Reckless</p>'+
+  '<h3>Berserk 14</h3><p>Jay Honnold · GPLv3<br>github.com/jhonnold/berserk</p>'+
+  '<h3>Obsidian 16.0</h3><p>Gabriele Lombardo · GPLv3<br>github.com/gab8192/Obsidian</p>'+
+  '<h3>Viridithas 20.0.0</h3><p>Cosmo Bobak · MIT<br>github.com/cosmobobak/viridithas</p>'+
+  '<h3>Cinder 0.6.1</h3><p>Bruno Dutra · GPLv3<br>github.com/brunocodutra/cinder</p>'+
+  '<h3>Leela Chess Zero 0.32.1</h3><p>LCZero Authors · GPLv3<br>github.com/LeelaChessZero/lc0</p>'+
   '<p class="explain">Лицензии и ссылки на исходники находятся в assets/rustfish/licenses внутри APK. Torch в комплект не входит.</p>'+
   action('engines','К выбору движка','back','secondary'))
 }

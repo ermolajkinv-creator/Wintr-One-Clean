@@ -64,7 +64,7 @@ function coach(){
  '<label for="prompt">Твой промпт</label><textarea rows="4" maxlength="850" id="prompt"></textarea>'+
  '<small>Сохраняется на этом устройстве. Имена и фото ботов не передаются модели.</small>'+
  '<div id="answer" '+(notes||running?'':'hidden')+'></div><div id="askControls"></div>'+
- '<h3>Глубина поиска · '+engineName()+'</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,(n===3?'Быстро · ':'Глубже · ')+(activeEngine==='rustfish'?n:n===3?6:9),'',depth===n?'active':'')).join('')+'</div>'+
+ '<h3>'+(activeEngine==='lc0'?'Лимит узлов':'Глубина поиска')+' · '+engineName()+'</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,(n===3?'Быстро · ':'Глубже · ')+(activeEngine==='rustfish'?n:activeEngine==='lc0'?(n===3?32:96):n===3?6:9),'',depth===n?'active':'')).join('')+'</div>'+
  '<p class="explain">Оценка дана со стороны ходившего. 1,00 ≈ одна пешка. М1 означает мат в один ход. На графике белые сверху. «Блестяще» — оценка жертвы по эвристике. При малой глубине движок может упустить сильное продолжение.</p>'+
  action('defaults','Сбросить промпт','undo','secondary'));
  $('prompt').value=promptText;$('prompt').oninput=()=>{promptText=$('prompt').value;store('prompt',promptText)};

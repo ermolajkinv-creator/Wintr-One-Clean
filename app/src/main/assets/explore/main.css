@@ -105,3 +105,19 @@ body.geo #toast{bottom:calc(223px + var(--creditHeight,40px))}
 @media(min-height:551px){#left{gap:7px}#left button+button{margin-top:0}}
 #wallEdit{display:block;width:100%;height:auto;max-height:46vh;touch-action:none;border-radius:12px}
 #wallApply{margin:12px auto;width:100%;font-weight:700;min-height:44px}
+
+/* Vichuga directory. Keep the query and alphabet visible while scrolling. */
+#streetTools{position:sticky;top:-7px;z-index:1;background:#101e2b;padding:7px 0 9px;border-bottom:1px solid var(--line)}
+#streetInput{min-width:0;width:100%}
+#streetTabs,#letters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:9px}
+#streetTabs button,#letters button{white-space:nowrap;flex:1 0 auto;background:#ffffff0b;border-radius:12px;padding:10px;font:inherit;font-size:13px}
+#streetTabs b{font-weight:600;opacity:.82;margin-left:6px}
+#streetTabs button[aria-pressed=true]{color:#10202a;background:var(--lime)}
+#letters button{color:var(--lime);font-weight:650;min-width:35px}
+#streetRows h3{margin:13px 0 0;color:var(--lime);font-size:15px}
+.streetRow{display:flex;align-items:center;text-align:left;width:100%;padding:12px 1px;border-bottom:1px solid #ffffff0f;gap:9px}
+.streetRow span{flex:1}
+.streetRow b{font-size:16px;font-weight:580}
+.streetRow small{display:block;margin-top:3px}
+.streetRow svg{width:21px;height:21px;color:#99cfda}
+@media(max-height:520px){#streetTools{position:static}}

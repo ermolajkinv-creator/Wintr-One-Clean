@@ -27,3 +27,35 @@ https://github.com/ermolajkinv-creator/Wintr-One/blob/v1.10.0/tools/engines.sh
 
 Rustfish communicates with the separate programs by UCI over standard I/O.
 Torch is not distributed with this app.
+
+Wintr One 1.11.0 · additional ARM64 engines · 2026-12-19
+Sources, pinned network downloads, exact port patches and dependency locks:
+https://github.com/ermolajkinv-creator/Wintr-One/tree/v1.11.0/tools/uci
+Run bash tools/engines.sh from the Wintr One source tree (Linux x86_64,
+NDK r28c, Rust 1.100.1, aarch64-linux-android, patch, curl, tar, unzip).
+
+Berserk 14 © Jay Honnold and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/jhonnold/berserk/tree/14
+https://github.com/jhonnold/berserk-networks/releases/download/networks/berserk-9b84c340af7e.nn
+No changes to the engine sources.
+
+Obsidian 16.0 © Gabriele Lombardo and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/gab8192/Obsidian/tree/v16.0
+https://github.com/gab8192/Obsidian-nets/releases/download/nets/net87perm.bin
+Wintr ARM64 port uses SIMDe v0.8.2 (SIMDe.txt) and aligned_alloc/free.
+https://github.com/simd-everywhere/simde/tree/v0.8.2
+
+Viridithas 20.0.0 © Cosmo Bobak · MIT (Viridithas.txt)
+https://github.com/cosmobobak/viridithas/tree/v20.0.0
+https://github.com/cosmobobak/viridithas-networks/releases/download/v109/sandhi-s2-b200.nnue.zst
+Wintr ARM64 port restores local alignment and replaces SDOT with baseline NEON.
+
+Cinder 0.6.1 © Bruno Dutra · GPLv3 (GPL-3.0.txt)
+https://github.com/brunocodutra/cinder/tree/v0.6.1
+Unmodified Cinder sources. bytemuck 1.25.2 portable SIMD trait bounds
+updated for Rust 1.100 (bytemuck.txt). https://crates.io/crates/bytemuck/1.25.2
+
+Leela Chess Zero 0.32.1 © LCZero Authors · GPLv3 (GPL-3.0.txt)
+https://github.com/LeelaChessZero/lc0/tree/v0.32.1
+https://github.com/LeelaChessZero/lc0/releases/tag/v0.32.1
+Unmodified Android ARM64 executable and its embedded network, BLAS backend.

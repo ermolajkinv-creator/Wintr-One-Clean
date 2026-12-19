@@ -23,6 +23,7 @@ fn address(text: &str) -> io::Result<SocketAddr> {
 }
 
 struct Session {
+    leela: bool,
     child: Option<Child>,
     input: Box<dyn Write>,
     output: Receiver<String>,
@@ -74,11 +75,32 @@ fn score(line: &str) -> Option<(i32, i32, &str)> {
     Some((depth, cp, parts.get(field("pv")?)?))
 }
 
+// Lc0 uses MCTS. Bound both the work and time spent on each position,
+// including the two review settings (6 and 9 in the depth-based engines).
+fn search_command(leela: bool, depth: i32) -> String {
+    if !leela {
+        return format!("go depth {depth}");
+    }
+    let (nodes, millis) = match depth {
+        1 => (4, 500),
+        2 => (6, 650),
+        3 => (10, 800),
+        4 => (16, 950),
+        5 => (24, 1100),
+        6 => (32, 1200),
+        7 => (48, 1500),
+        9 => (96, 2200),
+        _ => (192, 4000),
+    };
+    format!("go nodes {nodes} movetime {millis}")
+}
+
 impl Session {
     fn open(name: &str, host: &str) -> io::Result<Self> {
         let (child, input, output): (Option<Child>, Box<dyn Write>, Box<dyn Read + Send>) =
             match name {
-                "stockfish" | "plentychess" | "reckless" => {
+                "stockfish" | "plentychess" | "reckless" | "berserk" | "obsidian"
+                | "viridithas" | "cinder" | "lc0" => {
                     let exe = std::env::current_exe()?.with_file_name(format!("lib{name}.so"));
                     let mut p = Command::new(exe)
                         .stdin(Stdio::piped())
@@ -102,6 +124,7 @@ impl Session {
         let mut session = Self {
             child,
             input,
+            leela: name == "lc0",
             output: rx,
         };
         thread::Builder::new()
@@ -137,6 +160,12 @@ impl Session {
         if !identified {
             return Err(bad());
         }
+        // BLAS on a phone does not benefit from large GPU-sized batches.
+        if session.leela {
+            writeln!(session.input, "setoption name Threads value 1")?;
+            writeln!(session.input, "setoption name MinibatchSize value 1")?;
+            writeln!(session.input, "setoption name ScoreType value centipawn")?;
+        }
         writeln!(session.input, "ucinewgame\nisready")?;
         while session.next(deadline)?.trim() != "readyok" {}
         Ok(session)
@@ -159,7 +188,7 @@ impl Session {
         } else {
             writeln!(self.input, "position startpos moves {history}")?
         }
-        writeln!(self.input, "go depth {depth}")?;
+        writeln!(self.input, "{}", search_command(self.leela, depth))?;
         let deadline = Instant::now() + Duration::from_secs(20);
         let mut last = None;
         loop {
@@ -266,6 +295,16 @@ pub fn run(name: &str, host: &str, request: &str, out: &mut impl Write) -> io::R
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn uses_mcts_limits_only_for_leela() {
+        assert_eq!(search_command(false, 9), "go depth 9");
+        assert_eq!(search_command(true, 6), "go nodes 32 movetime 1200");
+        assert_eq!(search_command(true, 9), "go nodes 96 movetime 2200");
+        for level in [1, 2, 3, 4, 5, 7, 9, 11] {
+            assert!(search_command(true, level).starts_with("go nodes "));
+        }
+    }
+
     #[test]
     fn parses_primary_scores() {
         assert_eq!(

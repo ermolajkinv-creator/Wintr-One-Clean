@@ -1,6 +1,6 @@
 [package]
 name = "rustfish"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 description = "Safe Rust chess move generation, perft and UCI position handling"
 

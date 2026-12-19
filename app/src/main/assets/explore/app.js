@@ -110,7 +110,7 @@ function item(action,label,note='',ic='pin',color='',right='next'){
 }
 let results=[],tab=0;
 function list(arr){
- results=arr;$('results').innerHTML=arr.length?arr.map((p,i)=>item('go:'+i,p.name,p.note||coords(p),tab===1?'star':tab===2?'clock':'city',['mint','orange','blue','pink'][i%4],'link')).join(''):'<p>'+(tab===1?'Нажми звезду рядом с названием места, чтобы сохранить точку.':tab===2?'Здесь появятся предыдущие точки.':'Нажми поиск, чтобы найти адрес в интернете.')+'</p>'
+ results=arr;$('results').innerHTML=arr.length?arr.map((p,i)=>item('go:'+i,p.name,p.lookup?'Вичуга · искать в Google Maps':p.note||coords(p),tab===1?'star':tab===2?'clock':'city',['mint','orange','blue','pink'][i%4],'link')).join(''):'<p>'+(tab===1?'Нажми звезду рядом с названием места, чтобы сохранить точку.':tab===2?'Здесь появятся предыдущие точки.':'Нажми поиск, чтобы найти адрес в интернете.')+'</p>'
 }
 async function local(q){
  const token=++liveQuery;
@@ -127,24 +127,20 @@ async function local(q){
  let arr=pool.filter(p=>[p.name,p.note,p.keywords].join(' ').toLowerCase().includes(q));
  if($('vcard'))$('vcard').hidden=!!q;
  if(tab===0&&q){
-  const words=q.replace(/[,.-]/g,' ').replace(/ё/g,'е').split(/\s+/).filter(w=>w&&!['вичуга','вичуге','vichuga','ул','улица','г'].includes(w));
   if(/^(вичуг[ае]?|vichuga)$/.test(q))arr.unshift({...vichugaStart,note:'Ивановская область · в APK',freeWalk:true});
-  if(words.length&&words.join('').length>1){
-   const choices=vichugaIndex.filter(([name])=>words.every(w=>name.toLowerCase().replace(/ё/g,'е').includes(w))).slice(0,20);
-   for(const [name,lat,lon,isPoi] of choices)arr.push({name,lat,lon,note:'Вичуга · '+(isPoi?'место':'улица')+' · в APK',freeWalk:true})
-  }
+  if(cityWords(q).join('').length>1&&!/^[+\-\d.\s,;]+$/.test(q))arr.push(...cityMatches(q,cityNames).map(cityPlace))
  }
  const m=q.match(/^([+-]?\d+(?:\.\d+)?)\s*[,;\s]\s*([+-]?\d+(?:\.\d+)?)$/);
  if(m)arr.unshift({lat:+m[1],lon:+m[2],name:'По координатам'});list(arr)
 }
 function vichuga(){
  present('Вичуга','vichuga','<p>Ивановская область · бесплатная 3D-прогулка. Улицы, здания и рельеф доступны без интернета.</p>'+
+ item('vfind','Все улицы','По алфавиту · поиск без интернета','search','blue')+
  item('wallTrips','Настоящие фасады','Дворец культуры и два музея','layers','blue')+
  item('vwalk:0','Красная церковь','Тезино · модель храма и колокольни','city','mint')+
  item('vwalk:1','Вокзал','Центральная улица','pin','blue')+
  item('vwalk:2','Площадь Коновалова','В центре города','pin','orange')+
  item('vwalk:3','Музейный квартал','Краеведческий и художественный музеи','walk','mint')+
- item('vfind','Найти улицу','Поиск по карте Вичуги без интернета','search','blue')+
  '<small>Геометрия основана на данных OpenStreetMap. Детали фасадов и форма крыш воссозданы приблизительно.</small>')
 }
 const vstarts=[vichugaStart,
@@ -216,8 +212,8 @@ function leave(){providerQuery='';external='';call('leave');$('provider').hidden
 window.addEventListener('resize',resizeSite);
 function about(){present('WinterExplore','about','<p>Выбери точку на карте и нажми «Идти отсюда». Веди джойстик или коснись земли. Свайпом меняй направление взгляда, кнопкой ×1 меняй скорость.</p><p>Дома и дороги построены по карте. Вблизи камеры съёмки панорама проецируется на приближённую геометрию, вдали видна модель с типовыми фасадами. Возможны искажения. В «Картах» фотопроекцию можно выключить.</p><p>Виртуальные координаты используются для загрузки участков карты и фотографий. Объекты проходимы, рельеф приближённый (Mapzen Terrain Tiles, AWS). При недоступности высот остаётся плоская карта. Это не навигатор. Материалы и небо © Poly Haven · CC0.</p><p>© OpenStreetMap contributors · ODbL 1.0. Векторные данные OpenFreeMap и схема OpenMapTiles. Поиск Photon от komoot. Музыка Wintr Wave.</p>'+item('osm','OpenStreetMap','Авторы данных и лицензия','external')+item('info','Компоненты','Лицензии открытого ПО','folder'))}
 const actions={
- close:closeSheet,places:()=>places(),tab:i=>places(+i),go:i=>results[i].freeWalk?walkHere(results[i]):jump(results[i]),vichuga,
- vwalk:i=>walkHere(vstarts[i]),vfind:()=>{places();$('query').value='Вичуга ';local('Вичуга ');$('query').focus()},jump:()=>jump(target),land:()=>{jump(target);toggleWalk()},pinpoint:()=>save(target),undo:()=>{if(undo.length)jump(undo.shift(),true)},
+ close:closeSheet,places:()=>places(),tab:i=>places(+i),go:i=>openCityPlace(results[i]),vichuga,
+ vwalk:i=>walkHere(vstarts[i]),vfind:streetBrowser,jump:()=>jump(target),land:()=>{jump(target);toggleWalk()},pinpoint:()=>save(target),undo:()=>{if(undo.length)jump(undo.shift(),true)},
  save:()=>{let i=favorite();if(i<0)save(pos);else{favs.splice(i,1);put('favs',favs);display();toast('Убрано из избранного')}},
  view:()=>{view=view==='3D'?'2D':'3D';if(view==='3D')pos.pitch=59;put('view',view);renderStyle();display()},theme:i=>{styleID=+i;put('theme',styleID);closeSheet();if(external)leave();if(googleSession)toggleWalk();else if(walking)restoreStreet();renderStyle()},
  speed:()=>{speed=(speed+1)%4;$('speed').textContent='×'+[1,4,20,100][speed]},walk:()=>toggleWalk(),googleHere:()=>{jump(target);site('pano')},yandexHere:()=>{jump(target);site('street')},cancelGoal:()=>stop(),north:()=>{pos.bearing=0;move()},

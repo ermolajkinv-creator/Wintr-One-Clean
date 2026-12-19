@@ -39,7 +39,7 @@ with sync_playwright() as pw:
                     for row in rows:
                         if not row.startswith('info '):event('row',dict(id=d['id'],text=row))
         assert not errors,errors
-    engines=['plentychess','stockfish','reckless'] if os.getenv('UCI_TEST') else []
+    engines=os.getenv('UCI_ENGINES','plentychess,stockfish,reckless,berserk,obsidian,viridithas,cinder,lc0').split(',') if os.getenv('UCI_TEST') else []
     init=dict(line='',side=0,level=5,flip=False,palette=0,coords=True,engines=engines)
     event('init',init)
     flush()
@@ -57,10 +57,11 @@ with sync_playwright() as pw:
         tap('settings');tap('engines');tap('chooseEngine:'+engine);flush()
         assert run('activeEngine')==engine
         tap('hint');flush()
-        assert run("legal.includes(hint)")
+        assert run("legal.includes(hint)"), (engine,run("hint"),run("pending"))
+        print("PASS hint",engine,run("hint"))
     if engines:
         page.reload();event('init',init);flush()
-        assert run("activeEngine==='reckless'")
+        assert run('activeEngine')==engines[-1]
         tap('settings');tap('engines');tap('chooseEngine:rustfish');flush()
         print("PASS real engines, legal hints, selection persistence and Torch failure")
     tap('bots');snap('bots');tap('create')

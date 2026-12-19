@@ -34,12 +34,14 @@ with zipfile.ZipFile(apk) as z:
     for engine, digest in {
         'stockfish':'ffd8fc2004d3d19f9fdab95d84c92709aea92e8d3af405eda0b281b23cf1daf8',
         'plentychess':'19ccfa96dcba3d4a5d06a63381a70f807800c9a6a70c877311c37badb298d3d0',
-        'reckless':None,
+        'reckless':None, 'berserk':None, 'obsidian':None, 'viridithas':None, 'cinder':None,
+        'lc0':'bb5d18f268ea7c3af5fc9e22d7731ff27e71a6b720231727fc901187a47061e1',
     }.items():
         lib = 'arm64-v8a/lib'+engine+'.so'
         binary = z.read('lib/'+lib)
         assert binary.startswith(b'\x7fELF') and int.from_bytes(binary[18:20],'little') == 183
-        assert len(binary)>50000000
+        minimum = 20000000 if engine in ('berserk', 'obsidian', 'lc0') else 50000000
+        assert len(binary)>minimum, lib
         assert digest is None or hashlib.sha256(binary).hexdigest()==digest
         original = src/'jniLibs'/lib
         if original.exists():
