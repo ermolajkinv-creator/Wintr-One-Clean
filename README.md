@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.11.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.11.0/Wintr-One-1.11.0.apk) | Android 9+ ARM64, 989 МиБ. Все 365 улиц и переулков из КЛАДР Вичуги, пять новых шахматных движков |
+| [SHA256SUMS-1.11.0](./SHA256SUMS-1.11.0) | Контрольная сумма APK |
+| [Исходники 1.11.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.11.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.10.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.10.0/Wintr-One-1.10.0.apk) | Android 9+ ARM64, 839 МиБ. Выбор движка для игры и анализа |
 | [SHA256SUMS-1.10.0](./SHA256SUMS-1.10.0) | Контрольная сумма APK |
 | [Исходники 1.10.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.10.0.zip) | Проект для сборки |
