@@ -4,6 +4,10 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.4](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.4.0/Wintr-One-1.4.apk) | Android 9+ ARM64, 670 МиБ. Обновляется поверх 1.3 |
+| [Котики · Кузя 1.1.0](./Kotiki-1.1.0.apk?raw=true) | Только ферма 2D и 3D, 2,4 МиБ. Сохранения отдельно от Wintr One |
+| [SHA256SUMS-1.4](./SHA256SUMS-1.4) | Контрольные суммы обоих APK |
+| [Исходники 1.4](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.4.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.3](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.3.0/Wintr-One-1.3.apk) | Android 9+ ARM64, 670 МиБ. Поддерживает обновление с 1.2 |
 | [SHA256SUMS-1.3](./SHA256SUMS-1.3) | Контрольная сумма Wintr One 1.3 |
 | [Исходники 1.3](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.3.0.zip) | Проект для сборки |
