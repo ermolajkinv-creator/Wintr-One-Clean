@@ -1,0 +1,6 @@
+Paris, 2024-09-15. All ten spherical photographs © Cyril5C via Panoramax, CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+https://api.panoramax.xyz/api/collections/779fb271-0ad3-4fe7-a392-7f42212eaa36
+Unmodified HD JPEG files distributed by panoramax.openstreetmap.fr.
+See route.json for individual source URLs, dates, author, licence, and coordinates.
+Perspective and viewing angles are computed at runtime. The licence applies to these photos.

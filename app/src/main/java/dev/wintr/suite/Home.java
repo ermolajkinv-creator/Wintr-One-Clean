@@ -30,6 +30,7 @@ public final class Home extends Activity {
     }
     static final Item[] catalog={
         new Item(0,"LocalMind","Чат с ИИ на устройстве",R.drawable.ic_localmind,"com.localmind.chat.MainActivity"),
+        new Item(0,"WinterExplore","Мир от первого лица · 3D",R.drawable.one_explore,"dev.wintr.explore.Explore"),
         new Item(0,"Wintr Wave","Музыка и звуки для фона",R.drawable.one_wave,"dev.wintr.suite.Wave"),
         new Item(0,"Gemma 4 E4B","Frost · Rust и LocalMind",0,"dev.wintr.suite.Frost"),
         new Item(0,"Блокнот","Заметки из приложений и игр",R.drawable.one_note,"dev.wintr.suite.Notebook"),

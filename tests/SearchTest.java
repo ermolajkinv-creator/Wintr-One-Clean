@@ -9,6 +9,9 @@ public final class SearchTest {
     }
     public static void main(String[] args) {
         match(true, "музыка wave", "Wintr Wave");
+        match(true, "Яндекс панорамы", "WinterExplore");
+        match(true, "Google Street View", "WinterExplore");
+        match(true, "свободная ходьба", "WinterExplore");
         match(true, "плеер", "Wintr Wave");
         match(true, "chess", "Rustfish");
         match(true, "  ШаХмАтЫ   rust ", "Rustfish");

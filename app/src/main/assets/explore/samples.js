@@ -1,0 +1,2 @@
+var LOCAL_TILES=["tiles/14_4824_6156.pbf", "tiles/14_4824_6157.pbf", "tiles/14_4824_6158.pbf", "tiles/14_4825_6156.pbf", "tiles/14_4825_6157.pbf", "tiles/14_4825_6158.pbf", "tiles/14_8296_5636.pbf", "tiles/14_9903_5121.pbf", "tiles/14_9904_5121.pbf", "tiles/14_9903_5122.pbf", "tiles/14_9904_5122.pbf", "tiles/14_14549_6452.pbf", "tiles/14_14550_6452.pbf"];
+var SNAPSHOT="https://tiles.openfreemap.org/planet/20261214_190122_pt/{z}/{x}/{y}.pbf";
