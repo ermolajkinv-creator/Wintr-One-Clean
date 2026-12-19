@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.10.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.10.0/Wintr-One-1.10.0.apk) | Android 9+ ARM64, 839 МиБ. Выбор движка для игры и анализа |
+| [SHA256SUMS-1.10.0](./SHA256SUMS-1.10.0) | Контрольная сумма APK |
+| [Исходники 1.10.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.10.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.9.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.9.0/Wintr-One-1.9.0.apk) | Android 9+ ARM64, 693 МиБ. Rustfish с ботами и разбором в LocalMind, фотофасады в WinterExplore |
 | [SHA256SUMS-1.9.0](./SHA256SUMS-1.9.0) | Контрольная сумма APK |
 | [Исходники 1.9.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.9.0.zip) | Проект для сборки |
