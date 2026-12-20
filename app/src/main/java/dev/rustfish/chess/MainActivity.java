@@ -27,6 +27,8 @@ public final class MainActivity extends Activity {
     private WebView ui;
     private SharedPreferences prefs;
     private Mind mind;
+    private BotVoice voice;
+    private boolean foreground;
     private final ExecutorService queue=Executors.newSingleThreadExecutor();
     private volatile long generation;
     private volatile java.lang.Process engine;
@@ -37,6 +39,7 @@ public final class MainActivity extends Activity {
         super.onCreate(b);
         prefs=getSharedPreferences("rustfish-v2",0);
         mind=new Mind(this,this::emit);
+        voice=new BotVoice(this,()->emit("voiceError"));
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         FrameLayout screen=new FrameLayout(this);
         int color=Color.rgb(19,22,28);
@@ -146,6 +149,8 @@ public final class MainActivity extends Activity {
                 try{emit("coachModes","modes",CoachModes.read(this));}
                 catch(JSONException e){emit("coachModes","failed",true);}
                 break;
+            case "speak":if(foreground)voice.speak(d.getString("text"));break;
+            case "hush":voice.stop();break;
             case "ask":mind.askCoach(d);break;
             case "stop":mind.cancel();break;
             case "model":mind.configure();break;
@@ -204,10 +209,10 @@ public final class MainActivity extends Activity {
         PickedPhoto.read(this,request,result,i,192,image->emit("photo","image",image));
     }
     public void onBackPressed(){if(ready)emit("back");else finish();}
-    protected void onResume(){super.onResume();ui.onResume();if(ready)mind.state();}
-    protected void onPause(){ui.onPause();super.onPause();}
+    protected void onResume(){super.onResume();foreground=true;ui.onResume();if(ready)mind.state();}
+    protected void onPause(){foreground=false;voice.stop();ui.onPause();super.onPause();}
     protected void onDestroy(){
-        cancel();queue.shutdownNow();mind.cancel();ui.removeJavascriptInterface("Rustfish");ui.destroy();ui=null;
+        cancel();queue.shutdownNow();mind.cancel();voice.close();ui.removeJavascriptInterface("Rustfish");ui.destroy();ui=null;
         super.onDestroy();
     }
 }

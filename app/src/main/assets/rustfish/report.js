@@ -13,7 +13,7 @@ function startReview(n){
  if(!moves.length)return notice('Сначала сделай хотя бы один ход');
  if(pending&&pending.op!=='review')return notice('Подожди ответа движка');
  if(pending&&pending.op==='review')return;
- selected=hint='';jumpTo=n;
+ stopTalk();selected=hint='';jumpTo=n;
  if(report.length===moves.length&&requestedDepth===depth){focus=n||moves.length;draw();return}
  focus=0;report=[];requestedDepth=depth;
  query('review',{depth});draw()
@@ -138,6 +138,7 @@ function editPrompt(){
  showChoice()
 }
 function coach(){
+ stopTalk();showTalk();
  sheet('Тренер LocalMind','<button class="row list" data-do="model">'+icon('star')+'<div class="grow"><b id="model" class="name">'+esc(model)+'</b><small>Выбрать локальную модель</small></div>'+icon('right')+'</button>'+
  '<button id="modeChoice" class="row list" data-do="modes"></button>'+
  '<div class="promptLabel"><label for="prompt">Промпт тренера</label><small id="promptCount"></small></div>'+
@@ -160,6 +161,7 @@ function askControls(){
 }
 function ask(one){
  if(running)return;
+ stopTalk();
  if(modeId&&!modesReady){send('coachModes');return notice('Подожди загрузки режима')}
  if(!moves.length)return notice('Сначала сыграй партию');
  if(pending)return notice('Подожди ответа движка');

@@ -3,6 +3,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function icon(k){
  const paths={
+ chat:'M9 19l-5 3v-6a9 9 0 1 1 5 3ZM8 10.5h.2m3.8 0h.2m3.8 0h.2',
+ send:'M4 20L20 12 4 4 7 12zM7 12h13',
+ stop:'M6 6h12v12H6z',
  back:'M19 12H4m7-7-7 7 7 7',x:'M5 5l14 14m0-14L5 19',plus:'M4 12h16M12 4v16',
  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',undo:'M9 4l-6 6 6 6M4 10h10q7 0 7 9',
  bulb:'M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9zM10 21h4',

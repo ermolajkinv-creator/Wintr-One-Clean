@@ -58,13 +58,14 @@ function snapshot(){selected=hint='';query('snapshot');if(fen)statusLine()}
 function loaded(value){
  const [,f,s,allowed,san]=value.split('|');
  if(!f||!s)throw Error('state');
- const performed=waitingMove;
+ const performed=waitingMove,prior=fen;
  pending=null;waitingMove=null;fen=f;status=s;
  legal=allowed?allowed.split(' '):[];notation=san?san.split(' '):[];
  persist();
  if(performed)fx(finished()?'end':s==='check'?'check':san.split(' ').pop().includes('x')?'capture':san.split(' ').pop().startsWith('O-O')?'castle':'move');
  if(!humanTurn()&&!finished())query('think');
  draw(performed);
+ if(performed)afterPly(prior,performed);
  if(performed&&finished()){
   archive();
   const version=gen;setTimeout(()=>{if(version===gen&&focus<0&&$('modal').hidden)outcome()},410)
@@ -72,11 +73,11 @@ function loaded(value){
 }
 function outcome(){
  sheet('Партия завершена','<h2 class="accent">'+esc(resultText())+'</h2><p>'+esc(result())+' · '+Math.ceil(moves.length/2)+' ходов</p>'+
- action('review','Разобрать партию','stats')+action('bots','Сыграть ещё','plus','secondary'))
+ action('review','Разобрать партию','stats')+(side===2?'':action('talk','Обсудить финал','chat','secondary'))+action('bots','Сыграть ещё','plus','secondary'))
 }
 function play(m){
  if(!legal.includes(m))return;
- moves.push(m);waitingMove=m;report=[];resetCoach();snapshot()
+ stopTalk();moves.push(m);waitingMove=m;report=[];resetCoach();snapshot()
 }
 function tryMove(from,to){
  const choices=legal.filter(m=>m.startsWith(from+to));
@@ -153,7 +154,8 @@ function draw(anim){
  const n=focus<0?notation.length:focus;
  $('strip').innerHTML=notation.map((m,i)=>(i%2===0?'<small>'+(1+i/2)+'.</small>':'')+'<button data-do="at:'+(i+1)+'" class="'+(i===n-1?'now':'')+'" style="color:'+(report[i]?grades[report[i].grade][1]:'inherit')+'">'+esc(m)+'</button>').join('')||'<small>Коснись фигуры или перетащи её</small>';
  const curr=$('strip').querySelector('.now');if(curr){const strip=$('strip');strip.scrollLeft=curr.offsetLeft-strip.offsetLeft-strip.clientWidth/2;strip.scrollTop=curr.offsetTop-strip.offsetTop-strip.clientHeight/2}
- if(focus>=0)showReview()
+ if(focus>=0)showReview();
+ showTalk()
 }
 function where(e){
  const b=$('board').getBoundingClientRect(),x=Math.floor(8*(e.clientX-b.left)/b.width),y=Math.floor(8*(e.clientY-b.top)/b.height);
@@ -194,24 +196,32 @@ function selectBot(id){
  sheet(draft?draft.name:'Игра вдвоём',(draft?'<div class="row" id="preview">'+portrait(draft)+'<div><b>Уровень '+draft.level+' из 8</b><small>'+esc(draft.note)+'</small></div></div><h3>Твой цвет</h3><div class="pair seg">'+['Белые','Чёрные','Случайно'].map((k,i)=>action('seat:'+i,k,'',i===seat?'active':'')).join('')+'</div>':'')+
  (moves.length?'<p style="margin-top:14px">Текущая партия останется в истории.</p>':'')+action('new','Начать партию','plus')+
  (draft&&side!==2&&moves.length&&!finished()?action('swap','Сменить бота и продолжить','bot','secondary'):'')+
- (edit?prefRow('edit','Изменить бота','Имя, уровень и аватар','pencil')+prefRow('remove','Удалить бота','Удалить из списка','x'):''))
+ (edit?prefRow('edit','Изменить бота','Имя, характер, уровень и аватар','pencil')+prefRow('remove','Удалить бота','Удалить из списка','x'):''))
 }
 function editor(creating){
  draft=creating?{id:'u'+Date.now(),level:4,name:'',photo:'',note:''}:{...draft};
  sheet(creating?'Новый бот':'Изменить бота','<div class="row" id="preview"><span id="avatar">'+portrait(draft)+'</span>'+action('photo','Выбрать фото','photo','secondary')+'<button data-do="clearPhoto" aria-label="Сбросить фото">'+icon('x')+'</button></div>'+
  '<label for="nickname">Имя</label><input id="nickname" maxlength="28" placeholder="Например, Снежок">'+
  '<label for="bio">Описание</label><input id="bio" maxlength="65" placeholder="Короткая подпись в списке">'+
+ '<label for="persona">Характер в чате</label><textarea rows="2" id="persona" maxlength="300" placeholder="Например, шути про пешек и объясняй без терминов"></textarea>'+
+ '<small>Эту инструкцию получит LocalMind. Имя и фото останутся в игре.</small>'+
  '<label class="spread" for="level">Сила игры <b class="accent" id="lv"></b></label><input type="range" min="1" max="8" step="1" id="level">'+
  '<small>Сложность задаёт силу поиска '+engineName()+'. Фото хранится на устройстве.</small>'+action('saveBot','Сохранить бота','check'));
+ $('persona').value=draft.persona||'';
  $('nickname').value=draft.name;$('bio').value=draft.note;$('level').value=draft.level;
  $('level').oninput=()=>{draft.level=+$('level').value;$('lv').textContent=draft.level+' / 8';$('avatar').innerHTML=portrait(draft)};
  $('level').oninput()
 }
 function saveBot(){
+ draft.persona=$('persona').value.trim();
  draft.name=$('nickname').value.trim();draft.note=$('bio').value.trim()||'Мой бот';
  if(!draft.name)return notice('Укажи имя соперника');
  const a=[draft,...custom.filter(b=>b.id!==draft.id)];
- if(store('bots',a)){custom=a;selectBot(draft.id)}
+ if(store('bots',a)){
+  custom=a;
+  if(player.id===draft.id){resetTalk();player=draft;level=draft.level;persist();draw()}
+  selectBot(draft.id)
+ }
 }
 function archive(){
  if(!moves.length)return;
@@ -219,6 +229,7 @@ function archive(){
  store('history',[x,...get('history',[]).filter(y=>y.line!==x.line||y.id!==x.id)].slice(0,40))
 }
 function newGame(swap=false){
+ resetTalk();
  if(!swap){archive();moves=[];side=!draft?2:seat===2?Math.floor(Math.random()*2):seat;flip=side===1}
  if(draft){player=draft;level=draft.level}
  dismiss();resetCoach();report=[];focus=-1;waitingMove=null;gesture=null;
@@ -318,6 +329,7 @@ function probe(k,addr){
  query('probe',{engine:k,address:addr,line:''});pending.target=k;pending.addr=addr
 }
 function activate(k,addr){
+ resetTalk();
  const analyzing=focus>=0,at=focus;
  activeEngine=k;
  if(k==='torch'){endpoint=addr;store('endpoint',addr)}
@@ -328,13 +340,13 @@ function activate(k,addr){
  notice('Выбран '+engineName())
 }
 function settings(){
- sheet('Настройки',prefRow('engines','Шахматный движок',engineName(),'bot')+prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
+ sheet('Настройки',prefRow('talkSetup','Чат с ботом','Комментарии и озвучка LocalMind','chat')+prefRow('engines','Шахматный движок',engineName(),'bot')+prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
  prefRow('coords','Координаты',coords?'Показаны':'Скрыты','flip')+
  '<h3>Цвет доски</h3>'+palettes.map((p,i)=>row('palette:'+i,p[2],'','<span class="face" style="background:linear-gradient(45deg,'+p[0]+' 50%,'+p[1]+' 50%)"></span>',i===palette)).join('')+
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats'))
 }
 function other(){
- sheet('Партия',prefRow('games','История партий','Вернуться к сохранённой игре','save')+
+ sheet('Партия',(side===2?'':prefRow('talk','Чат с соперником','Задать вопрос или попросить подсказку','chat'))+prefRow('games','История партий','Вернуться к сохранённой игре','save')+
  prefRow('share','Поделиться PGN','Переслать запись ходов','pencil')+
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats')+
  prefRow('classic','Классическая доска','UCI, FEN, блокнот и прежние слоты','gear'))
@@ -361,28 +373,28 @@ function act(k,v){
  case 'clearPhoto':draft.photo='';$('avatar').innerHTML=portrait(draft);break;
  case 'photo':send('photo');break;case 'saveBot':saveBot();break;
  case 'remove':sheet('Удалить бота?',action('confirm','Удалить '+draft.name,'x')+action('bots','Отмена','','secondary'));break;
- case 'confirm':custom=custom.filter(b=>b.id!==draft.id);store('bots',custom);if(draft.id===player.id){player=roster[level-1];persist();draw()}bots();break;
+ case 'confirm':custom=custom.filter(b=>b.id!==draft.id);store('bots',custom);if(draft.id===player.id){resetTalk();player=roster[level-1];persist();draw()}bots();break;
  case 'seat':seat=+v;document.querySelectorAll('.seg button').forEach((b,i)=>b.classList.toggle('active',i===seat));break;
  case 'new':case 'swap':newGame(k==='swap');break;
  case 'promote':dismiss();play(v);break;
  case 'undo':
   if(!moves.length||focus>=0||side===1&&moves.length===1)return notice('Нет хода для отмены');
-  abort();moves.pop();if(side!==2&&moves.length%2!==side)moves.pop();
+  resetTalk();abort();moves.pop();if(side!==2&&moves.length%2!==side)moves.pop();
   report=[];resetCoach();snapshot();break;
- case 'hint':if(writable()){query('think',{level:6});pending.hint=true;statusLine()}break;
+ case 'hint':requestHint(false);break;
  case 'flip':flip=!flip;persist();draw();break;
  case 'options':other();break;case 'settings':settings();break;
  case 'games':games();break;
  case 'load':{
-  const x=get('history',[])[+v];archive();dismiss();side=x.side;level=x.level;flip=x.flip;player=allBots().find(b=>b.id===x.id&&b.level===level)||roster[level-1];moves=x.line.split(' ');report=[];resetCoach();snapshot();break
+  resetTalk();const x=get('history',[])[+v];archive();dismiss();side=x.side;level=x.level;flip=x.flip;player=allBots().find(b=>b.id===x.id&&b.level===level)||roster[level-1];moves=x.line.split(' ');report=[];resetCoach();snapshot();break
  }
  case 'share':share();break;
- case 'classic':dismiss();abort();send(k);break;
+ case 'classic':resetTalk();dismiss();abort();send(k);break;
  case 'sound':sound=!sound;store('sound',sound);draw();if(sound)fx('move');if(!$('modal').hidden)settings();break;
  case 'motion':motion=!motion;store('motion',motion);settings();break;
  case 'coords':coords=!coords;persist();draw();settings();break;
  case 'palette':palette=+v;persist();draw();settings();break;
- default:reviewAction(k,v)
+ default:if(!talkAction(k,v))reviewAction(k,v)
  }
 }
 document.addEventListener('click',e=>{
@@ -403,15 +415,19 @@ function receive(type,d){
   }
   if(d.text.startsWith('state|'))loaded(d.text);
   else if(d.text.startsWith('bestmove ')){
-   const m=d.text.split(' ')[1],ask=pending.hint;pending=null;
+   const m=d.text.split(' ')[1],ask=pending.hint,explain=pending.explain;pending=null;
    if(!legal.includes(m)){notice('Нет доступного хода');draw();break}
-   if(ask){hint=m;selected='';draw()}else play(m)
+   if(ask){hint=m;selected='';draw();if(explain)explainHint(m)}else play(m)
   }else feedReview(d.text);
   break;
  case 'photo':if($('avatar')&&!$('modal').hidden){draft.photo=d.image;$('avatar').innerHTML=portrait(draft)}break;
- case 'coachModes':receiveModes(d);break;
- case 'mind':refreshModes();model=d.model;if($('model'))$('model').textContent=model;break;
- case 'response':answer(d);break;
+ case 'coachModes':receiveModes(d);talkModesReady(d.failed);break;
+ case 'mind':refreshModes();model=d.model;talkModel();if($('model'))$('model').textContent=model;break;
+ case 'response':if(d.id<0)talkReply(d);else answer(d);break;
+ case 'voiceError':
+  setVoice(false);
+  if(!$('modal').hidden&&$('frequency'))talkSetup();
+  notice('Нужен установленный русский голос Android для работы без сети');break;
  case 'problem':
   if(d.id&&d.id!==gen)return;
   if(pending?.op==='probe'){
@@ -424,6 +440,7 @@ function receive(type,d){
  }
 }
 function readyGame(d){
+ resetTalk();
  bundled=['rustfish',...(d.engines||[])];
  const saved=get('engine','rustfish');
  endpoint=get('endpoint','');

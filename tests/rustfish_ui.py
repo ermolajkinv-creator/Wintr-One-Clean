@@ -174,4 +174,7 @@ with sync_playwright() as pw:
     assert page.input_value('#prompt')==mine['instruction']
     assert not errors,errors
     print('PASS drag, custom bot + avatar, undo, local game, mate, complete report, alternative, LocalMind payload, black side')
+    from rustfish_chat import check_chat
+    check_chat(page,init,flush,tap,event,square,snap,modes)
+    assert not errors,errors
     browser.close()
