@@ -61,6 +61,9 @@ internal enum class ChatIcon(val data: String) {
     Code("M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 4l-4 16"),
     Plan("M4 5l1 1 2-2 M10 5h10 M4 12l1 1 2-2 M10 12h10 M4 19l1 1 2-2 M10 19h10"),
     Copy("M8 8h12v13H8z M5 16H3V3h12v2"),
+    Canvas("M4 3h12v5M4 3v18h16v-8M9 15l1-4 9-9 3 3-9 9z"),
+    Save("M5 4h12l3 3v13H4V4z M8 4v6h8V4 M8 20v-6h8v6"),
+    More("M4 12h1m6.5 0h1m6.5 0h1"),
     Link("M9 15l6-6 M8 10l-3 3a4 4 0 0 0 6 6l3-3 M16 14l3-3a4 4 0 0 0-6-6l-3 3")
 }
 
@@ -198,7 +201,7 @@ internal fun ChatWelcome(presets: List<PromptPreset>, onSelect: (String) -> Unit
 @Composable
 internal fun ChatComposer(
     draft: String, onDraft: (String) -> Unit, limit: Int, budgetHint: String?, compact: Boolean,
-    web: Boolean, onWeb: () -> Unit, onPresets: () -> Unit, busy: Boolean,
+    web: Boolean, onWeb: () -> Unit, onPresets: () -> Unit, onCanvas: () -> Unit, busy: Boolean,
     generating: Boolean, canSend: Boolean, onSend: () -> Unit, onStop: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -230,6 +233,7 @@ internal fun ChatComposer(
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
                     ChatGlyphButton(ChatIcon.Presets, "Пресеты", onPresets, !busy)
+                    ChatGlyphButton(ChatIcon.Canvas, "Холст и файлы", onCanvas, !busy)
                     Surface(onClick = onWeb, enabled = !busy, shape = CircleShape,
                         color = if (web) scheme.primaryContainer else Color.Transparent,
                         contentColor = if (web) scheme.onPrimaryContainer else scheme.onSurfaceVariant,

@@ -14,7 +14,7 @@ internal data class SavedChat(val ruleId: String?, val messages: List<Turn>, val
 
 /** One row per exchange keeps the question and its response together, including after process death. */
 internal class ChatArchive private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "conversations.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "conversations.db", null, 3) {
 
     companion object {
         @Volatile private var instance: ChatArchive? = null
@@ -29,9 +29,17 @@ internal class ChatArchive private constructor(context: Context) :
         db.execSQL("""CREATE TABLE exchanges(id INTEGER PRIMARY KEY AUTOINCREMENT, chat TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
             question TEXT NOT NULL, answer TEXT NOT NULL, accepted INTEGER NOT NULL, detail TEXT NOT NULL, sources TEXT NOT NULL)""")
         db.execSQL("CREATE INDEX exchanges_by_chat ON exchanges(chat,id)")
+        createCanvas(db)
+    }
+
+    private fun createCanvas(db: SQLiteDatabase) {
+        db.execSQL("""CREATE TABLE revisions(id INTEGER PRIMARY KEY AUTOINCREMENT,
+            chat TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE, saved INTEGER NOT NULL, body TEXT NOT NULL)""")
+        db.execSQL("CREATE INDEX revisions_by_chat ON revisions(chat,id)")
     }
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) db.execSQL("ALTER TABLE chats ADD COLUMN mode TEXT")
+        if (oldVersion < 3) createCanvas(db)
     }
 
     suspend fun list(): List<ChatEntry> = withContext(Dispatchers.IO) {
@@ -83,13 +91,57 @@ internal class ChatArchive private constructor(context: Context) :
         } finally { db.endTransaction() }
     }
 
-    suspend fun finish(chat: String, exchange: Long, answer: Turn) = withContext(Dispatchers.IO) {
+    private fun answerFields(answer: Turn): ContentValues {
         val sources = JSONArray()
         answer.sources.forEach { sources.put(JSONObject().put("title", it.title).put("url", it.url)) }
-        writableDatabase.update("exchanges", ContentValues().apply {
+        return ContentValues().apply {
             put("answer", answer.text); put("accepted", if (answer.accepted) 1 else 0)
             put("detail", answer.detail); put("sources", sources.toString())
-        }, "chat=? AND id=?", arrayOf(chat, exchange.toString()))
+        }
+    }
+
+    suspend fun finish(chat: String, exchange: Long, answer: Turn) = withContext(Dispatchers.IO) {
+        writableDatabase.update("exchanges", answerFields(answer), "chat=? AND id=?", arrayOf(chat, exchange.toString()))
+    }
+
+    suspend fun fork(id: String, title: String, state: SavedChat) = withContext(Dispatchers.IO) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("INSERT INTO chats(id,title,updated,rule,mode) VALUES(?,?,?,?,?)",
+                arrayOf<Any?>(id, title.take(100), System.currentTimeMillis(), state.ruleId, state.modeId))
+            for (i in state.messages.indices step 2) {
+                db.insertOrThrow("exchanges", null, answerFields(state.messages[i + 1]).apply {
+                    put("question", state.messages[i].text)
+                    put("chat", id)
+                })
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+
+    suspend fun revisions(id: String): List<Revision> = withContext(Dispatchers.IO) {
+        readableDatabase.rawQuery("SELECT saved,body FROM revisions WHERE chat=? ORDER BY id DESC LIMIT $CANVAS_VERSIONS", arrayOf(id)).use { rows ->
+            buildList { while (rows.moveToNext()) add(Revision(rows.getLong(0), rows.getString(1))) }
+        }
+    }
+
+    suspend fun saveCanvas(id: String, text: String, rule: String?, mode: String?) = withContext(Dispatchers.IO) {
+        require(text.isNotBlank() && text.length <= CANVAS_LIMIT)
+        val now = System.currentTimeMillis()
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val title = "Холст · " + text.trimStart().lineSequence().first().take(62)
+            db.execSQL("INSERT OR IGNORE INTO chats(id,title,updated,rule,mode) VALUES(?,?,?,?,?)",
+                arrayOf<Any?>(id, title, now, rule, mode))
+            db.execSQL("INSERT INTO revisions(chat,saved,body) VALUES(?,?,?)", arrayOf<Any>(id, now, text))
+            db.execSQL("""DELETE FROM revisions WHERE chat=? AND id NOT IN
+                (SELECT id FROM revisions WHERE chat=? ORDER BY id DESC LIMIT $CANVAS_VERSIONS)""", arrayOf(id,id))
+            db.execSQL("UPDATE chats SET updated=? WHERE id=?",arrayOf<Any>(now,id))
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+        Revision(now, text)
     }
 
     suspend fun rename(id: String, title: String) = withContext(Dispatchers.IO) {

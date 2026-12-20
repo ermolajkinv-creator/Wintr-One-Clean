@@ -54,6 +54,8 @@ with zipfile.ZipFile(apk) as z:
     dex_files = [s for s in names if re.fullmatch(r'classes\d*\.dex',s)]
     assert len(set(hashlib.sha256(z.read(f)).digest() for f in dex_files))==len(dex_files)
     classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
+    for cls in ("WritingStudioKt","WritingToolsKt","WritingActions","StudyCard"):
+        assert ("Lcom/localmind/chat/" + cls + ";").encode() in classes, cls
     assert b'Ldev/rustfish/chess/CoachModes;' in classes
     assert b'Ldev/rustfish/chess/BotVoice;' in classes and b'voiceError' in classes
     assert b'src="talk.js"' in z.read('assets/rustfish/index.html')

@@ -6,9 +6,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -73,6 +75,7 @@ internal fun LocalMindScreen(
     searchEnabled: Boolean, onSearchToggle: () -> Unit,
     chats: List<ChatEntry>, currentChatId: String,
     onOpenChat: (String) -> Unit, onRenameChat: (String, String) -> Unit, onDeleteChat: (String) -> Unit,
+    onBranch: (Int, Boolean) -> Unit, writing: WritingActions,
     memory: String, useMemory: Boolean, onMemory: (String, Boolean) -> Unit,
     templates: List<ChatRule>,
     onSaveTemplate: (String?, String, String) -> Unit, onDeleteTemplate: (String) -> Unit,
@@ -102,6 +105,7 @@ internal fun LocalMindScreen(
 ) {
     var dialog by rememberSaveable { mutableStateOf<String?>(null) }
     var page by rememberSaveable { mutableStateOf("Диалог") }
+    var canvas by remember(currentChatId) { mutableStateOf<CanvasStart?>(null) }
     val availableModes by remember(templates) { derivedStateOf { chatModes(templates) } }
     val quickPresets = remember {
         listOf("explain", "summarize", "debug", "outline").mapNotNull { id -> builtInPresets.find { it.id == id } }
@@ -145,6 +149,13 @@ internal fun LocalMindScreen(
         else -> LocalColors
     }
     MaterialTheme(colorScheme = scheme) {
+        canvas?.let { initial ->
+            WritingStudio(initial, writing, draft, close = { canvas = null }, goToChat = {
+                canvas = null
+                page = "Диалог"
+            })
+            return@MaterialTheme
+        }
         if (dialog == "hubCatalog") {
             HuggingFaceBrowser(onClose = { dialog = null }, onDownload = { url ->
                 dialog = null
@@ -233,6 +244,8 @@ internal fun LocalMindScreen(
                                     item { ModelCard(mode, status, busy, canDownloadNano, preferGpu, backendStatus, hasLocalModel,
                                         onPreferGpu, { dialog = "mode" }, onNanoAction, onImport, { dialog = "hubCatalog" }) }
                                     item { ToolGroup {
+                                        ToolAction("Холст", "Редактор, файлы и версии текста", !busy) { canvas = CanvasStart() }
+                                        ToolAction("Карточки", "Повторить материал и проверить себя", !busy) { canvas = CanvasStart(practice = true) }
                                         ToolAction("Каталог Gallery", "Модели Google AI Edge Gallery", !busy, onGallery)
                                         ToolAction("Поиск по смыслу", "Найти свои заметки, документы и фото", !busy, onSemanticSearch)
                                         ToolAction("Пресеты", "Режимы чата и команды", !busy) { openPresets() }
@@ -259,7 +272,12 @@ internal fun LocalMindScreen(
                                             LazyColumn(state = list, modifier = Modifier.fillMaxSize(),
                                                 contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp),
                                                 verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                                                items(messages) { message -> MessageBubble(message) }
+                                                itemsIndexed(messages) { index, message ->
+                                                    MessageBubble(message, !busy, writing.ready,
+                                                        onCanvas = { canvas = CanvasStart(message.text) },
+                                                        onEdit = { onBranch(index, false) },
+                                                        onRetry = { onBranch(index - 1, true) })
+                                                }
                                                 item { Spacer(Modifier.height(1.dp)) }
                                             }
                                             if (list.canScrollForward) {
@@ -293,7 +311,8 @@ internal fun LocalMindScreen(
                                             onChatMode(it, draft)
                                         })
                                         ChatComposer(draft, onDraft, promptLimitChars, promptBudgetHint, compactEditor, searchEnabled, onSearchToggle,
-                                            { openPresets() }, busy, generating, canSend, { focus.clearFocus(); onSend() }, onStop)
+                                            { openPresets() }, { focus.clearFocus(); canvas = CanvasStart() },
+                                            busy, generating, canSend, { focus.clearFocus(); onSend() }, onStop)
                                     }
                                 }
                             }
@@ -466,10 +485,13 @@ private fun ModelCard(
 }
 
 @Composable
-private fun MessageBubble(message: Turn) {
+private fun MessageBubble(
+    message: Turn, enabled: Boolean, canRetry: Boolean,
+    onCanvas: () -> Unit, onEdit: () -> Unit, onRetry: () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
     if (message.user) {
-        Box(Modifier.fillMaxWidth().padding(start = 36.dp), contentAlignment = Alignment.CenterEnd) {
+        Column(Modifier.fillMaxWidth().padding(start = 36.dp), horizontalAlignment = Alignment.End) {
             Surface(shape = RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp),
                 color = scheme.surfaceContainer, contentColor = scheme.onSurface) {
                 SelectionContainer {
@@ -477,6 +499,7 @@ private fun MessageBubble(message: Turn) {
                         style = MaterialTheme.typography.bodyLarge)
                 }
             }
+            TextButton(onClick = onEdit, enabled = enabled) { Text("Изменить в новой ветке") }
         }
         return
     }
@@ -506,17 +529,34 @@ private fun MessageBubble(message: Turn) {
         }
         if (message.detail.isNotBlank()) Text(message.detail, style = MaterialTheme.typography.labelSmall,
             color = scheme.onSurfaceVariant)
-        if (message.accepted) {
-            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            ChatGlyphButton(ChatIcon.Copy, "Копировать", {
-                val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("LocalMind", message.text))
-            })
-            if (context is android.app.Activity && message.text.isNotBlank()) {
-                androidx.compose.material3.TextButton(onClick = { dev.wintr.suite.Notebook.capture(context, message.text) }) {
-                    Text("В блокнот")
+        if (message.accepted || enabled) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    ChatGlyphButton(ChatIcon.More, "Действия с ответом", { menu = true }, enabled)
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        if (message.accepted) DropdownMenuItem(text = { Text("Создать ветку отсюда") },
+                            onClick = { menu = false; onEdit() })
+                        DropdownMenuItem(text = { Text("Ответить заново в ветке") },
+                            onClick = { menu = false; onRetry() }, enabled = canRetry)
+                    }
                 }
-            }
+                Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                    ChatGlyphButton(ChatIcon.Copy, "Копировать", {
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("LocalMind", message.text))
+                    })
+                    TextButton(onCanvas, enabled = enabled) {
+                        ChatSymbol(ChatIcon.Canvas, 17.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Холст")
+                    }
+                    if (message.accepted && context is android.app.Activity && message.text.isNotBlank()) {
+                        TextButton(onClick = { dev.wintr.suite.Notebook.capture(context, message.text) }) {
+                            Text("В блокнот")
+                        }
+                    }
+                }
             }
         }
     }

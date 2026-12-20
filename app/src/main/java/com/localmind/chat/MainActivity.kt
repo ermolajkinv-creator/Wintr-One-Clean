@@ -37,8 +37,6 @@ internal data class Turn(
     val sources: List<WebSource> = emptyList(), val accepted: Boolean = true
 )
 
-private const val EDITOR_LIMIT = 8000
-
 class MainActivity : ComponentActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val prefs by lazy { getSharedPreferences("models", MODE_PRIVATE) }
@@ -202,6 +200,23 @@ class MainActivity : ComponentActivity() {
                     refreshChatList()
                 } },
                 onDeleteChat = ::deleteChat,
+                onBranch = ::branch,
+                writing = WritingActions(
+                    ready = !busy && !loadingChat && (if (mode == Mode.FILE) localReady else nanoStatus == FeatureStatus.AVAILABLE),
+                    read = { archive.revisions(chatId) },
+                    save = { text ->
+                        val id = chatId
+                        val saved = archive.saveCanvas(id, text, activeRuleId, activeChatModeId)
+                        prefs.edit().putString("lastChat", id).apply()
+                        scope.launch { refreshChatList() }
+                        saved
+                    },
+                    transform = { text, instruction ->
+                        if (mode == Mode.FILE) inference.askLocal(emptyList(), text, instruction)
+                        else inference.askNano(mode, UUID.randomUUID().toString(), emptyList(), text, instruction)
+                    },
+                    insert = { text -> searchEnabled = false; editDraft(text) }
+                ),
                 memory = memory, useMemory = useMemory,
                 onMemory = { text, enabled ->
                     memory = text.trim()
@@ -569,6 +584,35 @@ class MainActivity : ComponentActivity() {
                 }
                 refreshChatList()
             } finally { if (version == chatLoadVersion) loadingChat = false }
+        }
+    }
+
+    private fun branch(index: Int, retry: Boolean) {
+        if (busy || loadingChat || index !in messages.indices) return
+        val copy = branchAt(messages, index)
+        if (draft.isNotBlank() && draft != copy.prompt) {
+            toast("Сначала отправь или скопируй черновик, чтобы не потерять его.")
+            return
+        }
+        val id = UUID.randomUUID().toString()
+        val title = chatList.find { it.id == chatId }?.title ?: "Диалог"
+        val state = SavedChat(activeRuleId, copy.turns, activeChatModeId)
+        val version = ++chatLoadVersion
+        loadingChat = true
+        scope.launch {
+            try {
+                withArchive { archive.fork(id, "Ветка · " + title.removePrefix("Ветка · "), state) } ?: return@launch
+                if (version != chatLoadVersion) return@launch
+                chatId = id
+                sessionId = UUID.randomUUID().toString()
+                messages.clear()
+                messages.addAll(copy.turns)
+                draft = copy.prompt
+                searchEnabled = false
+                prefs.edit().putString("lastChat", id).apply()
+                refreshChatList()
+            } finally { if (version == chatLoadVersion) loadingChat = false }
+            if (retry && version == chatLoadVersion) sendMessage()
         }
     }
 
