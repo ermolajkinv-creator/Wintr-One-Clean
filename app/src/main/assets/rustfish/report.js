@@ -14,15 +14,20 @@ function startReview(n){
  if(pending&&pending.op!=='review')return notice('Подожди ответа движка');
  if(pending&&pending.op==='review')return;
  stopTalk();selected=hint='';jumpTo=n;
- if(report.length===moves.length&&requestedDepth===depth){focus=n||moves.length;draw();return}
+ if(report.length===moves.length&&requestedDepth===depth){focus=n||worstMove();draw();return}
  focus=0;report=[];requestedDepth=depth;
  query('review',{depth});draw()
+}
+function worstMove(){
+ const own=report.map((_,i)=>i).filter(i=>side===2||i%2===side);
+ const loss=i=>report[i].before-report[i].after;
+ return own.length?own.reduce((a,b)=>loss(b)>loss(a)?b:a)+1:1
 }
 function feedReview(text){
  if(text.startsWith('done|')){
   pending=null;
   if(report.length!==moves.length){closeReview();return notice('Разбор не завершён')}
-  focus=jumpTo||report.reduce((worst,r,i)=>r.before-r.after>report[worst].before-report[worst].after?i:worst,0)+1;
+  focus=jumpTo||worstMove();
   draw();if(auto){auto=false;coach();ask(false)}return
  }
  const [,n,san,grade,before,after,best,bestSan,reply,used,board]=text.split('|');
@@ -38,6 +43,7 @@ function score(n){
  return (n>0?'+':'')+(n/100).toFixed(2)
 }
 function showReview(){
+ $('analysis').hidden=!!pending;
  $('graph').innerHTML='';$('advice').innerHTML='';
  if(pending){$('advice').textContent=engineName()+' сравнивает каждый ход с лучшим вариантом…';return}
  $('graph').innerHTML=report.map((r,i)=>{

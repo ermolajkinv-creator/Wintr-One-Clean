@@ -3,6 +3,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function icon(k){
  const paths={
+ target:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 6-6m0 0V3l3-2v3l-3 2 3 .3 2-3',
+ list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',
  chat:'M9 19l-5 3v-6a9 9 0 1 1 5 3ZM8 10.5h.2m3.8 0h.2m3.8 0h.2',
  send:'M4 20L20 12 4 4 7 12zM7 12h13',
  stop:'M6 6h12v12H6z',

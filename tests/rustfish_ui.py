@@ -177,4 +177,7 @@ with sync_playwright() as pw:
     from rustfish_chat import check_chat
     check_chat(page,init,flush,tap,event,square,snap,modes)
     assert not errors,errors
+    from rustfish_practice import check_practice
+    check_practice(page,init,flush,tap,event,snap)
+    assert not errors,errors
     browser.close()

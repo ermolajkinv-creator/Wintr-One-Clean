@@ -31,7 +31,7 @@ function prefRow(k,title,value,i){return row(k,title,value,'<i>'+icon(i)+'</i>')
 const allBots=()=>custom.concat(roster);
 const pieces='pnbrqk',files='abcdefgh';
 const sq=i=>files[i%8]+(8-Math.floor(i/8));
-function index(s){let i=files.indexOf(s[0])+8*(8-Number(s[1]));return flip?63-i:i}
+function index(s,reverse=flip){let i=files.indexOf(s[0])+8*(8-Number(s[1]));return reverse?63-i:i}
 const pos=i=>'left:'+(i%8)*12.5+'%;top:'+Math.floor(i/8)*12.5+'%;';
 const path=p=>'pieces/'+(p===p.toUpperCase()?'w':'b')+p.toLowerCase()+'.svg';
 const color=f=>f.split(' ')[1]==='w'?0:1;
@@ -117,8 +117,8 @@ function seatView(id,who,board){
  $(id).className='seat'+(active?' live':'');
  $(id).innerHTML='<button class="row" data-do="'+(bot?'bots':'flip')+'">'+avatar+'<div class="grow"><span class="name">'+esc(name)+'</span><small>'+(who?'Чёрные':'Белые')+(bot?' · ур. '+level+' · '+engineName():'')+'</small></div></button><span class="caps">'+captured+(balance>0?'<strong>+'+balance+'</strong>':'')+'</span>'+(active&&focus<0?'<span class="turn">Ход</span>':'')
 }
-function arrow(m){
- let a=index(m.slice(0,2)),b=index(m.slice(2,4));
+function arrow(m,reverse=flip){
+ let a=index(m.slice(0,2),reverse),b=index(m.slice(2,4),reverse);
  const x=i=>(i%8)*100+50,y=i=>Math.floor(i/8)*100+50;
  const angle=Math.atan2(y(b)-y(a),x(b)-x(a))*180/Math.PI,len=Math.hypot(x(b)-x(a),y(b)-y(a));
  return '<svg viewBox="0 0 800 800"><g transform="translate('+x(a)+' '+y(a)+') rotate('+angle+')" fill="#08a86b" opacity=".85"><path d="M0 -9H'+(len-41)+'v-18L'+len+' 0l-41 27V9H0Z"/></g></svg>'
@@ -126,24 +126,28 @@ function arrow(m){
 function paint(anim){
  const f=fenNow(),board=decode(f),n=focus>=0?focus:moves.length;
  const last=moves[n-1]||'',check=focus<0?['mate','check'].includes(status):/[+#]$/.test(notation[n-1]||'');
- const root=$('board');root.style.setProperty('--light',palettes[palette][0]);root.style.setProperty('--dark',palettes[palette][1]);
+ drawBoard($('board'),{f,board,last,check,anim,reverse:flip,pick:selected,allowed:legal,tip:hint,badgeAt:focus});
+ seatView('north',flip?0:1,board);seatView('south',flip?1:0,board)
+}
+function drawBoard(root,{f,board,last,check,anim,reverse,pick,allowed,tip,badgeAt}){
+ root.style.setProperty('--light',palettes[palette][0]);root.style.setProperty('--dark',palettes[palette][1]);
  let html='',men='';
  for(let i=0;i<64;i++){
-  const s=sq(flip?63-i:i),piece=board[s],x=i%8,y=Math.floor(i/8);
-  const target=selected&&legal.find(m=>m.startsWith(selected+s));
-  const flags=[(x+y)%2?'dark':'',last.includes(s)?'last':'',selected===s?'chosen':'',hint.includes(s)?'hint':'',target?(piece?'capture':'target'):'',check&&piece===(color(f)?'k':'K')?'check':'',anim&&motion&&last.slice(2,4)===s?'pulse':''].join(' ');
+  const s=sq(reverse?63-i:i),piece=board[s],x=i%8,y=Math.floor(i/8);
+  const target=pick&&allowed.find(m=>m.startsWith(pick+s));
+  const capture=piece||(target&&board[pick]?.toLowerCase()==='p'&&pick[0]!==s[0]);
+  const flags=[(x+y)%2?'dark':'',last.includes(s)?'last':'',pick===s?'chosen':'',tip.includes(s)?'hint':'',target?(capture?'capture':'target'):'',check&&piece===(color(f)?'k':'K')?'check':'',anim&&motion&&last.slice(2,4)===s?'pulse':''].join(' ');
   html+='<div class="sq '+flags+'" data-sq="'+s+'" style="'+pos(i)+'">'+(coords&&x===0?'<b>'+s[1]+'</b>':'')+(coords&&y===7?'<span>'+s[0]+'</span>':'')+'</div>';
   if(piece){
-   const fly=motion&&anim&&s===anim.slice(2,4),j=fly?index(anim.slice(0,2)):i;
+   const fly=motion&&anim&&s===anim.slice(2,4),j=fly?index(anim.slice(0,2),reverse):i;
    men+='<img class="man'+(fly?' flying':'')+'" data-man="'+s+'" alt="'+piece+' '+s+'" draggable="false" style="'+pos(i)+'--dx:'+((j%8-x)*100)+'%;--dy:'+((Math.floor(j/8)-y)*100)+'%" src="'+path(piece)+'">'
   }
  }
- if(focus>0){
-  const row=report[focus-1],badge=grades[row.grade],i=index(last.slice(2,4));
+ if(badgeAt>0){
+  const row=report[badgeAt-1],badge=grades[row.grade],i=index(last.slice(2,4));
   men+='<div class="mark" style="--tag:'+badge[1]+';left:'+(i%8+1)*12.5+'%;top:'+Math.floor(i/8)*12.5+'%">'+badge[2]+'</div>'
  }
- root.innerHTML=html+men+(hint?arrow(hint):'');
- seatView('north',flip?0:1,board);seatView('south',flip?1:0,board)
+ root.innerHTML=html+men+(tip.length>=4?arrow(tip,reverse):'');
 }
 function draw(anim){
  if(!fen)return;
@@ -157,9 +161,9 @@ function draw(anim){
  if(focus>=0)showReview();
  showTalk()
 }
-function where(e){
- const b=$('board').getBoundingClientRect(),x=Math.floor(8*(e.clientX-b.left)/b.width),y=Math.floor(8*(e.clientY-b.top)/b.height);
- return x>=0&&x<8&&y>=0&&y<8?sq(flip?63-y*8-x:y*8+x):''
+function where(e,root=$('board'),reverse=flip){
+ const b=root.getBoundingClientRect(),x=Math.floor(8*(e.clientX-b.left)/b.width),y=Math.floor(8*(e.clientY-b.top)/b.height);
+ return x>=0&&x<8&&y>=0&&y<8?sq(reverse?63-y*8-x:y*8+x):''
 }
 $('board').onpointerdown=e=>{
  if(!writable()||gesture||e.button!==0)return;
@@ -346,7 +350,7 @@ function settings(){
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats'))
 }
 function other(){
- sheet('Партия',(side===2?'':prefRow('talk','Чат с соперником','Задать вопрос или попросить подсказку','chat'))+prefRow('games','История партий','Вернуться к сохранённой игре','save')+
+ sheet('Партия',prefRow('practice','Тренировка','Задачи и работа над ошибками','target')+(side===2?'':prefRow('talk','Чат с соперником','Задать вопрос или попросить подсказку','chat'))+prefRow('games','История партий','Вернуться к сохранённой игре','save')+
  prefRow('share','Поделиться PGN','Переслать запись ходов','pencil')+
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats')+
  prefRow('classic','Классическая доска','UCI, FEN, блокнот и прежние слоты','gear'))
@@ -357,10 +361,12 @@ function share(){
  send('share',{text:Object.keys(tags).map(k=>'['+k+' "'+tags[k]+'"]').join('\n')+'\n\n'+notation.map((s,i)=>(i%2?'':(1+i/2)+'. ')+s).join(' ')+' '+res})
 }
 function back(){
+ if(Practice.active())return $('modal').hidden?Practice.exit():dismiss();
  if(!$('modal').hidden&&$('modeSearch'))return coach();
  if(!$('modal').hidden)dismiss();else if(focus>=0)closeReview();else send('exit')
 }
 function act(k,v){
+ if(Practice.action(k,v))return;
  if(pending&&pending.op==='snapshot'&&!['dismiss','back','sound'].includes(k))return;
  switch(k){
  case 'dismiss':dismiss();break;case 'back':back();break;
@@ -397,11 +403,17 @@ function act(k,v){
  default:if(!talkAction(k,v))reviewAction(k,v)
  }
 }
+// A promotion sheet opens on pointerup. Android can dispatch the following
+// synthetic click to the new sheet, including a piece the player never chose.
+let boardPress=false;
+document.addEventListener('pointerdown',e=>{boardPress=!!e.target.closest('#board,#drillBoard')},true);
 document.addEventListener('click',e=>{
+ if(boardPress&&e.detail){boardPress=false;return}
  if(e.target===$('modal')){dismiss();return}
  const btn=e.target.closest('button[data-do]');if(btn)act(...btn.dataset.do.split(':'))
 });
 function receive(type,d){
+ if(Practice.receive(type,d))return;
  switch(type){
  case 'init':
   readyGame(d);break;
@@ -440,6 +452,7 @@ function receive(type,d){
  }
 }
 function readyGame(d){
+ if(Practice.active())Practice.exit();
  resetTalk();
  bundled=['rustfish',...(d.engines||[])];
  const saved=get('engine','rustfish');

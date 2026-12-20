@@ -59,6 +59,8 @@ with zipfile.ZipFile(apk) as z:
     assert b'Ldev/rustfish/chess/CoachModes;' in classes
     assert b'Ldev/rustfish/chess/BotVoice;' in classes and b'voiceError' in classes
     assert b'src="talk.js"' in z.read('assets/rustfish/index.html')
+    assert b'src="practice.js"' in z.read('assets/rustfish/index.html')
+    assert b'lessonsV1' in z.read('assets/rustfish/practice.js')
     chat = z.read('assets/rustfish/talk.js')
     assert b"send('ask'" in chat and b"send('speak'" in chat and b'en passant' in chat
     assert b'coachModes' in classes and b'prompt_templates' in classes
