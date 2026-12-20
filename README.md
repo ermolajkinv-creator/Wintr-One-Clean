@@ -4,6 +4,10 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.18.0/Wintr-One-1.18.0.apk) | Android 9+ ARM64, 1 029 МиБ. 25 котиков в Rustfish и импорт из отдельного LocalMind |
+| [Скачать LocalMind GPU 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.13.0/LocalMind-GPU-1.13.0.apk) | Обновление отдельного приложения для передачи моделей через системную папку «Модели» |
+| [Проверить Wintr One](./SHA256SUMS-1.18.0) и [LocalMind GPU](./LocalMind-GPU-1.13.0.sha256) | Контрольные суммы APK |
+| [Исходники 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.18.0.zip) | Проект для сборки Wintr One |
 | [Скачать Wintr One 1.17.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.17.0/Wintr-One-1.17.0.apk) | Android 9+ ARM64, 1 029 МиБ. Клуб Rustfish и перенос моделей Edge Gallery через Termux |
 | [Команда для Termux](./gallery-termux.sh?raw=true) | Скопировать GGUF и LiteRT-LM в «Загрузки → LocalMind» на Android 11+ |
 | [SHA256SUMS-1.17.0](./SHA256SUMS-1.17.0) | Контрольная сумма APK |
