@@ -4,6 +4,10 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.17.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.17.0/Wintr-One-1.17.0.apk) | Android 9+ ARM64, 1 029 МиБ. Клуб Rustfish и перенос моделей Edge Gallery через Termux |
+| [Команда для Termux](./gallery-termux.sh?raw=true) | Скопировать GGUF и LiteRT-LM в «Загрузки → LocalMind» на Android 11+ |
+| [SHA256SUMS-1.17.0](./SHA256SUMS-1.17.0) | Контрольная сумма APK |
+| [Исходники 1.17.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.17.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.16.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.16.0/Wintr-One-1.16.0.apk) | Android 9+ ARM64, 1 029 МиБ. 12 шахматных задач и тренировка на своих ошибках в Rustfish |
 | [SHA256SUMS-1.16.0](./SHA256SUMS-1.16.0) | Контрольная сумма APK |
 | [Исходники 1.16.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.16.0.zip) | Проект для сборки |
