@@ -180,4 +180,7 @@ with sync_playwright() as pw:
     from rustfish_practice import check_practice
     check_practice(page,init,flush,tap,event,snap)
     assert not errors,errors
+    from rustfish_club import check_club
+    check_club(page,init,flush,tap,event,snap,exe)
+    assert not errors,errors
     browser.close()

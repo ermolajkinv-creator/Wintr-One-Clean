@@ -28,8 +28,9 @@ internal fun GalleryBrowser(
     onSelectStored: (StoredModel) -> Unit, onRemove: (StoredModel) -> Unit,
     onUse: (GalleryTask, GalleryModel) -> Unit, onFindFile: (GalleryTask, GalleryModel) -> Unit,
     onOpenGallery: (GalleryTask, GalleryModel?) -> Unit,
-    onUsb: (GalleryModel?) -> Unit, onDownload: (GalleryModel) -> Unit, onModelPage: (GalleryModel) -> Unit, onImport: () -> Unit, onClose: () -> Unit,
+    onDownload: (GalleryModel) -> Unit, onModelPage: (GalleryModel) -> Unit, onImport: () -> Unit, onClose: () -> Unit,
 ) {
+    var termux by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var taskId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -97,7 +98,7 @@ internal fun GalleryBrowser(
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             item {
                                 OutlinedButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text("Найти или импортировать файл") }
-                                TextButton(onClick = { onUsb(null) }) { Text("Принять из Gallery по USB") }
+                                TextButton(onClick = { termux = true }) { Text("Перенести из Gallery через Termux") }
                             }
                             if (stored.isEmpty()) item {
                                 Text("Здесь появятся модели, которые ты импортируешь или скачаешь в LocalMind.",
@@ -188,7 +189,7 @@ internal fun GalleryBrowser(
                             if (!semantic) OutlinedButton(onClick = { onFindFile(task, model) }, modifier = Modifier.fillMaxWidth()) {
                                 Text("Использовать в чате LocalMind")
                             }
-                            TextButton(onClick = { onUsb(model) }) { Text("Принять из Gallery по USB") }
+                            TextButton(onClick = { termux = true }) { Text("Перенести через Termux") }
                             if (model.gated) {
                                 Text("Для скачивания этой модели Hugging Face требует входа и принятия условий. После скачивания выбери файл в LocalMind.",
                                     Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
@@ -204,6 +205,7 @@ internal fun GalleryBrowser(
                 }
             }
         }
+        if (termux) TermuxHelp { termux = false }
         removing?.let { saved ->
             AlertDialog(onDismissRequest = { removing = null }, title = { Text("Удалить копию модели?") },
                 text = { Text(saved.name) }, dismissButton = { TextButton(onClick = { removing = null }) { Text("Отмена") } },

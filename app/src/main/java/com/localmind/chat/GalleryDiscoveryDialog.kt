@@ -36,7 +36,7 @@ internal fun GalleryDiscoveryDialog(
     onImport: (Uri) -> Unit,
     onPickFile: () -> Unit,
     onCatalog: () -> Unit,
-    onUsb: () -> Unit,
+    onBatch: (List<DiscoveredModel>) -> Unit,
     onDismiss: () -> Unit,
     targetFileName: String? = null,
     expectedBytes: Long? = null,
@@ -44,6 +44,7 @@ internal fun GalleryDiscoveryDialog(
     missingActionLabel: String = "Скачать модель",
     onNoMatch: (() -> Boolean)? = null,
 ) {
+    var termux by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val resolver = context.contentResolver
     val prefs = remember { context.getSharedPreferences("gallery_import", Context.MODE_PRIVATE) }
@@ -72,12 +73,14 @@ internal fun GalleryDiscoveryDialog(
             } catch (_: SecurityException) {
                 permissionNotice = "После перезапуска эту папку потребуется выбрать снова."
             }
+            files = null
             folder = tree.toString()
             revision++
         }
     }
 
     LaunchedEffect(targetFileName, expectedBytes, revision) {
+        files = null
         val found = findGalleryFiles(resolver, folder?.let(Uri::parse), targetFileName, expectedBytes)
         val firstScan = !performedInitialScan
         performedInitialScan = true
@@ -96,10 +99,25 @@ internal fun GalleryDiscoveryDialog(
         text = {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (targetFileName != null) item { Text(targetFileName, style = MaterialTheme.typography.titleSmall) }
+                item {
+                    OutlinedButton(onClick = { pickFolder.launch(folder?.let(Uri::parse)) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Выбрать папку")
+                    }
+                }
                 val result = files
                 if (result == null) {
                     item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 } else {
+                    if (targetFileName == null && folder != null) {
+                        val inFolder = result.models.filter { android.provider.DocumentsContract.isTreeUri(it.uri) }
+                        if (inFolder.isNotEmpty()) item {
+                            val size = Formatter.formatFileSize(context, inFolder.sumOf { it.size ?: 0L })
+                            Text("Только из выбранной папки · " + if (inFolder.all { it.size != null }) size else "размер неизвестен")
+                            androidx.compose.material3.Button(onClick = { onBatch(inFolder) }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Импортировать все · ${inFolder.size}")
+                            }
+                        }
+                    }
                     if (result.models.isEmpty()) item {
                         Text(if (targetFileName != null) "Копия этой модели не найдена в доступных папках."
                             else "В доступных папках пока нет моделей GGUF или LiteRT-LM.")
@@ -122,13 +140,8 @@ internal fun GalleryDiscoveryDialog(
                     }
                     items(result.notices) { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     permissionNotice?.let { notice -> item { Text(notice, style = MaterialTheme.typography.bodySmall) } }
-                    item {
-                        OutlinedButton(onClick = { pickFolder.launch(folder?.let(Uri::parse)) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Выбрать папку")
-                        }
-                    }
                     item { TextButton(onClick = onPickFile) { Text("Выбрать файл") } }
-                    item { TextButton(onClick = onUsb) { Text("Принять из Gallery по USB") } }
+                    item { TextButton(onClick = { termux = true }) { Text("Команда для Termux") } }
                     if (onMissingModel != null && result.models.isEmpty()) {
                         item { TextButton(onClick = onMissingModel) { Text(missingActionLabel) } }
                     }
@@ -142,4 +155,5 @@ internal fun GalleryDiscoveryDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Закрыть") } },
     )
+    if (termux) TermuxHelp { termux = false }
 }

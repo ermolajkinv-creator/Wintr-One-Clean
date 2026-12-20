@@ -110,7 +110,7 @@ function askRival(kind,question,facts=''){
 function launchTalk(){
  const chat=live;
  if(!chat||chat.sent)return;
- const persona=player.persona||personalities[player.level-1];
+ const persona=player.persona||Club.theme(player)?.persona||personalities[player.level-1];
  const recent=notation.map((m,i)=>(i%2?'':(i/2+1)+'. ')+m).slice(-16).join(' ');
  const history=chat.kind!=='question'?'':talkLog.slice(0,-1)
   .filter(t=>t.role!=='fact').slice(-4).map(t=>(t.role==='you'?'Игрок':'Бот')+': '+t.text.slice(0,220)).join('\n');
@@ -153,6 +153,11 @@ function talkReply(d){
  live.text=d.error?d.text:cleanReply(d.text||'',live.instructions);
  if(d.done){
   const done=live;live=null;
+  if(done.kind==='auto'&&Club.theme(player)&&(d.error||!done.text)){
+   if(talkLog.at(-1)?.role!=='fact'||talkLog.at(-1)?.tag!==turnName())
+    addLine('bot',Club.reply(),'Реплика бота');
+   talkError='';showTalk();return
+  }
   const extraSquare=done.kind==='hint'&&done.text?.match(/[a-h][1-8]/gi)?.some(s=>!done.facts.includes(s.toLowerCase()));
   if(!d.error&&extraSquare)talkError='В ответе модели появились другие поля. Проверь подсказку движка на доске.';
   else if(!d.error&&d.text?.trim()&&!done.text)talkError='LocalMind повторил запрос. Попробуй другую модель.';
@@ -168,7 +173,7 @@ function requestHint(chat){
  if(!writable())return notice(finished()?'Партия завершена':'Подожди ответа движка');
  stopTalk();
  if(chat)dismiss();
- query('think',{level:6});pending.hint=true;pending.explain=hasRival()&&(chat||frequency!=='quiet');
+ Club.assist(1);query('think',{level:6});pending.hint=true;pending.explain=hasRival()&&(chat||frequency!=='quiet');
  statusLine();showTalk()
 }
 function hintFacts(m){
@@ -206,7 +211,7 @@ function showTalk(){
  const preview=live?.text||live&&(fact?last.text:'LocalMind думает…')||
   talkError&&(fact?last.text:'Открыть настройки LocalMind')||
   (last&&last.role!=='you'?last.text:'Спроси меня о позиции');
- const source=live?.text?'LocalMind':fact?last.tag:talkError?'Нет ответа':last?.role==='bot'?'LocalMind':'Чат';
+ const source=live?.text?'LocalMind':fact?last.tag:talkError?'Нет ответа':last?.role==='bot'?(['Приветствие','Реплика бота'].includes(last.tag)?last.tag:'LocalMind'):'Чат';
  bubble.innerHTML=portrait(player)+'<div class="grow"><div class="byline"><b>'+esc(player.name)+'</b><small>'+esc(source)+'</small></div><div class="snippet">'+esc(preview)+'</div></div><i>'+icon('chat')+'</i>';
  if(inChat())renderThread()
 }

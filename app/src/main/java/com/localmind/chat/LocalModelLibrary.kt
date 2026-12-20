@@ -1,6 +1,10 @@
 package com.localmind.chat
 
 import android.content.SharedPreferences
+import android.content.ContentResolver
+import android.net.Uri
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -89,6 +93,54 @@ internal class LocalModelLibrary(private val prefs: SharedPreferences, private v
             else listOf("modelId", "format", "modelName", "galleryContextTokens").forEach { editor.remove(it) }
         }
         editor.putBoolean("modelPurposesMigrated", true).apply()
+    }
+
+    suspend fun matchesFile(model: StoredModel, resolver: ContentResolver, uri: Uri): Boolean {
+        val existing = modelFile(model.id, model.format) ?: return false
+        val stream = resolver.openInputStream(uri) ?: return false
+        stream.buffered().use { incoming ->
+            existing.inputStream().buffered().use { stored ->
+                val a = ByteArray(65536)
+                val b = ByteArray(a.size)
+                while (true) {
+                    currentCoroutineContext().ensureActive()
+                    val n = incoming.read(a)
+                    if (n < 0) return stored.read() == -1
+                    var offset = 0
+                    while (offset < n) {
+                        val count = stored.read(b, offset, n - offset)
+                        if (count < 0) return false
+                        offset += count
+                    }
+                    if (n == a.size) {
+                        if (!a.contentEquals(b)) return false
+                    } else if ((0 until n).any { a[it] != b[it] }) return false
+                }
+            }
+        }
+    }
+
+    fun addFromBatch(part: File, name: String): StoredModel = synchronized(prefs) {
+        val id = part.nameWithoutExtension
+        val format = name.substringAfterLast('.').lowercase()
+        val destination = requireNotNull(modelFile(id, format))
+        require(part.parentFile == dir && part.extension == "part" && !destination.exists())
+        val key = PREFIX + id
+        check(!prefs.contains(key) && part.renameTo(destination)) { "Не удалось сохранить файл" }
+        try {
+            val model = requireNotNull(present(id, name, format, GalleryCatalog.byFileName(name)?.defaultTokens))
+            require(model.purpose != ModelPurpose.OTHER) { "Эта модель работает только в Gallery" }
+            val editor = prefs.edit()
+            editor.record(model)
+            if (!editor.commit()) {
+                prefs.edit().remove(key).commit()
+                error("Не удалось обновить библиотеку")
+            }
+            model
+        } catch (failure: Throwable) {
+            destination.delete()
+            throw failure
+        }
     }
 
     fun install(model: StoredModel): StoredModel = synchronized(prefs) {

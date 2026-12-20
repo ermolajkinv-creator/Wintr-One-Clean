@@ -13,6 +13,7 @@ function startReview(n){
  if(!moves.length)return notice('Сначала сделай хотя бы один ход');
  if(pending&&pending.op!=='review')return notice('Подожди ответа движка');
  if(pending&&pending.op==='review')return;
+ if(!finished())Club.assist(1);
  stopTalk();selected=hint='';jumpTo=n;
  if(report.length===moves.length&&requestedDepth===depth){focus=n||worstMove();draw();return}
  focus=0;report=[];requestedDepth=depth;

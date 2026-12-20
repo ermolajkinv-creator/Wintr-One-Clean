@@ -59,6 +59,7 @@ class MainActivity : ComponentActivity() {
     private var refreshingCatalog by mutableStateOf(false)
     private var transferJob by mutableStateOf<Job?>(null)
     private var showGallery by mutableStateOf(false)
+    private var batchResult by mutableStateOf<String?>(null)
     private var showSemantic by mutableStateOf(false)
     private var semanticModel by mutableStateOf<StoredModel?>(null)
     private var galleryTarget by mutableStateOf<GalleryModel?>(null)
@@ -417,7 +418,7 @@ class MainActivity : ComponentActivity() {
             onUse = { task, model -> useGalleryModel(task, model, true) },
             onFindFile = { task, model -> useGalleryModel(task, model, false) },
             onOpenGallery = { task, model -> launchGallery(task.id, model) },
-            onUsb = ::receiveUsbModel, onDownload = ::downloadCatalogModel, onModelPage = ::openModelPage, onImport = { discoverModel(null, null) },
+            onDownload = ::downloadCatalogModel, onModelPage = ::openModelPage, onImport = { discoverModel(null, null) },
             onClose = { showGallery = false }
         )
         if (showModelImport) {
@@ -432,7 +433,7 @@ class MainActivity : ComponentActivity() {
                     filePicker.launch(arrayOf("*/*"))
                 },
                 onCatalog = { showModelImport = false; openLibrary() },
-                onUsb = { receiveUsbModel(target) },
+                onBatch = ::importFolder,
                 onDismiss = { showModelImport = false },
                 targetFileName = target?.fileName,
                 expectedBytes = target?.sizeBytes,
@@ -441,6 +442,20 @@ class MainActivity : ComponentActivity() {
                 missingActionLabel = if (target?.gated == true) "Получить файл на Hugging Face" else target?.sizeBytes?.let {
                     "Скачать в LocalMind · " + android.text.format.Formatter.formatFileSize(this, it)
                 } ?: "Скачать в LocalMind"
+            )
+        }
+        batchResult?.let { summary ->
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { batchResult = null },
+                title = { androidx.compose.material3.Text("Импорт папки завершён") },
+                text = { androidx.compose.material3.Text(summary + "\n\nВыбрать модель можно в разделе «В LocalMind». Текущая модель и переписка сохранены.") },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                    batchResult = null
+                    openLibrary()
+                }) { androidx.compose.material3.Text("В библиотеку") } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = {
+                    batchResult = null
+                }) { androidx.compose.material3.Text("Закрыть") } }
             )
         }
         if (transferJob != null) {
@@ -462,15 +477,24 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun receiveUsbModel(entry: GalleryModel?) {
+    private fun importFolder(items: List<DiscoveredModel>) {
+        if (busy || items.isEmpty()) return
         closeModelPanels()
-        saveModel("Подключи телефон к компьютеру с ADB, подтверди отладку по USB и запусти python3 gallery-models.py --direct. Оставь этот экран открытым.", entry) { file ->
-            GalleryUsbReceive.into(file, entry?.fileName, entry?.sizeBytes) { bytes, total ->
-                withContext(Dispatchers.Main) {
-                    status = "Получено " + (bytes / 1_000_000) + " из " + (total / 1_000_000) + " МБ"
+        val previous = status
+        val job = runTask(onError = { status = previous; toast(it) }) {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    importGalleryBatch(contentResolver, library, modelDir, items) { message ->
+                        withContext(Dispatchers.Main) { status = message }
+                    }
                 }
+                batchResult = result
+            } finally {
+                status = previous
+                transferJob = null
             }
         }
+        transferJob = job?.takeIf { it.isActive }
     }
 
     private fun downloadCatalogModel(model: GalleryModel) {

@@ -28,7 +28,7 @@ function row(k,title,sub,visual,active=false){
  '<div class="grow"><b class="name">'+esc(title)+'</b><small>'+esc(sub)+'</small></div><i>'+icon(active?'check':'right')+'</i></button>'
 }
 function prefRow(k,title,value,i){return row(k,title,value,'<i>'+icon(i)+'</i>')}
-const allBots=()=>custom.concat(roster);
+const allBots=()=>custom.concat(roster,Club.rivals);
 const pieces='pnbrqk',files='abcdefgh';
 const sq=i=>files[i%8]+(8-Math.floor(i/8));
 function index(s,reverse=flip){let i=files.indexOf(s[0])+8*(8-Number(s[1]));return reverse?63-i:i}
@@ -45,6 +45,7 @@ function finished(){return !!labels[status]}
 function humanTurn(){return side===2||side===color(fen)}
 function writable(){return focus<0&&!pending&&!finished()&&humanTurn()&&!!fen}
 function persist(){
+ Club.save();
  store('player',player.id);
  send('save',{line:moves.join(' '),level,side,flip,coords,palette})
 }
@@ -63,17 +64,20 @@ function loaded(value){
  legal=allowed?allowed.split(' '):[];notation=san?san.split(' '):[];
  persist();
  if(performed)fx(finished()?'end':s==='check'?'check':san.split(' ').pop().includes('x')?'capture':san.split(' ').pop().startsWith('O-O')?'castle':'move');
- if(!humanTurn()&&!finished())query('think');
+ const needsReply=!humanTurn()&&!finished();
+ const book=needsReply?Club.opening(player,moves,legal):'';
+ if(needsReply&&!book)query('think');
  draw(performed);
  if(performed)afterPly(prior,performed);
+ if(book){play(book);return}
  if(performed&&finished()){
-  archive();
+  Club.complete();archive();
   const version=gen;setTimeout(()=>{if(version===gen&&focus<0&&$('modal').hidden)outcome()},410)
  }
 }
 function outcome(){
  sheet('Партия завершена','<h2 class="accent">'+esc(resultText())+'</h2><p>'+esc(result())+' · '+Math.ceil(moves.length/2)+' ходов</p>'+
- action('review','Разобрать партию','stats')+(side===2?'':action('talk','Обсудить финал','chat','secondary'))+action('bots','Сыграть ещё','plus','secondary'))
+ Club.summary()+action('review','Разобрать партию','stats')+(side===2?'':action('talk','Обсудить финал','chat','secondary'))+action('bots','Сыграть ещё','plus','secondary'))
 }
 function play(m){
  if(!legal.includes(m))return;
@@ -186,18 +190,12 @@ $('board').onpointerup=e=>{
  const s=where(e);if(g.drag){paint();if(s&&s!==g.s)tap(s)}else if(s)tap(s)
 };
 $('board').onpointercancel=()=>{gesture=null;if(fen)paint()};
-function bots(){
- const botRow=b=>row('pick:'+b.id,b.name,'Ур. '+b.level+'  ·  '+b.note,portrait(b),player.id===b.id&&side!==2);
- sheet('Выбери соперника',action('create','Создать бота','plus')+
- '<h3>На одном устройстве</h3>'+row('pick:duo','Игра вдвоём','Ходите по очереди',icon('human'),side===2)+
- (custom.length?'<h3>Мои боты</h3><div class="list">'+custom.map(botRow).join('')+'</div>':'')+
- '<h3>Команда Rustfish</h3><div class="list">'+roster.map(botRow).join('')+'</div>')
-}
+function bots(){Club.lobby()}
 function selectBot(id){
  draft=allBots().find(b=>b.id===id)||null;
  seat=side===1?1:0;
  const edit=draft&&custom.includes(draft);
- sheet(draft?draft.name:'Игра вдвоём',(draft?'<div class="row" id="preview">'+portrait(draft)+'<div><b>Уровень '+draft.level+' из 8</b><small>'+esc(draft.note)+'</small></div></div><h3>Твой цвет</h3><div class="pair seg">'+['Белые','Чёрные','Случайно'].map((k,i)=>action('seat:'+i,k,'',i===seat?'active':'')).join('')+'</div>':'')+
+ sheet(draft?draft.name:'Игра вдвоём',(draft?Club.profile(draft)+'<h3>Твой цвет</h3><div class="pair seg">'+['Белые','Чёрные','Случайно'].map((k,i)=>action('seat:'+i,k,'',i===seat?'active':'')).join('')+'</div>':'')+
  (moves.length?'<p style="margin-top:14px">Текущая партия останется в истории.</p>':'')+action('new','Начать партию','plus')+
  (draft&&side!==2&&moves.length&&!finished()?action('swap','Сменить бота и продолжить','bot','secondary'):'')+
  (edit?prefRow('edit','Изменить бота','Имя, характер, уровень и аватар','pencil')+prefRow('remove','Удалить бота','Удалить из списка','x'):''))
@@ -209,7 +207,7 @@ function editor(creating){
  '<label for="bio">Описание</label><input id="bio" maxlength="65" placeholder="Короткая подпись в списке">'+
  '<label for="persona">Характер в чате</label><textarea rows="2" id="persona" maxlength="300" placeholder="Например, шути про пешек и объясняй без терминов"></textarea>'+
  '<small>Эту инструкцию получит LocalMind. Имя и фото останутся в игре.</small>'+
- '<label class="spread" for="level">Сила игры <b class="accent" id="lv"></b></label><input type="range" min="1" max="8" step="1" id="level">'+
+ Club.options(draft)+'<label class="spread" for="level">Сила игры <b class="accent" id="lv"></b></label><input type="range" min="1" max="8" step="1" id="level">'+
  '<small>Сложность задаёт силу поиска '+engineName()+'. Фото хранится на устройстве.</small>'+action('saveBot','Сохранить бота','check'));
  $('persona').value=draft.persona||'';
  $('nickname').value=draft.name;$('bio').value=draft.note;$('level').value=draft.level;
@@ -217,13 +215,14 @@ function editor(creating){
  $('level').oninput()
 }
 function saveBot(){
+ draft.opening=$('opening').value;
  draft.persona=$('persona').value.trim();
  draft.name=$('nickname').value.trim();draft.note=$('bio').value.trim()||'Мой бот';
  if(!draft.name)return notice('Укажи имя соперника');
  const a=[draft,...custom.filter(b=>b.id!==draft.id)];
  if(store('bots',a)){
   custom=a;
-  if(player.id===draft.id){resetTalk();player=draft;level=draft.level;persist();draw()}
+  if(player.id===draft.id){resetTalk();Club.start(false);player=draft;level=draft.level;persist();draw()}
   selectBot(draft.id)
  }
 }
@@ -236,6 +235,7 @@ function newGame(swap=false){
  resetTalk();
  if(!swap){archive();moves=[];side=!draft?2:seat===2?Math.floor(Math.random()*2):seat;flip=side===1}
  if(draft){player=draft;level=draft.level}
+ Club.start(!swap);
  dismiss();resetCoach();report=[];focus=-1;waitingMove=null;gesture=null;
  fx('new');snapshot()
 }
@@ -374,25 +374,27 @@ function act(k,v){
  case 'credits':credits();break;
  case 'chooseEngine':chooseEngine(v);break;
  case 'connect':probe('torch',$('endpoint').value.trim());break;
+ case 'surprise':Club.surprise();break;
+ case 'rematch':draft=player;seat=side===1?0:1;newGame();break;
  case 'bots':bots();break;case 'pick':selectBot(v);break;
  case 'create':case 'edit':editor(k==='create');break;
  case 'clearPhoto':draft.photo='';$('avatar').innerHTML=portrait(draft);break;
  case 'photo':send('photo');break;case 'saveBot':saveBot();break;
  case 'remove':sheet('Удалить бота?',action('confirm','Удалить '+draft.name,'x')+action('bots','Отмена','','secondary'));break;
- case 'confirm':custom=custom.filter(b=>b.id!==draft.id);store('bots',custom);if(draft.id===player.id){resetTalk();player=roster[level-1];persist();draw()}bots();break;
+ case 'confirm':custom=custom.filter(b=>b.id!==draft.id);store('bots',custom);if(draft.id===player.id){resetTalk();Club.start(false);player=roster[level-1];persist();draw()}bots();break;
  case 'seat':seat=+v;document.querySelectorAll('.seg button').forEach((b,i)=>b.classList.toggle('active',i===seat));break;
  case 'new':case 'swap':newGame(k==='swap');break;
  case 'promote':dismiss();play(v);break;
  case 'undo':
   if(!moves.length||focus>=0||side===1&&moves.length===1)return notice('Нет хода для отмены');
-  resetTalk();abort();moves.pop();if(side!==2&&moves.length%2!==side)moves.pop();
+  Club.assist(2);resetTalk();abort();moves.pop();if(side!==2&&moves.length%2!==side)moves.pop();
   report=[];resetCoach();snapshot();break;
  case 'hint':requestHint(false);break;
  case 'flip':flip=!flip;persist();draw();break;
  case 'options':other();break;case 'settings':settings();break;
  case 'games':games();break;
  case 'load':{
-  resetTalk();const x=get('history',[])[+v];archive();dismiss();side=x.side;level=x.level;flip=x.flip;player=allBots().find(b=>b.id===x.id&&b.level===level)||roster[level-1];moves=x.line.split(' ');report=[];resetCoach();snapshot();break
+  resetTalk();const x=get('history',[])[+v];archive();Club.start(false);dismiss();side=x.side;level=x.level;flip=x.flip;player=allBots().find(b=>b.id===x.id&&b.level===level)||roster[level-1];moves=x.line.split(' ');report=[];resetCoach();snapshot();break
  }
  case 'share':share();break;
  case 'classic':resetTalk();dismiss();abort();send(k);break;
@@ -461,5 +463,5 @@ function readyGame(d){
  moves=d.line?d.line.split(' '):[];
  side=d.side;level=d.level;flip=d.flip;palette=d.palette;coords=d.coords;
  player=allBots().find(b=>b.id===get('player','')&&b.level===level)||roster[level-1];
- report=[];focus=-1;resetCoach();snapshot()
+ Club.restore();report=[];focus=-1;resetCoach();snapshot()
 }

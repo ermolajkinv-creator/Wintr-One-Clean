@@ -244,3 +244,39 @@ body.practicing>header,body.practicing>main{display:none}
  #drillPanel h2{margin:6px 0}
  .drillActions button{font-size:13px;min-height:43px}
 }
+
+/* Club */
+.clubActions,.clubIntro,.clubProfile,.clubRecord,.award,.crowns{display:flex;align-items:center}
+.clubActions{gap:9px}
+.clubActions button{flex:1;min-width:0;font-size:14px;min-height:48px;padding:0 6px}
+.clubActions button:first-child{flex:1.35}
+.clubIntro{margin:18px 0 9px}
+.clubIntro b{font-size:19px}
+.clubIntro small{margin-top:3px}
+.clubIntro .secondary{font-size:13px;padding:0 12px}
+.rivalGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rival{position:relative;flex-direction:column;gap:3px;min-width:0;min-height:143px;border-radius:17px;background:#252b36;padding:10px 0 7px}
+.rival.current{background:#273732;box-shadow:inset 0 0 0 1.5px var(--green)}
+.rival b{font-size:15px;margin-top:3px}
+.rival small{font-size:12px}
+.rival .face{width:63px;height:63px;border-radius:19px}
+.crowns{gap:3px;justify-content:center;margin-top:3px}
+.crowns svg{width:16px;height:16px;fill:#3a424e;stroke:#747d89;stroke-width:1.3}
+.crowns svg.won{fill:#ffd568;stroke:#eda736}
+.clubProfile{gap:16px;background:#252b36;padding:14px;border-radius:18px}
+.clubProfile .face{width:82px;height:82px;border-radius:22px}
+.clubProfile small{margin:4px 0 9px;overflow-wrap:anywhere}
+.clubProfile .crowns{justify-content:flex-start}
+.clubProfile .crowns svg{width:21px;height:21px}
+.hello{margin:14px 0 9px;padding:12px 14px;border-radius:4px 16px 16px 16px;background:#34443c;color:#d4facf;font-weight:600}
+.clubRecord{justify-content:space-evenly;background:#15191f;padding:10px 0;border-radius:14px}
+.clubRecord span{flex:1;text-align:center;color:#acb3c1;font-size:12px}
+.clubRecord b{display:block;color:#f1f3f5;font-size:18px}
+.clubRecord span+span{border-left:1px solid #3d4149}
+.rules{font-size:13px;color:var(--green);margin:13px 0 0}
+.rules p{font-size:13px}
+.award{flex-direction:column;gap:7px;margin:9px 0}
+.award .crowns svg{width:33px;height:33px}
+#opening{width:100%;border:1px solid #444e5d;background:#13161c;color:white;border-radius:12px;font:inherit;padding:12px}
+@media(min-width:480px){.rivalGrid{gap:12px}.rival{min-height:153px}.rival .face{width:72px;height:72px}}
+@media(max-width:359px){.rivalGrid{gap:6px}.rival b,.clubActions button,.clubIntro .secondary{font-size:12px}.rival .face{width:52px;height:52px}.rival{min-height:125px}}
