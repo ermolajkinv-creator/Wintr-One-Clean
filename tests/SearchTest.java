@@ -28,6 +28,11 @@ public final class SearchTest {
         match(false, "шахматы", "Winter Browser");
         match(false, "чтение", "iWinter");
         match(true, "", "Steam");
+        match(true, ",kjryjn", "Блокнот");
+        match(true, "КГЫЕАШЫР", "Rustfish");
+        match(true, "wave vepsrf", "Wintr Wave");
+        match(false, "ю", "Steam");
+        match(false, "абракадабра", "Rustfish");
         if (!Search.fold("Ёлка-зИМа").equals("елказима")) throw new AssertionError("case folding");
         System.out.println("PASS: " + (checked + 1) + " search checks");
     }

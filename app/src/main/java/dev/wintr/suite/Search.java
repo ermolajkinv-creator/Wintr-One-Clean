@@ -26,9 +26,25 @@ final class Search {
         }
     }
     static String fold(String s){return s.toLowerCase(Locale.ROOT).replace('ё','е').replaceAll("[^\\p{L}\\p{N}]","");}
+    // QWERTY and ЙЦУКЕН cover the same physical keys. Test a whole word
+    // under one layout at a time so that mixed queries such as "wave vep" work.
+    private static final String EN="qwertyuiop[]asdfghjkl;'zxcvbnm,.";
+    private static final String RU="йцукенгшщзхъфывапролджэячсмитьбю";
+    static String swap(String word){
+        StringBuilder out=new StringBuilder();
+        for(char c:word.toLowerCase(Locale.ROOT).toCharArray()){
+            int en=EN.indexOf(c),ru=RU.indexOf(c);
+            out.append(en>=0?RU.charAt(en):ru>=0?EN.charAt(ru):c);
+        }
+        return out.toString();
+    }
     static boolean matches(String input,String title,String desc,String key,String group){
         String haystack=fold(title+" "+desc+" "+key+" "+group+" "+aliases(title));
-        for(String word:input.trim().split("\\s+"))if(!haystack.contains(fold(word)))return false;
+        for(String word:input.trim().split("\s+")){
+            String normal=fold(word), alt=fold(swap(word));
+            if(normal.isEmpty() || haystack.contains(normal))continue;
+            if(alt.isEmpty() || !haystack.contains(alt))return false;
+        }
         return true;
     }
 }

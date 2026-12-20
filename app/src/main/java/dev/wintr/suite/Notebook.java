@@ -17,7 +17,9 @@ public final class Notebook extends Desk {
     private SharedPreferences data;
     private EditText search;
     private LinearLayout items;
-    private TextView count;
+    private TextView count,restore;
+    private Runnable undo;
+    private int shown=40;
     private static final int EXPORT_JSON=51,EXPORT_MD=52,IMPORT=53;
     private boolean pinnedOnly=false;
     private void files(){
@@ -87,17 +89,22 @@ public final class Notebook extends Desk {
         LinearLayout filters=new LinearLayout(this);filters.setGravity(Gravity.CENTER_VERTICAL);
         TextView star=btn("☆   Только важные",false,()->{});
         star.setOnClickListener(v->{
-            pinnedOnly=!pinnedOnly;star.setText(pinnedOnly?"★   Важные":"☆   Только важные");
+            shown=40;pinnedOnly=!pinnedOnly;star.setText(pinnedOnly?"★   Важные":"☆   Только важные");
             star.setTextColor(pinnedOnly?LEMON:LIGHT);refresh();
         });
         filters.addView(star,new LinearLayout.LayoutParams(0,-2,1));
         filters.addView(new Space(this),d(8),1);
         filters.addView(btn("Файлы  •••",false,this::files));page.addView(filters);
+        space(10);
+        restore=btn("Заметка удалена   ·   Вернуть",false,()->{
+            if(undo!=null){undo.run();undo=null;restore.setVisibility(View.GONE);refresh();}
+        });
+        restore.setVisibility(View.GONE);page.addView(restore,-1,-2);
         space(12);count=note("");items=group();page.addView(items,-1,-2);
         search.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int before,int after){}
             public void afterTextChanged(Editable s){}
-            public void onTextChanged(CharSequence s,int start,int before,int after){refresh();}
+            public void onTextChanged(CharSequence s,int start,int before,int after){shown=40;refresh();}
         });
     }
     @Override protected void onResume(){super.onResume();refresh();}
@@ -151,7 +158,8 @@ public final class Notebook extends Desk {
         order.sort(Comparator.comparing((String id)->!data.getBoolean("star/"+id,false))
             .thenComparing((String id)->-data.getLong("time/"+id,0)));
         count.setText(order.isEmpty()?(q.isEmpty()&&!pinnedOnly?"Зажми W в игре или приложении и выбери «Быстрая заметка». Твои записи останутся на этом устройстве.":"Заметок не найдено"):"Заметок · "+order.size());
-        for(String id:order){
+        for(int pos=0;pos<Math.min(order.size(),shown);pos++){
+            String id=order.get(pos);
             String key=data.getString("origin/"+id,""),text=data.getString("text/"+id,"");
             boolean pinned=data.getBoolean("star/"+id,false);
             LinearLayout card=group();card.setPadding(d(15),d(13),d(15),d(10));card.setBackground(bg(CARD));
@@ -166,6 +174,9 @@ public final class Notebook extends Desk {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=d(12);
             items.addView(card,lp);
         }
+        if(order.size()>shown)items.addView(btn("Ещё заметки  ·  "+(order.size()-shown),false,()->{
+            shown+=40;refresh();
+        }),-1,-2);
     }
     private void actions(String id,String key,String text,boolean pinned){
         new AlertDialog.Builder(this).setTitle(source(key)).setItems(new String[]{
@@ -178,8 +189,17 @@ public final class Notebook extends Desk {
                 case 3:startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text),"Поделиться"));break;
                 case 4:new AlertDialog.Builder(this).setTitle("Удалить заметку?").setNegativeButton("Отмена",null)
                     .setPositiveButton("Удалить",(d,w)->{
+                        long time=data.getLong("time/"+id,0);
+                        undo=()->{
+                            if(!data.contains("text/"+id))
+                                data.edit().putString("text/"+id,text).putString("origin/"+id,key)
+                                    .putBoolean("star/"+id,pinned).putLong("time/"+id,time).apply();
+                        };
+                        restore.setVisibility(View.VISIBLE);
                         data.edit().remove("text/"+id).remove("origin/"+id).remove("star/"+id).remove("time/"+id).apply();
                         refresh();
+                        restore.post(()->restore.requestRectangleOnScreen(
+                            new android.graphics.Rect(0,0,restore.getWidth(),restore.getHeight())));
                     }).show();break;
             }
         }).show();

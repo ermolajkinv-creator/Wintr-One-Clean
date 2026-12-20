@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.wintr.one.desk"
+    android:versionCode="1" android:versionName="1.14.0-desk">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <queries>
+        <package android:name="dev.wintr.suite"/>
+        <package android:name="com.valvesoftware.steamlink"/>
+        <package android:name="com.valvesoftware.android.steam.community"/>
+    </queries>
+    <application android:name="dev.wintr.suite.DeskApp" android:label="Wintr One Desk" android:icon="@drawable/wintr_one"
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:resizeableActivity="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name="dev.wintr.suite.Home" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="dev.wintr.suite.Notebook" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout"/>
+        <activity android:name="dev.wintr.suite.Wave" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout"/>
+        <activity android:name="dev.wintr.suite.Document" android:exported="false"/>
+        <activity android:name="dev.wintr.suite.SteamDesk" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name="dev.sever.polarnight.Game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"/>
+        <service android:name="dev.wintr.suite.WaveService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+    </application>
+</manifest>

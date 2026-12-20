@@ -60,6 +60,14 @@ public final class Home extends Activity {
         new Item(3,"Комет","Отдельное приложение",0,"@ru.komet.app"),
         new Item(3,"Winter Loader","Отдельное приложение · Geode",0,"@winterloader")
     };
+    /** Optional host for the separately installed desktop companion. */
+    public interface ModuleHost {
+        boolean visible(Item item);
+        boolean delegate(Home home,Item item);
+        void banner(Home home,LinearLayout list);
+    }
+    ModuleHost host;
+    boolean visible(Item item){return host==null||host.visible(item);}
     final String[] groups={"Приложения","Игры","Оформление","Отдельные приложения","Для Geometry Dash","Игры с ПК"};
     int tab;boolean wide,searching;
     Wave.Strip now;
@@ -86,6 +94,7 @@ public final class Home extends Activity {
     void pad(View v,int h,int y){v.setPadding(dp(h),dp(y),dp(h),dp(y));}
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        if(getApplication() instanceof ModuleHost)host=(ModuleHost)getApplication();
         prefs=getSharedPreferences("one.home",0);
         if(prefs.getBoolean("resumeTab",true))tab=prefs.getInt("tab",APPS);
         if(b!=null){tab=b.getInt("tab");pending=b.getString("pending");}
@@ -105,6 +114,9 @@ public final class Home extends Activity {
         nav=line(false);nav.setBackgroundColor(0xff15161f);root.addView(nav,-1,dp(75));
         setContentView(root);root.requestApplyInsets();top(false);tabs();refresh();
         if(b==null)route(getIntent());
+        else if(b.containsKey("query")){
+            top(true);query.setText(b.getString("query",""));query.setSelection(query.length());
+        }
     }
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);route(intent);}
     void route(Intent intent){
@@ -116,13 +128,33 @@ public final class Home extends Activity {
         }
         if("dev.wintr.suite.OPEN".equals(intent.getAction())||WintrDock.RETURN.equals(intent.getAction())){
             String id=intent.getStringExtra(WintrDock.RETURN.equals(intent.getAction())?WintrDock.EXTRA:"module");
-            for(Item item:catalog)if(item.key.equals(id)&&item.section!=3&&item.section!=4){
+            for(Item item:catalog)if(item.key.equals(id)&&visible(item)&&item.section!=3&&item.section!=4){
                 change(item.isGame()?GAMES:APPS);root.post(()->open(item));break;
             }
         }
     }
-    protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);b.putString("pending",pending);}
-    @Override protected void onResume(){super.onResume();now.update();WinterTools.resumed(this);}
+    protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("tab",tab);b.putString("pending",pending);
+        if(searching)b.putString("query",query.getText().toString());
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent e){
+        if(e.getAction()==KeyEvent.ACTION_DOWN && e.getRepeatCount()==0){
+            int code=e.getKeyCode();
+            if(e.hasModifiers(KeyEvent.META_CTRL_ON)){
+                if(code==KeyEvent.KEYCODE_K || code==KeyEvent.KEYCODE_F){
+                    if(!searching)top(true);
+                    query.requestFocus();query.selectAll();return true;
+                }
+                if(code>=KeyEvent.KEYCODE_1 && code<=KeyEvent.KEYCODE_3){
+                    change(code-KeyEvent.KEYCODE_1);return true;
+                }
+                if(code==KeyEvent.KEYCODE_N){Notebook.edit(this,"",null,()->{});return true;}
+                if(code==KeyEvent.KEYCODE_H){recent();return true;}
+            }
+            if(e.hasNoModifiers() && code==KeyEvent.KEYCODE_ESCAPE && searching){change(tab);return true;}
+        }
+        return super.dispatchKeyEvent(e);
+    }
+    @Override protected void onResume(){super.onResume();now.update();WinterTools.resumed(this);if(host!=null)refresh();}
     @Override protected void onPause(){WinterTools.paused(this);super.onPause();}
     public void onConfigurationChanged(Configuration c){
         super.onConfigurationChanged(c);wide=c.screenWidthDp>=670;refresh();
@@ -203,8 +235,10 @@ public final class Home extends Activity {
         list.removeAllViews();pad(list,18,6);
         String q=searching?norm(query.getText().toString()):"";
         firstMatch=null;
+        int columns=getResources().getConfiguration().screenWidthDp>=1080?3:wide?2:1;
+        if(host!=null&&!searching&&tab==APPS)host.banner(this,list);
         Item main=null;
-        if(!searching&&tab!=FAV)for(Item i:catalog)if(i.section==tab){main=i;break;}
+        if(!searching&&tab!=FAV)for(Item i:catalog)if(i.section==tab&&visible(i)){main=i;break;}
         if(main!=null)list.addView(hero(main),-1,dp(wide?188:174));
         if(main!=null&&!prefs.getBoolean("dock.help.seen",false)){
             gap(list,12);
@@ -220,14 +254,20 @@ public final class Home extends Activity {
         int count=0;
         for(int group:new int[]{0,1,5,2,4,3}){
             ArrayList<Item> items=new ArrayList<>();
-            for(Item item:catalog)if(item.section==group&&item!=main){
+            for(Item item:catalog)if(item.section==group&&item!=main&&visible(item)){
                 if(group==3&&!prefs.getBoolean("external",true))continue;
                 if(searching?!Search.matches(query.getText().toString(),item.title,item.desc,item.key,groups[group]):tab==FAV?!saved(item):item.isGame()!=(tab==GAMES))continue;
                 items.add(item);
             }
             if(items.isEmpty())continue;
             if(prefs.getBoolean("alpha",false))items.sort((a,b)->a.title.compareToIgnoreCase(b.title));
-            if(searching)items.sort(Comparator.comparing(i->!norm(i.title).startsWith(q)));
+            if(searching){
+                String alt=norm(Search.swap(query.getText().toString()));
+                items.sort(Comparator.comparing(i->{
+                    String name=norm(i.title);
+                    return !name.startsWith(q)&&(alt.isEmpty()||!name.startsWith(alt));
+                }));
+            }
             if(firstMatch==null)firstMatch=items.get(0);
             gap(list,count==0&&main==null?4:20);
             LinearLayout labelRow=line(false);flex(labelRow,label(groups[group],20,LIGHT,true));
@@ -236,11 +276,15 @@ public final class Home extends Activity {
             LinearLayout pair=null;
             for(int j=0;j<items.size();j++){
                 Item item=items.get(j);
-                if(!wide)list.addView(row(item),-1,-2);
+                if(columns==1)list.addView(row(item),-1,-2);
                 else{
-                    if(j%2==0){pair=line(false);list.addView(pair,-1,-2);}
+                    int cell=j%columns;
+                    if(cell==0){pair=line(false);list.addView(pair,-1,-2);}
+                    else gap(pair,22);
                     flex(pair,row(item));
-                    if(j%2==0){gap(pair,22);if(j+1==items.size())flex(pair,new Space(this));}
+                    if(j+1==items.size())for(int k=cell+1;k<columns;k++){
+                        gap(pair,22);flex(pair,new Space(this));
+                    }
                 }
             }
             count+=items.size();
@@ -330,7 +374,7 @@ public final class Home extends Activity {
     void say(String s){Toast.makeText(this,s,Toast.LENGTH_LONG).show();}
     void recent(){
         ArrayList<Item> order=new ArrayList<>();
-        for(Item i:catalog)if(prefs.contains("last/"+i.key))order.add(i);
+        for(Item i:catalog)if(visible(i)&&prefs.contains("last/"+i.key))order.add(i);
         order.sort((a,b)->Long.compare(prefs.getLong("last/"+b.key,0),prefs.getLong("last/"+a.key,0)));
         AlertDialog.Builder history=new AlertDialog.Builder(this).setTitle("Недавние").setNegativeButton("Закрыть",null);
         if(order.isEmpty())history.setMessage("Здесь появятся приложения и игры. Удерживай их карточки, чтобы создать ярлык.");
@@ -367,6 +411,7 @@ public final class Home extends Activity {
         if(searching)getSystemService(InputMethodManager.class).hideSoftInputFromWindow(root.getWindowToken(),0);
         String k=i.key;
         try{
+            if(host!=null&&host.delegate(this,i)){remember(i);return;}
             if(k.equals("tools")){WinterTools.open(this);remember(i);return;}
             if(k.startsWith("@")){launchOther(i);return;}
             if(k.endsWith(".html")){startActivity(new Intent(this,Document.class).putExtra("file",k).putExtra("label",i.title));remember(i);return;}
