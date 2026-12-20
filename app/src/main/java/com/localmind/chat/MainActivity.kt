@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
     private var memory by mutableStateOf("")
     private var useMemory by mutableStateOf(false)
     private var searxUrl by mutableStateOf("")
-    private val templates by lazy { ChatRules(getSharedPreferences("prompt_templates", MODE_PRIVATE)) }
+    private val templates by lazy { ChatRules.templates(this) }
 
     private val availableChatModes by derivedStateOf { chatModes(templates.saved) }
     private var activeChatModeId by mutableStateOf<String?>(null)

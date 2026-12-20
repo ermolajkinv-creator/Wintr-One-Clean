@@ -54,6 +54,8 @@ with zipfile.ZipFile(apk) as z:
     dex_files = [s for s in names if re.fullmatch(r'classes\d*\.dex',s)]
     assert len(set(hashlib.sha256(z.read(f)).digest() for f in dex_files))==len(dex_files)
     classes = b''.join(z.read(s) for s in names if re.fullmatch(r'classes\d*\.dex',s))
+    assert b'Ldev/rustfish/chess/CoachModes;' in classes
+    assert b'coachModes' in classes and b'prompt_templates' in classes
     # Each engine must be discoverable via the Android bridge and the picker.
     picker = z.read('assets/rustfish/play.js')
     for engine in engines:

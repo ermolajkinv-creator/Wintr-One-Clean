@@ -1,5 +1,6 @@
 package com.localmind.chat
 
+import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +12,11 @@ import java.util.UUID
 internal data class ChatRule(val id: String, val name: String, val text: String)
 
 internal class ChatRules(private val prefs: SharedPreferences) {
+    companion object {
+        fun templates(context: Context) =
+            ChatRules(context.getSharedPreferences("prompt_templates", Context.MODE_PRIVATE))
+    }
+
     var saved by mutableStateOf(read())
         private set
 

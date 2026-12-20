@@ -59,30 +59,115 @@ function resetCoach(){
  if(running)send('stop');
  task++;queue=[];running=false;auto=false;notes=''
 }
+// Link by the stable LocalMind ID. Never persist a second copy of its rules.
+let modeId=get('coachMode',''),modes=[],modesReady=false;
+function currentMode(){return modes.find(m=>m.id===modeId)}
+function coachPrompt(){return currentMode()?.instruction??promptText}
+function refreshModes(){
+ modesReady=false;
+ if(!$('modal').hidden&&($('modeChoice')||$('modeSearch')))send('coachModes')
+}
+function receiveModes(d){
+ const old=currentMode();
+ if(d.failed){
+  notice('Не удалось прочитать режимы LocalMind');
+  if($('modeChoice'))$('modeChoice').textContent='Повторить загрузку режимов';
+  return
+ }
+ modes=d.modes;modesReady=true;
+ const mode=currentMode();
+ if(modeId&&!mode){
+  modeId='';store('coachMode','');notice('Режим удалён. Восстановлен твой промпт.')
+ }
+ if(old&&old.instruction!==mode?.instruction)resetCoach();
+ if($('modal').hidden)return;
+ if($('modeSearch'))renderModes();
+ if($('modeChoice')){
+  showChoice();
+  if(old&&old.instruction!==mode?.instruction){$('answer').hidden=true;askControls()}
+ }
+}
+function showChoice(){
+ const mode=currentMode();
+ $('modeChoice').innerHTML='<i>'+icon('settings')+'</i><div class="grow"><b class="name">'+
+  esc(mode?.title||(modeId?'Загрузка…':'Свой промпт'))+'</b><small>Режим LocalMind'+
+  (mode?' · <span class="modeTag">'+esc(mode.command)+'</span>':'')+'</small></div>'+icon('right');
+ const field=$('prompt');
+ if(field.value!==coachPrompt())field.value=coachPrompt();
+ $('promptTip').textContent=mode?'Правки останутся только в тренере.':'Промпт сохраняется на этом устройстве.';
+ $('promptCount').textContent=field.value.length+' / 8000';
+ field.disabled=running||!!(modeId&&!modesReady);
+ $('modeChoice').disabled=running;
+}
+function modePicker(){
+ if(running)return;
+ if(!modesReady){send('coachModes');return}
+ sheet('Режимы LocalMind',
+  '<input type="search" id="modeSearch" placeholder="Название или /команда" autocomplete="off" aria-label="Найти режим">'+
+  '<div id="modeResults"></div>'+
+  '<p class="explain">Создавай и редактируй свои режимы в разделе «Пресеты» в LocalMind.</p>'+
+  action('model','Открыть LocalMind','star','secondary')+action('coach','К тренеру','back','secondary'));
+ $('modeSearch').oninput=renderModes;renderModes()
+}
+function renderModes(){
+ const query=$('modeSearch').value.toLowerCase().trim();
+ const matches=s=>s.toLowerCase().includes(query);
+ let html=matches('Свой промпт')?'<div class="list">'+row('useMode:manual','Свой промпт','Текст из настроек тренера',icon('pencil'),!modeId)+'</div>':'';
+ for(const custom of [true,false]){
+  const list=modes.map((mode,index)=>{
+   if(mode.custom!==custom||!matches(mode.title+' '+mode.command))return '';
+   const active=mode.id===modeId;
+   return '<button class="row modeRow '+(active?'active':'')+'" data-do="useMode:'+index+'" aria-pressed="'+active+'">'+
+    '<div class="grow"><b class="name">'+esc(mode.title)+'</b><span class="modeTag">'+esc(mode.command)+'</span>'+
+    '<small>'+esc(mode.instruction.slice(0,160))+'</small></div><i>'+icon(active?'check':'right')+'</i></button>'
+  }).join('');
+  if(list)html+='<h3>'+(custom?'Мои режимы':'Встроенные')+'</h3><div class="list">'+list+'</div>'
+ }
+ $('modeResults').innerHTML=html||'<p role="status">Нет подходящих режимов</p>'
+}
+function chooseMode(key){
+ if(running||!modesReady)return;
+ const id=key==='manual'?'':modes[Number(key)].id;
+ if(id!==modeId){resetCoach();modeId=id;store('coachMode',id)}
+ coach()
+}
+function editPrompt(){
+ if(modeId){modeId='';store('coachMode','')}
+ promptText=$('prompt').value;store('prompt',promptText);
+ if(notes){resetCoach();$('answer').hidden=true}
+ showChoice()
+}
 function coach(){
  sheet('Тренер LocalMind','<button class="row list" data-do="model">'+icon('star')+'<div class="grow"><b id="model" class="name">'+esc(model)+'</b><small>Выбрать локальную модель</small></div>'+icon('right')+'</button>'+
- '<label for="prompt">Твой промпт</label><textarea rows="4" maxlength="850" id="prompt"></textarea>'+
- '<small>Сохраняется на этом устройстве. Имена и фото ботов не передаются модели.</small>'+
+ '<button id="modeChoice" class="row list" data-do="modes"></button>'+
+ '<div class="promptLabel"><label for="prompt">Промпт тренера</label><small id="promptCount"></small></div>'+
+ '<textarea rows="4" maxlength="8000" id="prompt"></textarea><small id="promptTip"></small>'+
  '<div id="answer" '+(notes||running?'':'hidden')+'></div><div id="askControls"></div>'+
  '<h3>'+(activeEngine==='lc0'?'Лимит узлов':'Глубина поиска')+' · '+engineName()+'</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,(n===3?'Быстро · ':'Глубже · ')+(activeEngine==='rustfish'?n:activeEngine==='lc0'?(n===3?32:96):n===3?6:9),'',depth===n?'active':'')).join('')+'</div>'+
  '<p class="explain">Оценка дана со стороны ходившего. 1,00 ≈ одна пешка. М1 означает мат в один ход. На графике белые сверху. «Блестяще» — оценка жертвы по эвристике. При малой глубине движок может упустить сильное продолжение.</p>'+
- action('defaults','Сбросить промпт','undo','secondary'));
- $('prompt').value=promptText;$('prompt').oninput=()=>{promptText=$('prompt').value;store('prompt',promptText)};
+ '<small>Имена и фото ботов не передаются модели.</small>'+
+ action('defaults','Вернуть стандартный промпт','undo','secondary'));
+ $('prompt').oninput=editPrompt;
+ if(!modesReady)send('coachModes');
  $('answer').textContent=notes;askControls()
 }
 function askControls(){
  if(!$('askControls'))return;
+ showChoice();
+ $('body').querySelector('[data-do="defaults"]').disabled=running;
  $('askControls').innerHTML=running?action('stopCoach','Остановить','x'):
   action('full','Объяснить партию','star')+(focus>0&&report.length===moves.length&&requestedDepth===depth?action('one','Объяснить ход '+report[focus-1].san,'bulb','secondary'):'')
 }
 function ask(one){
+ if(running)return;
+ if(modeId&&!modesReady){send('coachModes');return notice('Подожди загрузки режима')}
  if(!moves.length)return notice('Сначала сыграй партию');
  if(pending)return notice('Подожди ответа движка');
  if(report.length!==moves.length||requestedDepth!==depth){
   auto=true;startReview(0);return
  }
  resetCoach();
- const prefix=(promptText.trim()||defaultPrompt)+'\nОценки '+engineName()+', для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
+ const prefix=(coachPrompt().trim()||defaultPrompt)+'\nОценки '+engineName()+', для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
  let chunk='';
  for(const r of one?[report[focus-1]]:report){
   const line=Math.ceil(r.n/2)+(r.n%2?'.':'...')+r.san+' '+r.grade+' '+score(r.before)+'/'+score(r.after)+' '+r.bestSan+' '+(r.reply||'—')+'\n';
@@ -128,7 +213,11 @@ function reviewAction(k,v){
  case 'coach':coach();break;
  case 'depth':if(!running){depth=+v;store('depth',depth);coach()}break;
  case 'model':send('model');break;
- case 'defaults':promptText=defaultPrompt;store('prompt',promptText);coach();break;
+ case 'modes':modePicker();break;
+ case 'useMode':chooseMode(v);break;
+ case 'defaults':
+  if(running)break;
+  resetCoach();modeId='';store('coachMode','');promptText=defaultPrompt;store('prompt',promptText);coach();break;
  case 'one':case 'full':ask(k==='one');break;
  case 'stopCoach':resetCoach();coach();break
  }

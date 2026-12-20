@@ -142,7 +142,11 @@ public final class MainActivity extends Activity {
                 break;
             case "classic":startActivityForResult(new Intent(this,Classic.class),CLASSIC);break;
             case "photo":PickedPhoto.open(this);break;
-            case "ask":mind.ask(d);break;
+            case "coachModes":
+                try{emit("coachModes","modes",CoachModes.read(this));}
+                catch(JSONException e){emit("coachModes","failed",true);}
+                break;
+            case "ask":mind.askCoach(d);break;
             case "stop":mind.cancel();break;
             case "model":mind.configure();break;
             case "exit":finish();break;

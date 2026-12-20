@@ -33,14 +33,21 @@ public final class Mind {
         events.send("response","id",id,"text",text,"error",error,"done",done);
         if(done){if(remote!=null)remote.stop(false);generation++;}
     }
-    public void ask(JSONObject data)throws JSONException{
+    public void ask(JSONObject data)throws JSONException{ask(data,5000);}
+    // The LocalMind service accepts 12,000 characters per turn. Leave room
+    // for the engine report after the 8,000-character mode instruction.
+    public void askCoach(JSONObject data)throws JSONException{
+        if(data.getJSONArray("turns").length()!=1)throw new JSONException("Количество реплик");
+        ask(data,12000);
+    }
+    private void ask(JSONObject data,int maxChars)throws JSONException{
         cancel();int id=data.getInt("id");final long token=generation;
         JSONArray list=data.getJSONArray("turns");
         if(list.length()>7||list.length()%2==0)throw new JSONException("Количество реплик");
         ArrayList<String> turns=new ArrayList<>();
         for(int i=0;i<list.length();i++){
             String t=list.getString(i);
-            if(t.isEmpty()||t.length()>5000)throw new JSONException("Длина запроса");turns.add(t);
+            if(t.isEmpty()||t.length()>maxChars)throw new JSONException("Длина запроса");turns.add(t);
         }
         remote=new Remote(token,id,turns);
         remote.start();

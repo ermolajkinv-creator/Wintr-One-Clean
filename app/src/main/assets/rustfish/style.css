@@ -111,3 +111,20 @@ body.reviewing #graph{margin:6px 0}
 .engines .row{min-height:62px;padding:9px 12px}
 .engines .row small{margin-top:3px}
 #body p{overflow-wrap:anywhere}
+
+#modeChoice{margin-top:7px}
+#modeChoice small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+#modeChoice>svg{flex-shrink:0}
+.modeTag{display:inline-block;font:600 13px/1.4 monospace;color:var(--green);max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modeChoice .modeTag{display:inline}
+#askControls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#askControls button{flex:1 1 152px;padding:8px;line-height:1.25}
+#askControls button svg{flex-shrink:0}
+#promptTip,#modeResults p{margin-top:8px}
+.promptLabel{display:flex;align-items:baseline;justify-content:space-between}
+#prompt{display:block;line-height:1.4;margin-bottom:6px;max-height:42vh}
+#prompt:disabled,#modeChoice:disabled{opacity:.72}
+#modeResults{margin-top:10px}
+.modeRow small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.45}
+.modeRow .modeTag{margin:2px 0;max-width:100%}
+.modeRow+.modeRow{border-top:1px solid var(--edge)}

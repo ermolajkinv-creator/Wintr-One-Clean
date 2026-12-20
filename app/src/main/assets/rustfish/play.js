@@ -331,12 +331,12 @@ function settings(){
  sheet('Настройки',prefRow('engines','Шахматный движок',engineName(),'bot')+prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
  prefRow('coords','Координаты',coords?'Показаны':'Скрыты','flip')+
  '<h3>Цвет доски</h3>'+palettes.map((p,i)=>row('palette:'+i,p[2],'','<span class="face" style="background:linear-gradient(45deg,'+p[0]+' 50%,'+p[1]+' 50%)"></span>',i===palette)).join('')+
- prefRow('coach','Тренер LocalMind','Промпт и настройки анализа','stats'))
+ prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats'))
 }
 function other(){
  sheet('Партия',prefRow('games','История партий','Вернуться к сохранённой игре','save')+
  prefRow('share','Поделиться PGN','Переслать запись ходов','pencil')+
- prefRow('coach','Тренер LocalMind','Промпт и настройки анализа','stats')+
+ prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats')+
  prefRow('classic','Классическая доска','UCI, FEN, блокнот и прежние слоты','gear'))
 }
 function share(){
@@ -345,6 +345,7 @@ function share(){
  send('share',{text:Object.keys(tags).map(k=>'['+k+' "'+tags[k]+'"]').join('\n')+'\n\n'+notation.map((s,i)=>(i%2?'':(1+i/2)+'. ')+s).join(' ')+' '+res})
 }
 function back(){
+ if(!$('modal').hidden&&$('modeSearch'))return coach();
  if(!$('modal').hidden)dismiss();else if(focus>=0)closeReview();else send('exit')
 }
 function act(k,v){
@@ -408,7 +409,8 @@ function receive(type,d){
   }else feedReview(d.text);
   break;
  case 'photo':if($('avatar')&&!$('modal').hidden){draft.photo=d.image;$('avatar').innerHTML=portrait(draft)}break;
- case 'mind':model=d.model;if($('model'))$('model').textContent=model;break;
+ case 'coachModes':receiveModes(d);break;
+ case 'mind':refreshModes();model=d.model;if($('model'))$('model').textContent=model;break;
  case 'response':answer(d);break;
  case 'problem':
   if(d.id&&d.id!==gen)return;

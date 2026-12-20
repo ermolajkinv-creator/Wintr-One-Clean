@@ -93,8 +93,61 @@ with sync_playwright() as pw:
     snap('review')
     tap('variation');assert page.locator('#board svg').count()
     tap('variation');tap('next');tap('prev');tap('coach')
+    # Optionally use the actual serialized Kotlin catalogue from CoachModesTest.
+    built_in=dict(id='explain',title='Объяснить тему',command='/study',instruction='Объясни тему простыми словами.',custom=False)
+    own=dict(id='abc',title='Тренер по тактике',command='/тренер-по-тактике',instruction='Найди угрозу мата.',custom=True)
+    modes=json.loads(Path(os.environ['LOCALMIND_MODES']).read_text()) if os.getenv('LOCALMIND_MODES') else [built_in,own]
+    mine=next(m for m in modes if m['id']=='abc')
+    assert run("events.some(x=>x[0]==='coachModes')")
+    event('coachModes',dict(modes=modes))
+    page.fill('#prompt','Моя инструкция')
+    tap('modes');snap('modes')
+    page.fill('#modeSearch','/stuDy')
+    tap('useMode:0')
+    assert page.input_value('#prompt')==modes[0]['instruction']
+    tap('modes');tap('useMode:manual')
+    assert page.input_value('#prompt')=='Моя инструкция'
+    tap('modes');page.fill('#modeSearch','Тактике')
+    assert page.locator('.modeRow:visible').count()==1
+    page.locator('.modeRow:visible').tap()
+    assert page.input_value('#prompt')==mine['instruction']
+    snap('coach')
+    tap('one')
+    req=run('events.at(-1)[1]')
+    assert req['turns'][0].startswith(mine['instruction']+'\nОценки Rustfish')
+    assert 'Позиция до хода' in req['turns'][0] and 'Моя инструкция' not in req['turns'][0]
+    assert page.is_disabled('#prompt') and page.is_disabled('#modeChoice')
+    event('response',dict(id=req['id'],text='Ответ',done=True))
+    assert not page.is_disabled('#prompt')
+    event('mind',dict(model='Модель на устройстве'))
+    assert run("events.at(-1)[0]==='coachModes'")
+    long_prompt='Длинный промпт'.ljust(8000,'я')
+    updated=dict(mine,title='Тренер <b>2</b>',command='/тренер-2',instruction=long_prompt)
+    event('coachModes',dict(modes=[updated,built_in]))
+    assert page.input_value('#prompt')==long_prompt
+    assert updated['title'] in page.inner_text('#modeChoice') and not page.is_visible('#answer')
+    tap('full');req=run('events.at(-1)[1]')
+    assert req['turns'][0].startswith(long_prompt+'\nОценки Rustfish') and len(req['turns'][0])<=12000
+    assert 'Qxf7# best' in req['turns'][0]
+    tap('stopCoach')
+    page.fill('#prompt','Локальная копия')
+    assert run("get('coachMode')==='' && get('prompt')==='Локальная копия'")
+    tap('modes');tap('useMode:0')
+    assert page.input_value('#prompt')==long_prompt and run("get('coachMode')==='abc'")
+    # Simulate a long report and check the same instruction on every chunk.
+    run("window.origReport=report;window.origMoves=moves; report=Array.from({length:140},(_,i)=>({...origReport[i%7],n:i+1})); moves=Array(140).fill('e2e4')")
+    tap('full')
+    assert run('queue.length>0')
+    while run('running'):
+        part=run('events.at(-1)[1]')
+        assert part['turns'][0].startswith(long_prompt+'\nОценки Rustfish') and len(part['turns'][0])<=12000
+        event('response',dict(id=part['id'],text='Ответ',done=True))
+    run('report=origReport;moves=origMoves')
+    event('coachModes',dict(modes=[built_in]))
+    assert page.input_value('#prompt')=='Локальная копия' and run("get('coachMode')===''")
+    print('PASS LocalMind mode picker, prompts for one move and full game, 8000 characters, rename, copy, deletion')
     page.fill('#prompt','Проверь защиту поля f7.')
-    tap('full');ask=run("events.find(x=>x[0]==='ask')[1]")
+    tap('full');ask=run("events.at(-1)[1]")
     assert all(t in ask['turns'][0] for t in ['f7.', '1.e4','b5 blunder','Qxf7# best'])
     event('response',dict(id=ask['id'],text='Тест',done=True))
     assert page.inner_text('#answer')=='Тест'
@@ -112,6 +165,13 @@ with sync_playwright() as pw:
     tap('bots');tap('pick:r5');tap('seat:1');tap('new');flush()
     assert run('flip && moves.length===1 && side===1')
     page.set_viewport_size(dict(width=860,height=412));snap('landscape')
+    tap('settings');tap('coach');event('coachModes',dict(modes=[mine]))
+    tap('modes');tap('useMode:0')
+    page.reload();event('init',init);flush()
+    tap('settings');tap('coach')
+    assert page.is_disabled('#prompt')
+    event('coachModes',dict(modes=[mine]))
+    assert page.input_value('#prompt')==mine['instruction']
     assert not errors,errors
     print('PASS drag, custom bot + avatar, undo, local game, mate, complete report, alternative, LocalMind payload, black side')
     browser.close()
