@@ -95,7 +95,7 @@ internal suspend fun findGalleryFiles(
         try {
             val rootId = DocumentsContract.getTreeDocumentId(tree)
             val rootUri = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
-            val rootName = resolver.query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
+            val rootName = resolver.query(rootUri, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null)
                 ?.use { rows -> if (rows.moveToFirst()) rows.getString(0) else null } ?: "Выбранная папка"
             val pending = ArrayDeque<Pair<String, String>>()
             val visited = mutableSetOf(rootId)
@@ -106,7 +106,7 @@ internal suspend fun findGalleryFiles(
                 job.ensureActive()
                 val (id, location) = pending.removeFirst()
                 val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
-                val cursor = resolver.query(children, columns, null, null, null)
+                val cursor = resolver.query(children, columns, null, null)
                     ?: error("Папка недоступна")
                 cursor.use { rows ->
                     while (rows.moveToNext()) {

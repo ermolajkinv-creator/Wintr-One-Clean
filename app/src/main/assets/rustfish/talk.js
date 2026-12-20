@@ -169,11 +169,13 @@ function talkReply(d){
  }
  showTalk()
 }
+let rivalHint=false;
 function requestHint(chat){
  if(!writable())return notice(finished()?'Партия завершена':'Подожди ответа движка');
  stopTalk();
  if(chat)dismiss();
- Club.assist(1);query('think',{level:6});pending.hint=true;pending.explain=hasRival()&&(chat||frequency!=='quiet');
+ rivalHint=chat;
+ Club.assist(1);query('think',{level:6});pending.hint=true;pending.explain=hasRival()&&(chat||(!Kotiki.trainer()&&frequency!=='quiet'));
  statusLine();showTalk()
 }
 function hintFacts(m){

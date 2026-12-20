@@ -28,7 +28,7 @@ function row(k,title,sub,visual,active=false){
  '<div class="grow"><b class="name">'+esc(title)+'</b><small>'+esc(sub)+'</small></div><i>'+icon(active?'check':'right')+'</i></button>'
 }
 function prefRow(k,title,value,i){return row(k,title,value,'<i>'+icon(i)+'</i>')}
-const allBots=()=>custom.concat(roster,Club.rivals);
+const allBots=()=>custom.concat(roster,Club.rivals,Kotiki.cats);
 const pieces='pnbrqk',files='abcdefgh';
 const sq=i=>files[i%8]+(8-Math.floor(i/8));
 function index(s,reverse=flip){let i=files.indexOf(s[0])+8*(8-Number(s[1]));return reverse?63-i:i}
@@ -101,6 +101,7 @@ function resultText(){
  return 'Мат · '+(side===2?(color(fen)?'Белые победили':'Чёрные победили'):humanTurn()?'Победа бота':'Вы победили')
 }
 function statusLine(){
+ Kotiki.showHint();
  $('status').textContent=focus>=0?'Разбор · '+engineName()+(pending?'…':''):pending?(pending.op==='think'?(pending.hint?'Ищу подсказку…':player.name+' думает…'):'Сверяю ход…'):
  finished()?resultText():hint?'Подсказка · '+hint.slice(0,2)+' → '+hint.slice(2,4):
  (status==='check'?'Шах · ':'')+(side===2?(color(fen)?'Ход чёрных':'Ход белых'):'Ваш ход');
@@ -177,7 +178,7 @@ $('board').onpointerdown=e=>{
 $('board').onpointermove=e=>{
  const g=gesture;if(!g||g.id!==e.pointerId||!writable())return;
  if(!g.drag&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>6&&legal.some(m=>m.startsWith(g.s))){
-  g.drag=true;selected=g.s;hint='';paint()
+  g.drag=true;selected=g.s;hint='';paint();statusLine()
  }
  if(g.drag){
   const img=$('board').querySelector('[data-man="'+g.s+'"]'),b=$('board').getBoundingClientRect();
@@ -198,6 +199,9 @@ function selectBot(id){
  sheet(draft?draft.name:'Игра вдвоём',(draft?Club.profile(draft)+'<h3>Твой цвет</h3><div class="pair seg">'+['Белые','Чёрные','Случайно'].map((k,i)=>action('seat:'+i,k,'',i===seat?'active':'')).join('')+'</div>':'')+
  (moves.length?'<p style="margin-top:14px">Текущая партия останется в истории.</p>':'')+action('new','Начать партию','plus')+
  (draft&&side!==2&&moves.length&&!finished()?action('swap','Сменить бота и продолжить','bot','secondary'):'')+
+ (draft&&Number.isInteger(draft.cat)?
+  (draft===Kotiki.trainer()?action('coach','Твой тренер · '+draft.name,'star','secondary'):action('train:'+draft.id,'Назначить тренером','star','secondary'))+
+  action('cats','Все котики','back','secondary'):'')+
  (edit?prefRow('edit','Изменить бота','Имя, характер, уровень и аватар','pencil')+prefRow('remove','Удалить бота','Удалить из списка','x'):''))
 }
 function editor(creating){
@@ -363,6 +367,8 @@ function share(){
 function back(){
  if(Practice.active())return $('modal').hidden?Practice.exit():dismiss();
  if(!$('modal').hidden&&$('modeSearch'))return coach();
+ if(!$('modal').hidden&&$('catSearch'))return $('body').querySelector('[data-do="train:none"]')?coach():bots();
+ if(!$('modal').hidden&&$('body').querySelector('[data-do="new"]')&&Number.isInteger(draft?.cat))return Kotiki.browser(false);
  if(!$('modal').hidden)dismiss();else if(focus>=0)closeReview();else send('exit')
 }
 function act(k,v){
@@ -374,6 +380,8 @@ function act(k,v){
  case 'credits':credits();break;
  case 'chooseEngine':chooseEngine(v);break;
  case 'connect':probe('torch',$('endpoint').value.trim());break;
+ case 'cats':case 'catCoaches':Kotiki.browser(k==='catCoaches');break;
+ case 'train':Kotiki.choose(v);break;
  case 'surprise':Club.surprise();break;
  case 'rematch':draft=player;seat=side===1?0:1;newGame();break;
  case 'bots':bots();break;case 'pick':selectBot(v);break;

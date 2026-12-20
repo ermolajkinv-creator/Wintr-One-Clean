@@ -29,7 +29,7 @@ const Club=(()=>{
    'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1','e2e4 e7e5 g1f3 b8c6 f1b5 g8f6','d2d4 g8f6 c2c4 e7e6 g1f3 d7d5','Линия открылась.','Красиво. Пересчитаем.']
  ].map(([id,name,level,note,hello,guide,persona,white,king,queen,took,lost])=>
   ({id,name,level,note,hello,guide,persona,lines:[white,king,queen].map(s=>s.split(' ')),took,lost}));
- const theme=b=>rivals.find(o=>o.id===b.id||o.id===b.opening);
+ const theme=b=>Number.isInteger(b.cat)?b:rivals.find(o=>o.id===b.id||o.id===b.opening);
  const stats=get('clubScores',{});
  const score=b=>stats[b.id]||{w:0,d:0,l:0,best:0};
  let game=null;
@@ -76,7 +76,7 @@ const Club=(()=>{
   if(notation.at(-1)?.includes('x'))return b.took;
   if(notation.at(-2)?.includes('x'))return b.lost;
   if(notation.at(-1)?.startsWith('O-O'))return 'Король в укрытии. Ладья в игре!';
-  if(b.id==='ice'&&moves.length<=2){
+  if((b.id==='ice'||b.opening==='ice')&&moves.length<=2){
    if(side===1&&moves[0]==='a2a3')return 'Сыграй d5. Если я двину пешку на a4, продолжай d4.';
    if(side===0&&moves.join(' ')==='e2e4 a7a6')return 'Сыграй e5 и следи за моей пешкой на d7.';
   }
@@ -96,6 +96,7 @@ const Club=(()=>{
   const completed=rivals.length-remaining.length;
   const own=b=>row('pick:'+b.id,b.name,'Ур. '+b.level+' · '+b.note,portrait(b),player.id===b.id&&side!==2);
   sheet('Выбери соперника','<div class="clubActions">'+action('create','Создать бота','plus')+action('pick:duo','Вдвоём','human','secondary')+'</div>'+
+   Kotiki.banner()+
    (custom.length?'<h3>Мои боты</h3><div class="list">'+custom.map(own).join('')+'</div>':'')+
    '<div class="clubIntro"><div class="grow"><b>Клуб Rustfish</b><small>Побеждено '+completed+' из '+rivals.length+'</small></div>'+
    action('surprise','Случайный','dice','secondary')+'</div>'+
@@ -122,5 +123,5 @@ const Club=(()=>{
   return '<label for="opening">Любимый дебют</label><select id="opening"><option value="">Выбирает движок</option>'+
    rivals.map(b=>'<option value="'+b.id+'" '+(b.id===bot.opening?'selected':'')+'>'+b.note+' · '+b.name+'</option>').join('')+'</select>'
  }
- return {rivals,theme,start,save,restore,assist,complete,opening,reply,lobby,surprise,profile,summary,options};
+ return {rivals,theme,start,save,restore,assist,complete,opening,reply,tile,lobby,surprise,profile,summary,options};
 })();

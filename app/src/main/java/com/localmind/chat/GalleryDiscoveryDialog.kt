@@ -3,6 +3,7 @@ package com.localmind.chat
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -104,12 +105,22 @@ internal fun GalleryDiscoveryDialog(
                         Text("Выбрать папку")
                     }
                 }
+                item {
+                    OutlinedButton(
+                        onClick = {
+                            pickFolder.launch(DocumentsContract.buildDocumentUri("com.localmind.chat.gpu.models", "library"))
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Из отдельного LocalMind") }
+                    Text("В меню файлов выбери LocalMind GPU → Модели и разреши доступ. Нужен LocalMind GPU 1.13 или новее. Оригиналы останутся в приложении.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
                 val result = files
                 if (result == null) {
                     item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                 } else {
                     if (targetFileName == null && folder != null) {
-                        val inFolder = result.models.filter { android.provider.DocumentsContract.isTreeUri(it.uri) }
+                        val inFolder = result.models.filter { DocumentsContract.isTreeUri(it.uri) }
                         if (inFolder.isNotEmpty()) item {
                             val size = Formatter.formatFileSize(context, inFolder.sumOf { it.size ?: 0L })
                             Text("Только из выбранной папки · " + if (inFolder.all { it.size != null }) size else "размер неизвестен")

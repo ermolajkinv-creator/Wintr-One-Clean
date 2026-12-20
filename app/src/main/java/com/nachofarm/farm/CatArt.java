@@ -3,7 +3,7 @@ package com.nachofarm.farm;
 import android.graphics.*;
 
 /** Coat, bib, markings and eyes. The same palette is used for both renderers. */
-final class CatArt {
+public final class CatArt {
     static final int[][] COATS = {
         {0xe49d60,0xffefd4,0xa85835,0x679877}, {0x92867e,0xfff0d7,0x53494a,0xe5b957},
         {0xe9dbc8,0xfff4e3,0x706363,0x79bfe4}, {0xf6ebdf,0xfffaf0,0x303540,0x9ccb68},
@@ -23,7 +23,7 @@ final class CatArt {
     private final Bitmap image = Bitmap.createBitmap(480,512, Bitmap.Config.ARGB_8888);
     private final Canvas canvas = new Canvas(image);
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-    static Bitmap portrait(int id) {
+    public static Bitmap portrait(int id) {
         CatArt a=new CatArt();
         a.paint(id);
         return a.image;

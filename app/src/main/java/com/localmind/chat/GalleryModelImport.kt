@@ -33,7 +33,7 @@ internal suspend fun importModelDocument(
 ): String {
     val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
     val cursorOrNull = try {
-        resolver.query(uri, columns, null, null, null)
+        resolver.query(uri, columns, null, null)
     } catch (_: UnsupportedOperationException) {
         null  // Some share providers only implement openFile.
     } catch (_: IllegalArgumentException) {

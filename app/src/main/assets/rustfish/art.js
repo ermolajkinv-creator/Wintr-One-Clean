@@ -37,6 +37,7 @@ const roster=[
  ['Полюс','Сильнейший Rustfish','#a7b6ff','#242b40']
 ].map(([name,note,bg,fur],i)=>({id:'r'+i,name,note,bg,fur,level:i+1}))
 function portrait(bot){
+ if(Number.isInteger(bot.cat))return '<span class="face catFace"><img src="cats/'+bot.cat+'" alt=""></span>';
  if(bot.lines)return clubPortrait(bot.id);
  if(bot.photo&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(bot.photo))return '<span class="face"><img src="'+bot.photo+'" alt=""></span>';
  const base=roster[bot.level-1]||roster[0],{bg,fur}=base;

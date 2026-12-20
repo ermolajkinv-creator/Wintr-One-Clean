@@ -61,6 +61,7 @@ function showReview(){
   const button=document.createElement('button');button.textContent='Показать '+r.bestSan+' на доске';
   button.className='variation';button.dataset.do='variation';$('advice').appendChild(button)
  }
+ $('advice').insertAdjacentHTML('beforeend',Kotiki.review(r,diff))
 }
 function resetCoach(){
  if(running)send('stop');
@@ -146,14 +147,14 @@ function editPrompt(){
 }
 function coach(){
  stopTalk();showTalk();
- sheet('Тренер LocalMind','<button class="row list" data-do="model">'+icon('star')+'<div class="grow"><b id="model" class="name">'+esc(model)+'</b><small>Выбрать локальную модель</small></div>'+icon('right')+'</button>'+
+ sheet('Тренер LocalMind',Kotiki.choice()+'<button class="row list" data-do="model">'+icon('star')+'<div class="grow"><b id="model" class="name">'+esc(model)+'</b><small>Выбрать локальную модель</small></div>'+icon('right')+'</button>'+
  '<button id="modeChoice" class="row list" data-do="modes"></button>'+
  '<div class="promptLabel"><label for="prompt">Промпт тренера</label><small id="promptCount"></small></div>'+
  '<textarea rows="4" maxlength="8000" id="prompt"></textarea><small id="promptTip"></small>'+
  '<div id="answer" '+(notes||running?'':'hidden')+'></div><div id="askControls"></div>'+
  '<h3>'+(activeEngine==='lc0'?'Лимит узлов':'Глубина поиска')+' · '+engineName()+'</h3><div class="pair seg">'+[3,4].map(n=>action('depth:'+n,(n===3?'Быстро · ':'Глубже · ')+(activeEngine==='rustfish'?n:activeEngine==='lc0'?(n===3?32:96):n===3?6:9),'',depth===n?'active':'')).join('')+'</div>'+
  '<p class="explain">Оценка дана со стороны ходившего. 1,00 ≈ одна пешка. М1 означает мат в один ход. На графике белые сверху. «Блестяще» — оценка жертвы по эвристике. При малой глубине движок может упустить сильное продолжение.</p>'+
- '<small>Имена и фото ботов не передаются модели.</small>'+
+ '<small>Выбранный котик задаёт стиль разбора. Имена и фото твоих собственных ботов не передаются модели.</small>'+
  action('defaults','Вернуть стандартный промпт','undo','secondary'));
  $('prompt').oninput=editPrompt;
  if(!modesReady)send('coachModes');
@@ -176,7 +177,7 @@ function ask(one){
   auto=true;startReview(0);return
  }
  resetCoach();
- const prefix=(coachPrompt().trim()||defaultPrompt)+'\nОценки '+engineName()+', для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
+ const prefix=Kotiki.prompt()+(coachPrompt().trim()||defaultPrompt)+'\nОценки '+engineName()+', для каждой строки со стороны ходившего, в пешках. М — мат. Порядок: номер и ход, метка, оценка лучшего и сыгранного, лучший ход, возможный ответ. Не выдумывай вариантов.\n';
  let chunk='';
  for(const r of one?[report[focus-1]]:report){
   const line=Math.ceil(r.n/2)+(r.n%2?'.':'...')+r.san+' '+r.grade+' '+score(r.before)+'/'+score(r.after)+' '+r.bestSan+' '+(r.reply||'—')+'\n';

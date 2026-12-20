@@ -11,6 +11,8 @@ with sync_playwright() as pw:
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.route('https://rustfish.winter.invalid/**',lambda r:r.fulfill(path=assets/r.request.url.split('/')[-1]) if '/pieces/' not in r.request.url else r.fulfill(path=assets/'pieces'/r.request.url.split('/')[-1]))
+    from rustfish_cats import cat_images, check_cats
+    cat_images(page, assets)
     page.add_init_script('window.events=[];window.Rustfish={request:(k,s)=>events.push([k,JSON.parse(s)])}')
     page.goto('https://rustfish.winter.invalid/index.html')
     page.set_default_timeout(3200)
@@ -182,5 +184,7 @@ with sync_playwright() as pw:
     assert not errors,errors
     from rustfish_club import check_club
     check_club(page,init,flush,tap,event,snap,exe)
+    assert not errors,errors
+    check_cats(page,init,flush,tap,event,snap)
     assert not errors,errors
     browser.close()

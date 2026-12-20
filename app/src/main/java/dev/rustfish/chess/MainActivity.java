@@ -3,6 +3,9 @@ package dev.rustfish.chess;
 import android.app.Activity;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Bitmap;
+import com.nachofarm.farm.CatArt;
+import com.nachofarm.farm.CatCatalog;
 import android.net.Uri;
 import android.os.*;
 import android.view.*;
@@ -35,6 +38,21 @@ public final class MainActivity extends Activity {
     private boolean ready;
     private static final int CLASSIC=200;
 
+    // WebView workers may request the same portrait at the same time.
+    private final ConcurrentMap<Integer,byte[]> drawnCats=new ConcurrentHashMap<>();
+    private WebResourceResponse catPortrait(int index){
+        int sprite=CatCatalog.CATS.get(index).sprite;
+        if(sprite!=0)return new WebResourceResponse("image/webp",null,getResources().openRawResource(sprite));
+        byte[] image=drawnCats.computeIfAbsent(index,id->{
+            Bitmap bitmap=CatArt.portrait(id);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.PNG,100,bytes);
+            bitmap.recycle();
+            return bytes.toByteArray();
+        });
+        return new WebResourceResponse("image/png",null,new ByteArrayInputStream(image));
+    }
+
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         prefs=getSharedPreferences("rustfish-v2",0);
@@ -64,7 +82,12 @@ public final class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView w,WebResourceRequest r){
                 Uri u=r.getUrl();
                 String file=u.getPath();
-                if("https".equals(u.getScheme())&&HOST.equals(u.getHost())&&file!=null&&
+                boolean local="https".equals(u.getScheme())&&HOST.equals(u.getHost())&&file!=null;
+                if(local&&file.matches("/cats/[0-9]{1,2}")){
+                    int index=Integer.parseInt(file.substring(6));
+                    if(index<CatCatalog.CATS.size())return catPortrait(index);
+                }
+                if(local&&
                         file.matches("/(index[.]html|[a-z]+[.](js|css)|pieces/[wb][pnbrqk][.]svg)")){
                     String mime=file.endsWith(".js")?"application/javascript":file.endsWith(".svg")?
                         "image/svg+xml":file.endsWith(".css")?"text/css":"text/html";

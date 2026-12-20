@@ -61,6 +61,10 @@ with zipfile.ZipFile(apk) as z:
     assert z.read('assets/localmind/gallery-termux.sh') == (src/'assets/localmind/gallery-termux.sh').read_bytes()
     assert b'src="club.js"' in z.read('assets/rustfish/index.html')
     assert b'clubScores' in z.read('assets/rustfish/club.js')
+    assert b'src="kotiki.js"' in z.read('assets/rustfish/index.html')
+    assert b'catTrainer' in z.read('assets/rustfish/kotiki.js')
+    assert b'com.localmind.chat.gpu.models' in classes
+    assert b'Lcom/nachofarm/farm/CatArt;' in classes and b'/cats/' in classes
     assert b'src="talk.js"' in z.read('assets/rustfish/index.html')
     assert b'src="practice.js"' in z.read('assets/rustfish/index.html')
     assert b'lessonsV1' in z.read('assets/rustfish/practice.js')
