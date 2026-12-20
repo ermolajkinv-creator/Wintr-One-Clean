@@ -4,6 +4,9 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать Wintr One 1.16.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.16.0/Wintr-One-1.16.0.apk) | Android 9+ ARM64, 1 029 МиБ. 12 шахматных задач и тренировка на своих ошибках в Rustfish |
+| [SHA256SUMS-1.16.0](./SHA256SUMS-1.16.0) | Контрольная сумма APK |
+| [Исходники 1.16.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.16.0.zip) | Проект для сборки |
 | [Скачать Wintr One 1.15.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.15.0/Wintr-One-1.15.0.apk) | Android 9+ ARM64, 1 029 МиБ. Холст, учебные карточки и ветки диалога в LocalMind |
 | [SHA256SUMS-1.15.0](./SHA256SUMS-1.15.0) | Контрольная сумма APK |
 | [Исходники 1.15.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/archive/refs/tags/v1.15.0.zip) | Проект для сборки |
