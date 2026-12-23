@@ -1,4 +1,4 @@
-"""Run with Wintr One installed on a test emulator. Uses adb's ANDROID_SERIAL.
+"""Run with TerraOne installed on a test emulator. Uses adb's ANDROID_SERIAL.
 Exercises the actual Home -> chess -> Home -> notebook path without starting a game.
 A sample note is created if --write-note is specified. Screenshots remain local.
 """
@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PACKAGE = "dev.wintr.suite"
-DOCK = "В каталог Wintr One"
+DOCK = "В каталог TerraOne"
 
 
 def adb(*args):

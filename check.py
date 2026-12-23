@@ -24,7 +24,9 @@ with zipfile.ZipFile(apk) as z:
         assert frame['license']=='CC-BY-SA-4.0'
         assert z.read("assets/explore/"+frame["src"]).startswith(b'\xff\xd8')
     src = Path(__file__).parent / 'app/src/main'
-    for folder in ('explore', 'rustfish'):
+    assert z.getinfo('assets/sever/media.js').file_size > 9000000
+    assert b'ftyp' in z.read('assets/sever/wardance.m4a')[:16]
+    for folder in ('explore', 'rustfish', 'sever'):
         for f in (src / 'assets' / folder).rglob('*'):
             if f.is_file():
                 assert z.read(f.relative_to(src).as_posix()) == f.read_bytes(), f

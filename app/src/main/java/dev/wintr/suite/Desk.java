@@ -22,7 +22,7 @@ public abstract class Desk extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(1792);
         LinearLayout wrap=group();wrap.setBackgroundColor(BG);
         wrap.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
-        TextView back=txt("‹    Wintr One",16,tint,true);back.setOnClickListener(v->finish());
+        TextView back=txt("‹    TerraOne",16,tint,true);back.setOnClickListener(v->finish());
         wrap.addView(back,-1,d(52));back.setPadding(d(20),0,0,0);
         ScrollView scroll=new ScrollView(this);wrap.addView(scroll,-1,-1);
         page=group();page.setPadding(d(18),0,d(18),d(32));scroll.addView(page,-1,-2);setContentView(wrap);wrap.requestApplyInsets();

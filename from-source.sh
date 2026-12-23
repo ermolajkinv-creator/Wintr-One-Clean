@@ -21,5 +21,5 @@ for engine in stockfish plentychess reckless berserk obsidian viridithas cinder 
 done
 gradle --console plain :app:assembleRelease -x :app:lintVitalRelease
 bash sign.sh
-python3 check.py Wintr-One-1.18.0.apk
+python3 check.py TerraOne-1.19.0.apk
 

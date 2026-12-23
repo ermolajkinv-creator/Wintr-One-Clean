@@ -36,7 +36,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
     }
     static String title(String key){
         for(Item i:catalog)if(i.key.equals(key))return i.title;
-        return "Wintr One";
+        return "TerraOne";
     }
     private static boolean alive(Activity a){return !a.isFinishing()&&!a.isDestroyed();}
     @Override public void onActivityResumed(Activity a){
@@ -108,7 +108,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
             this.shade=shade;this.activity=a;this.key=key;this.host=host;
             preferences=settings(a);mark=a.getDrawable(R.drawable.wintr_one).mutate();
             slop=ViewConfiguration.get(a).getScaledTouchSlop();
-            setContentDescription("В каталог Wintr One");
+            setContentDescription("В каталог TerraOne");
             setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
             setFocusable(true);
             setElevation(px(8));setTranslationZ(px(18));
@@ -233,7 +233,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
         }
         void open(){
             LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView caption=text(key==null?"Wintr One":title(key),21,LIGHT);
+            TextView caption=text(key==null?"TerraOne":title(key),21,LIGHT);
             caption.setTypeface(Typeface.create("sans-serif-medium",0));
             row.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
             TextView close=text("×",24,LILAC);close.setGravity(Gravity.CENTER);close.setContentDescription("Закрыть меню");
@@ -280,7 +280,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                         e.apply();update.run();
                     }).show());
             }
-            section("Кнопка W · перетащи к любому краю. Нажми для выхода или удерживай для меню.");
+            section("Кнопка T · перетащи к любому краю. Нажми для выхода или удерживай для меню.");
             toggle("Полупрозрачная кнопка","dock.dim",false);
             action("Вернуть кнопку вправо",false,()->{
                 prefs.edit().remove("land/right").remove("land/y").remove("port/right").remove("port/y").apply();update.run();

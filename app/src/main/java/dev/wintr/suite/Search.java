@@ -6,7 +6,7 @@ final class Search {
     static String aliases(String name){
         switch(name){
             case "WinterExplore":return "wintr explore вичуга ивановская область бесплатный город 3d мир 3d свободная ходьба реалистичный от первого лица карты карта яндекс google yandex стритвью улицы панорамы прогулки 360 путешествия гугл maps street view";
-            case "Север":return "sever polar night зима поезд";
+            case "Север":return "sever polar night зима поезд танец wardance интернет кооператив онлайн мультиплеер";
             case "Rustfish":return "шахматы chess боты доска движок фен пгн анализ разбор тренер localmind";
             case "Wintr Wave":return "плеер проигрыватель музыка песни треки music audio mp3 аудио эмбиент дождь волна";
             case "Winter Tube":return "youtube ютуб ютюб видео музыка ролики";
@@ -26,9 +26,19 @@ final class Search {
         }
     }
     static String fold(String s){return s.toLowerCase(Locale.ROOT).replace('ё','е').replaceAll("[^\\p{L}\\p{N}]","");}
-    static boolean matches(String input,String title,String desc,String key,String group){
-        String haystack=fold(title+" "+desc+" "+key+" "+group+" "+aliases(title));
-        for(String word:input.trim().split("\\s+"))if(!haystack.contains(fold(word)))return false;
+    static String index(String title,String desc,String key,String group){
+        return fold(title+" "+desc+" "+key+" "+group+" "+aliases(title));
+    }
+    static String[] words(String input){
+        String[] parts=input.trim().split("\\s+");
+        for(int i=0;i<parts.length;i++)parts[i]=fold(parts[i]);
+        return parts;
+    }
+    static boolean contains(String haystack,String[] words){
+        for(String word:words)if(!haystack.contains(word))return false;
         return true;
+    }
+    static boolean matches(String input,String title,String desc,String key,String group){
+        return contains(index(title,desc,key,group),words(input));
     }
 }

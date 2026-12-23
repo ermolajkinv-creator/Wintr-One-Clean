@@ -12,6 +12,13 @@ final class Bridge {
     private boolean ready,play,background;
     private float gain=.44f;
     private volatile Peers peers;
+    private volatile InternetRoom online;
+    @JavascriptInterface public String invite(){return InternetRoom.invite();}
+    @JavascriptInterface public void copyInvite(String code){
+        if(!InternetRoom.valid(code))return;
+        game.runOnUiThread(()->game.getSystemService(ClipboardManager.class)
+            .setPrimaryClip(ClipData.newPlainText("Север",code)));
+    }
     Bridge(Game g){game=g;prefs=g.getSharedPreferences("music",0);}
     @JavascriptInterface public void pick(){
         game.runOnUiThread(()->{
@@ -69,16 +76,23 @@ final class Bridge {
     }
     void pause(boolean v){background=v;update();}
     @JavascriptInterface public synchronized void net(String address,String pin){
+        if(online!=null)online.close();
+        online=null;
         if(peers!=null)peers.close();
         peers=null;
-        if(!address.equals("off")){
+        if("create".equals(address)||"online".equals(address)){
+            if(!InternetRoom.valid(pin))return;
+            online=new InternetRoom(pin,"create".equals(address));
+            online.start();
+        }else if(!"off".equals(address)&&address!=null){
             peers=new Peers(address,pin);
             peers.start();
         }
     }
-    @JavascriptInterface public long playerId(){Peers p=peers;return p==null?0:p.id;}
-    @JavascriptInterface public String status(){Peers p=peers;return p==null?"":p.status;}
+    @JavascriptInterface public long playerId(){InternetRoom r=online;if(r!=null)return r.id;Peers p=peers;return p==null?0:p.id;}
+    @JavascriptInterface public String status(){InternetRoom r=online;if(r!=null)return r.status();Peers p=peers;return p==null?"":p.status;}
     @JavascriptInterface public String exchange(String message){
+        InternetRoom r=online;if(r!=null)return r.exchange(message);
         Peers p=peers;if(p==null)return "";
         if(message!=null&&message.length()<301)p.local=message;
         return p.read();

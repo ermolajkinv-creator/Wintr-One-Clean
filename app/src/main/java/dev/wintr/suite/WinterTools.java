@@ -148,7 +148,7 @@ final class WinterTools {
         button(body,"Напоминание о перерыве",false,this::timer);
         button(body,"Быстрая заметка",false,()->Notebook.edit(activity,"tools",null,()->{}));
         button(body,"Резервная копия",false,this::backup);
-        button(body,"‹   В каталог Wintr One",false,dialog::dismiss);
+        button(body,"‹   В каталог TerraOne",false,dialog::dismiss);
     }
     private void startList(String kind){filter="";stars=false;listing(kind);}
     private boolean links(String kind){return WinterLibrary.LINK.equals(kind);}

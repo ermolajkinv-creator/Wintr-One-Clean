@@ -40,6 +40,7 @@ public final class Game extends Activity {
         WebSettings s=panel.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setBlockNetworkLoads(true);
         s.setAllowContentAccess(false);
         s.setAllowFileAccess(false);

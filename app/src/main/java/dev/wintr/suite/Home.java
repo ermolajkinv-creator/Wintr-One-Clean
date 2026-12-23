@@ -21,10 +21,13 @@ public final class Home extends Activity {
     static final int APPS=0,GAMES=1,FAV=2;
     static final String[] TABS={"Приложения","Игры","Избранное"};
     static final int GRID=0, PAD=1, STAR=2, SEARCH=3, BACK=4, UP=5;
+    static final String[] groups={"Приложения","Игры","Оформление","Отдельные приложения","Для Geometry Dash","Игры с ПК"};
     static class Item {
-        final String title,desc,key;final int icon,section;
+        final String title,desc,key,keywords,sortTitle;final int icon,section;
         Item(int section,String title,String desc,int icon,String key){
             this.title=title;this.desc=desc;this.icon=icon;this.key=key;this.section=section;
+            keywords=Search.index(title,desc,key,groups[section]);
+            sortTitle=Search.fold(title);
         }
         boolean isGame(){return section==1||section==4||section==5;}
     }
@@ -47,7 +50,7 @@ public final class Home extends Activity {
         new Item(2,"Liquid Launcher","Стеклянный рабочий стол",0,"com.example.liquidlauncher.MainActivity"),
         new Item(2,"Windows Launcher","Рабочий стол с плитками",0,"com.windowslauncher.home.MainActivity"),
         new Item(1,"Rustfish","Боты · Разбор с LocalMind",R.drawable.logo,"dev.rustfish.chess.MainActivity"),
-        new Item(1,"Север","Зимний мир · Избранные места",R.drawable.sever,"dev.sever.polarnight.Game"),
+        new Item(1,"Север","Зимний мир · Игра с друзьями",R.drawable.sever,"dev.sever.polarnight.Game"),
         new Item(1,"Котики","50 питомцев · Ферма 2D и 3D",R.drawable.kuzya,"com.nachofarm.game.FarmActivity"),
         new Item(1,"Говорящий Юлик","Кот и музыкальная память",R.drawable.yulik,"com.yulik.game.MainActivity"),
         new Item(1,"Сигнал","Коллекция · Сравнение моделей",0,"games.signal.collection.MainActivity"),
@@ -60,7 +63,6 @@ public final class Home extends Activity {
         new Item(3,"Комет","Отдельное приложение",0,"@ru.komet.app"),
         new Item(3,"Winter Loader","Отдельное приложение · Geode",0,"@winterloader")
     };
-    final String[] groups={"Приложения","Игры","Оформление","Отдельные приложения","Для Geometry Dash","Игры с ПК"};
     int tab;boolean wide,searching;
     Wave.Strip now;
     LinearLayout root,header,list,nav;EditText query;ScrollView scroll;
@@ -155,8 +157,8 @@ public final class Home extends Activity {
             refresh();scroll.scrollTo(0,0);return;
         }
         ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.wintr_one);header.addView(mark,dp(38),dp(38));gap(header,11);
-        TextView word=label("Wintr One",getResources().getConfiguration().screenWidthDp<360?17:21,LIGHT,true);word.setLetterSpacing(-.04f);flex(header,word);
-        TextView settings=label("⋯",24,LILAC,true);settings.setGravity(17);settings.setContentDescription("Настройки Wintr One");
+        TextView word=label("TerraOne",getResources().getConfiguration().screenWidthDp<360?17:21,LIGHT,true);word.setLetterSpacing(-.04f);flex(header,word);
+        TextView settings=label("⋯",24,LILAC,true);settings.setGravity(17);settings.setContentDescription("Настройки TerraOne");
         clickable(settings,CARD,25,()->new WintrDock.Panel(this,null,this::refresh).open());
         header.addView(settings,dp(43),dp(43));gap(header,7);
         TextView recent=label("↺",26,LILAC,true);recent.setGravity(17);recent.setContentDescription("Недавние");
@@ -201,7 +203,9 @@ public final class Home extends Activity {
     }
     void refresh(){
         list.removeAllViews();pad(list,18,6);
-        String q=searching?norm(query.getText().toString()):"";
+        String input=searching?query.getText().toString():"";
+        String q=Search.fold(input);
+        String[] words=Search.words(input);
         firstMatch=null;
         Item main=null;
         if(!searching&&tab!=FAV)for(Item i:catalog)if(i.section==tab){main=i;break;}
@@ -211,7 +215,7 @@ public final class Home extends Activity {
             LinearLayout tip=line(false);tip.setBackground(shape(0xff242333,18));pad(tip,11,8);
             ImageView mark=new ImageView(this);mark.setImageResource(R.drawable.wintr_one);
             tip.addView(mark,dp(34),dp(34));gap(tip,9);
-            TextView detail=label("Внутри приложения нажми W, чтобы вернуться. Удерживай для меню или перетащи к краю.",14,LIGHT,false);
+            TextView detail=label("Внутри приложения нажми T, чтобы вернуться. Удерживай для меню или перетащи к краю.",14,LIGHT,false);
             detail.setSingleLine(false);flex(tip,detail);
             TextView done=label("×",23,LILAC,true);done.setGravity(17);done.setContentDescription("Скрыть подсказку");
             clickable(done,0,20,()->{prefs.edit().putBoolean("dock.help.seen",true).apply();refresh();});
@@ -222,12 +226,12 @@ public final class Home extends Activity {
             ArrayList<Item> items=new ArrayList<>();
             for(Item item:catalog)if(item.section==group&&item!=main){
                 if(group==3&&!prefs.getBoolean("external",true))continue;
-                if(searching?!Search.matches(query.getText().toString(),item.title,item.desc,item.key,groups[group]):tab==FAV?!saved(item):item.isGame()!=(tab==GAMES))continue;
+                if(searching?!Search.contains(item.keywords,words):tab==FAV?!saved(item):item.isGame()!=(tab==GAMES))continue;
                 items.add(item);
             }
             if(items.isEmpty())continue;
             if(prefs.getBoolean("alpha",false))items.sort((a,b)->a.title.compareToIgnoreCase(b.title));
-            if(searching)items.sort(Comparator.comparing(i->!norm(i.title).startsWith(q)));
+            if(searching)items.sort(Comparator.comparing(i->!i.sortTitle.startsWith(q)));
             if(firstMatch==null)firstMatch=items.get(0);
             gap(list,count==0&&main==null?4:20);
             LinearLayout labelRow=line(false);flex(labelRow,label(groups[group],20,LIGHT,true));

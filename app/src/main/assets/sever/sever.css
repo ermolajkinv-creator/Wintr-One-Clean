@@ -1,0 +1,33 @@
+#actions{position:absolute;display:flex;align-items:center;gap:8px;right:var(--side);bottom:var(--bottom)}
+#actions button,#turn{height:42px;padding:0 15px;border-radius:22px;border:1px solid #cfe7ff5e;color:#eff7ff;background:#061328bc;font-size:14px;font-weight:650}
+#actions #wardance{color:#ffdc9b;border-color:#ffc57582;min-width:116px}
+#actions #wardance.dancing,#netWorld #newRoom{background:#ffdc9b;color:#14243a}
+#gear{display:grid;grid-template-columns:37% 1fr;gap:14px;height:min(60vw,100vh - 110px);min-height:180px}
+#gear #mannequin,#choices{min-height:0;border:1px solid #87bfea30;border-radius:18px}
+#gear #mannequin{position:relative;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 40%,#42627c,#172c45 65%,#0b172a)}
+#gear #fitting{display:block;width:100%;height:calc(100% - 44px);touch-action:none;cursor:grab}
+#turn{height:32px;font-size:12px}
+#choices{padding:5px 14px;overflow:auto;background:#0c1a2eeb}
+#choices>div{display:flex;gap:6px;min-height:47px;align-items:center;border-bottom:1px solid #9ed5ff1c}
+#choices span{flex:1;text-align:left;font-size:14px}
+#choices button{min-width:31px;height:36px;padding:0;font-size:19px;border-radius:10px;background:#a2ceff17}
+#choices button:nth-child(3):not(.swatch){width:136px;font-size:13px}
+#choices button.swatch{width:26px;min-width:26px;height:26px;border-radius:50%;border:1px solid #ffffff44}
+#choices button[aria-pressed=true]{box-shadow:0 0 0 2px #0f233e,0 0 0 4px #ffda99}
+#netWorld{margin-bottom:13px;padding-bottom:4px;border-bottom:1px solid #aecffb44}
+#netWorld b{display:block;color:#ffdc9b;margin-bottom:8px}
+#netWorld input{min-width:0;flex:1;font:15px monospace;border:1px solid #adcfff70;border-radius:8px;background:#081628;padding:11px 8px;color:white;user-select:text;-webkit-user-select:text}
+#netWorld .line{margin:8px 0}
+#netWorld #room:read-only{text-align:center;color:#ffdc9b}
+@media(max-width:680px){
+ #gear{grid-template-columns:34% 1fr;gap:6px}
+ #choices{padding:4px 8px}
+ #choices>div{gap:5px;flex-wrap:wrap}
+ #choices button.swatch{width:21px;height:21px;min-width:21px}
+ #choices span{font-size:12px}
+ #choices button:nth-child(3):not(.swatch){width:110px}
+ #actions{gap:4px}
+ #actions button{height:37px;padding:0 9px;font-size:12px}
+ #actions #wardance{min-width:82px}
+}
+.performing #use,.performing #toast,.performing #touchHint,.performing #reticle,.performing #tips{display:none!important}
