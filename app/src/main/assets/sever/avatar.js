@@ -157,7 +157,7 @@ const Expedition=(()=>{
   root.release=()=>{geo.dispose();mat.dispose();body.skeleton.dispose();root.removeFromParent()}
   root.outfit=id;root.lite=lite
   const rig={hips,spine,head,legs,arms}
-  root.pose=(time,stride,phase,dance)=>{
+  root.pose=(time,stride,phase,dance,style=0)=>{
    hips.position.set(0,.935+.004*Math.sin(2.6*time)+stride*.035*Math.abs(Math.sin(phase)),0)
    hips.rotation.set(0,0,0)
    spine.rotation.set(-.026-.113*stride,.13*stride*Math.sin(phase),.027*stride*Math.cos(phase))
@@ -166,14 +166,14 @@ const Expedition=(()=>{
     const lift=Math.max(0,-s*Math.cos(phase))*stride
     thigh.rotation.set(.06+.55*stride*s*Math.sin(phase)+.33*lift,0,s*.029)
     shin.rotation.x=-.114-.96*lift
-    foot.rotation.x=.054+.35*lift
+    foot.rotation.set(.054+.35*lift,0,0)
    }
    for(const {arm,elbow,hand,s} of arms){
     arm.rotation.set(-.19-.53*stride*s*Math.sin(phase),0,s*(.184+.013*Math.sin(2.6*time)))
     elbow.rotation.x=.34+.43*stride
     hand.rotation.x=-.09
    }
-   if(dance>=0)wardance(rig,dance)
+   if(dance>=0)(style===1?terranova:wardance)(rig,dance)
   }
   root.pose(0,0,0,-1)
   return root

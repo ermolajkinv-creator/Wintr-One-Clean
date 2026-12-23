@@ -415,7 +415,11 @@ small{display:block;font-size:12px;color:#abbfd4;line-height:1.65}
 <symbol id="i-rose" viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" stroke-width=".8"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M30 0l4 25 25 5-25 4-4 26-4-26-26-4 26-5zM30 11l-2 17 2 2 2 2-2 16z"/><path d="M18 18l7 7m10 10 7 7M18 42l7-7m10-10 7-7" stroke-width="1"/></symbol>
 </defs></svg>
 <div id="hud">
- <div id="actions"><button id="perspective" title="Камера · V" hidden>1P</button><button id="wardance" title="Танец · B" hidden>♫  wardance</button></div>
+ <div id="actions"><button id="perspective" title="Камера · V" hidden>1P</button><button id="dances" aria-expanded="false" aria-controls="danceList" hidden>♫  Танцы</button>
+  <div id="danceList" hidden>
+   <button id="terranova" title="Terranova · N">Terranova <small>0:17</small></button>
+   <button id="wardance" title="wardance · B">wardance <small>0:15</small></button>
+  </div></div>
  <div class="mission">
   <div class="seal"><svg><use id="missionIcon" href="#i-lamp"/></svg></div>
   <div><div class="goal"><span id="objective">Зажгите фонари</span><span id="count">0 / 3</span></div><small id="task"></small><div class="progress"><i></i><i></i><i></i></div></div>
@@ -574,6 +578,7 @@ loading('Ночное небо',6);
 <script src="sever/face.js"></script>
 <script src="sever/avatar.js"></script>
 <script src="sever/wardance.js"></script>
+<script src="sever/terranova.js"></script>
 <script>'use strict';
 // World coordinates are metres. North is -Z.
 const T=THREE, {sin,cos,sqrt,abs,min,max,pow,hypot,floor,PI}=Math, tau=PI*2
@@ -6516,7 +6521,8 @@ function setupInput(){
    if(e.code==='Space'&&driving){e.preventDefault();return}
    if(!e.repeat){
     if(e.code==='KeyC')switchView()
-    if(e.code==='KeyB')explorers.dance()
+    if(e.code==='KeyB')explorers.dance(0)
+    if(e.code==='KeyN')explorers.dance(1)
     if(e.code==='KeyV')explorers.changeView()
     if(e.code==='KeyF')flash()
     if(e.code==='KeyG')openPage('map')

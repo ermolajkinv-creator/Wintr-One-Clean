@@ -10,7 +10,7 @@ assert.ok(begin >= 0)
 const end = source.indexOf('</script>', begin)
 const context = vm.createContext({console})
 vm.runInContext(source.slice(begin, end < 0 ? undefined : end), context)
-for (const name of ['face','avatar','wardance']) {
+for (const name of ['face','avatar','wardance','terranova']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'assets/sever/'+name+'.js'), 'utf8'), context)
 }
 const api = vm.runInContext('Expedition', context)
@@ -41,5 +41,19 @@ for (const lite of [true,false]) {
     }
     assert.ok(jumps > 5)
     console.log('PASS',lite?'distant':'near',mesh.geometry.attributes.position.count,'vertices,',jumps,'leg lifts')
+    let taps = 0
+    for (let frame=0; frame<427; frame++) {
+        player.pose(0,0,0,frame/25,1)
+        player.updateMatrixWorld(true)
+        mesh.skeleton.update()
+        assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite))
+        const ys = [5,11].map(i=>mesh.skeleton.bones[i].getWorldPosition(point).y)
+        assert.ok(Math.abs(Math.min(...ys)-.109)<.002, 'support foot lost contact at '+frame)
+        if (Math.max(...ys)>.24) taps++
+    }
+    assert.ok(taps>20)
+    player.pose(0,0,0,-1)
+    assert.equal(mesh.skeleton.bones[5].rotation.z,0)
+    console.log('PASS Terranova', taps, 'frames with high steps')
     player.release()
 }
