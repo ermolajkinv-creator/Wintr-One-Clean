@@ -1,5 +1,6 @@
 <resources>
     <style name="WinterTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:fontFamily">@font/terra_family</item>
         <item name="colorPrimary">#AAEBDD</item><item name="colorOnPrimary">#112E30</item>
         <item name="colorSurface">#15282C</item><item name="colorOnSurface">#F1FAF6</item>
         <item name="android:windowBackground">#0C1B22</item>

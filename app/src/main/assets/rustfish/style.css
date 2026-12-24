@@ -1,6 +1,7 @@
+@import url("/terrafont.css");
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--green:#a4ec91;--sub:#a4abb7;--panel:#242933;--edge:#333a46;--size:min(calc(100vw - 20px),calc(100vh - 390px),620px)}
-body{margin:0;background:#13161c;color:#f5f7fb;font:15px/1.35 system-ui,sans-serif;user-select:none;overscroll-behavior:none}
+body{margin:0;background:#13161c;color:#f5f7fb;font:15px/1.35 TerraFont,system-ui,sans-serif;user-select:none;overscroll-behavior:none}
 [hidden]{display:none!important}
 header,#brand,.seat,#line,.pair,.tools,button,#head,.row,.spread{display:flex;align-items:center}
 header{height:56px;padding:0 6px;max-width:1070px;margin:auto}

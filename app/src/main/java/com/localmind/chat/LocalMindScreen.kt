@@ -148,7 +148,7 @@ internal fun LocalMindScreen(
             surface = Color(0xFFF9FEFF), surfaceContainerLow = Color(0xFFE7F2F5))
         else -> LocalColors
     }
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(typography = dev.wintr.suite.TerraTypography, colorScheme = scheme) {
         canvas?.let { initial ->
             WritingStudio(initial, writing, draft, close = { canvas = null }, goToChat = {
                 canvas = null

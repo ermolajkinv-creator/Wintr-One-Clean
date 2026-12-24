@@ -334,7 +334,7 @@ final class Ui {
         l.setText(words(label));
         l.setTextColor(textPrimary);
         l.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        l.setTypeface(Typeface.DEFAULT_BOLD);
+        l.setTypeface(l.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         words.addView(l);
         TextView f = new TextView(a);
         f.setText(words(finding));
@@ -355,7 +355,7 @@ final class Ui {
         r.setOrientation(LinearLayout.VERTICAL);
         r.setPadding(dp(16), dp(12), dp(16), dp(12));
         TextView l = label(r, title, 16, textPrimary);
-        l.setTypeface(Typeface.DEFAULT_BOLD);
+        l.setTypeface(l.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         l.setText(words(title));
         if (detail != null) {
             TextView d = label(r, detail, 14, warn);
@@ -528,7 +528,7 @@ final class Ui {
             head.setText(title);
             head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
             head.setTextColor(textPrimary);
-            head.setTypeface(Typeface.DEFAULT_BOLD);
+            head.setTypeface(head.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
             head.setGravity(Gravity.CENTER);
             head.setPadding(dp(16), dp(8), dp(16), dp(10));
             sheet.addView(head);
@@ -579,7 +579,7 @@ final class Ui {
             label.setText(labels[i]);
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             label.setTextColor(selected ? accent : textPrimary);
-            if (selected) label.setTypeface(Typeface.DEFAULT_BOLD);
+            if (selected) label.setTypeface(label.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
             row.addView(label, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             if (selected) {
                 ImageView mark = new ImageView(a);
@@ -609,7 +609,7 @@ final class Ui {
         cancel.setText(android.R.string.cancel);
         cancel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         cancel.setTextColor(accent);
-        cancel.setTypeface(Typeface.DEFAULT_BOLD);
+        cancel.setTypeface(cancel.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         cancel.setGravity(Gravity.CENTER);
         cancel.setMinHeight(dp(52));
         cancel.setBackground(ripple());

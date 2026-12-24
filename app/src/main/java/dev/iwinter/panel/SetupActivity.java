@@ -96,7 +96,7 @@ public final class SetupActivity extends Activity {
 
         stepLabel = text(root, "", 13, GREY);
         title = text(root, "", 28, WHITE);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(title.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         title.setPadding(0, dp(4), 0, dp(16));
 
         scroll = new ScrollView(this);
@@ -303,7 +303,7 @@ public final class SetupActivity extends Activity {
         name.setText(caption);
         name.setTextColor(WHITE);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTypeface(name.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         words.addView(name);
         TextView detail = new TextView(this);
         detail.setText(d.name + " · " + (d.installed(this) ? getString(R.string.welcome_installed)
@@ -316,7 +316,7 @@ public final class SetupActivity extends Activity {
         mark.setText(chosen ? "✓" : "");
         mark.setTextColor(GREEN);
         mark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        mark.setTypeface(Typeface.DEFAULT_BOLD);
+        mark.setTypeface(mark.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         row.addView(mark);
         row.setContentDescription(name.getText() + ", " + detail.getText());
         row.setSelected(chosen);

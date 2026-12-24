@@ -33,7 +33,7 @@ public abstract class Desk extends Activity {
     GradientDrawable bg(int col){GradientDrawable b=new GradientDrawable();b.setCornerRadius(d(17));b.setColor(col);return b;}
     TextView txt(String text,int size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(text);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.CENTER_VERTICAL);t.setLineSpacing(d(2),1);
-        if(bold)t.setTypeface(Typeface.create("sans-serif-medium",0));return t;
+        if(bold)t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));return t;
     }
     void space(int h){page.addView(new Space(this),-1,d(h));}
     TextView note(String s){TextView v=txt(s,15,SOFT,false);page.addView(v);space(10);return v;}

@@ -56,7 +56,7 @@ public final class Explore extends Activity {
                     String file=p.substring(1);
                     String type=file.endsWith(".wasm")?"application/wasm":file.endsWith(".png")?"image/png":file.endsWith(".hdr")?"application/octet-stream":file.endsWith(".jpg")?"image/jpeg":file.endsWith(".json")?"application/json":file.endsWith(".webp")?"image/webp":file.endsWith(".js")?"application/javascript":file.endsWith(".css")?"text/css":file.endsWith(".html")?"text/html":"application/octet-stream";
                     try{
-                        InputStream stream=getAssets().open("explore/"+file);
+                        InputStream stream=getAssets().open("terrafont.css".equals(file) ? "typography/terra.css" : "explore/"+file);
                         return new WebResourceResponse(type,type.startsWith("text")||type.endsWith("javascript")?"UTF-8":null,stream);
                     }catch(IOException ignored){}
                 }else if(!r.isForMainFrame()&&"https".equals(u.getScheme())&&

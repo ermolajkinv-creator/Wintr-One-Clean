@@ -2,7 +2,7 @@
     <style name="BrowserTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#101A27</item>
         <item name="android:colorAccent">#96DAFF</item>
-        <item name="android:fontFamily">sans</item>
+        <item name="android:fontFamily">@font/terra_family</item>
         <item name="android:statusBarColor">#101A27</item>
         <item name="android:navigationBarColor">#101A27</item>
         <item name="android:windowLightStatusBar">false</item>

@@ -50,7 +50,7 @@ public class Classic extends Activity {
     }
     TextView txt(String s,int size,int color){
         TextView t=new TextView(this);t.setText(s);t.setTextColor(color);t.setTextSize(size);t.setSingleLine();
-        t.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));return t;
+        t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));return t;
     }
     void fill(LinearLayout l,View v){l.addView(v,new LinearLayout.LayoutParams(0,-2,1));}
     View button(int icon,String label,Runnable job){
@@ -387,7 +387,7 @@ public class Classic extends Activity {
                     if(idx>=0){pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(tile*.075f);}
                     c.drawCircle(x+tile/2,y+tile/2,tile*(idx>=0?.45f:.135f),pen);pen.setStyle(Paint.Style.FILL);break;
                 }
-                pen.setTextSize(tile*.20f);pen.setColor(light?0xff406665:0xfff0f3db);pen.setTypeface(Typeface.DEFAULT_BOLD);
+                pen.setTextSize(tile*.20f);pen.setColor(light?0xff406665:0xfff0f3db);pen.setTypeface(Typeface.create(getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD));
                 if(coordinates&&file==0)c.drawText(sq.substring(1),x+tile*.05f,y+tile*.21f,pen);
                 if(coordinates&&row==7)c.drawText(sq.substring(0,1),x+tile*.8f,y+tile*.94f,pen);
             }

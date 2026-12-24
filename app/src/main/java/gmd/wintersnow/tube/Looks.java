@@ -44,7 +44,7 @@ final class Looks {
     t.setText(s);
     t.setTextColor(color);
     t.setTextSize(sp);
-    t.setTypeface(Typeface.create(bold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+    t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family),bold ? 500 : 400,false));
     t.setIncludeFontPadding(false);
     return t;
   }

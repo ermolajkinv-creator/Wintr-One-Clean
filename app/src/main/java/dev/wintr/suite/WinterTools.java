@@ -94,7 +94,7 @@ final class WinterTools {
         LinearLayout shell=column(); shell.setBackground(shape(surface,28)); shell.setPadding(dp(18),dp(14),dp(18),dp(18));
         shell.setFocusableInTouchMode(true);
         LinearLayout header=new LinearLayout(activity); header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView heading=label(title,23,ink); heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        TextView heading=label(title,23,ink); heading.setTypeface(heading.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         header.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         Button nav=new Button(activity); nav.setText(parent==null?"×":"‹"); nav.setTextSize(25); nav.setAllCaps(false);
         nav.setContentDescription(parent==null?"Закрыть инструменты":"Назад"); nav.setTextColor(ink);

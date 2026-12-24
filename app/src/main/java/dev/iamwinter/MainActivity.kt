@@ -26,7 +26,7 @@ class MainActivity:ComponentActivity(){
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
-        setContent { MaterialTheme(colorScheme=Palette){ App() } }
+        setContent { MaterialTheme(typography = dev.wintr.suite.TerraTypography, colorScheme=Palette){ App() } }
     }
 }
 

@@ -44,7 +44,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme()) {
+            MaterialTheme(typography = dev.wintr.suite.TerraTypography, colorScheme = darkColorScheme()) {
                 LauncherHome(catalog, fold, homeRequest)
             }
         }

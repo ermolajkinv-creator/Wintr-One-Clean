@@ -1,5 +1,6 @@
 <resources>
     <style name="WinterTubeTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:fontFamily">@font/terra_family</item>
         <item name="colorPrimary">#A5D6FF</item>
         <item name="colorOnPrimary">#142B40</item>
         <item name="colorSurface">#11151C</item>

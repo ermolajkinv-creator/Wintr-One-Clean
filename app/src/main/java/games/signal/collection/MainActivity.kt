@@ -52,9 +52,29 @@ class MainActivity : Activity() {
         val origin = "https://signal.invalid/"
         val photoPath = Regex("""/art/(?:phone\d+\.webp|case\d+\.png|memory-wave\.png)""")
         game.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) {
+                if (url == origin && view.url == origin) {
+                    view.evaluateJavascript("""
+                        if (location.href === 'https://signal.invalid/' && !document.getElementById('terra-type')) {
+                            const link = document.createElement('link');
+                            link.id = 'terra-type';
+                            link.rel = 'stylesheet';
+                            link.href = '/terrafont.css';
+                            document.head.appendChild(link);
+                        }
+                    """.trimIndent(), null)
+                }
+            }
+
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 if (request.url.toString() == origin) {
                     return WebResourceResponse("text/html", "UTF-8", assets.open("index.html"))
+                }
+                if (request.url.toString() == origin + "terrafont.css") {
+                    return WebResourceResponse("text/css", "UTF-8", assets.open("typography/controls.css"))
+                }
+                if (request.url.toString() == origin + "terra.css") {
+                    return WebResourceResponse("text/css", "UTF-8", assets.open("typography/terra.css"))
                 }
                 val uri = request.url
                 val path = uri.path.orEmpty()

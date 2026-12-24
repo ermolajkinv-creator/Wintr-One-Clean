@@ -160,7 +160,7 @@ internal fun ChatWelcome(presets: List<PromptPreset>, onSelect: (String) -> Unit
     Column(Modifier.widthIn(max = 530.dp).fillMaxWidth().padding(horizontal = 8.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Text("С чего начнём?", style = MaterialTheme.typography.displaySmall,
-            fontFamily = FontFamily.Serif, letterSpacing = (-1.6).sp,
+            fontFamily = dev.wintr.suite.TerraFont, letterSpacing = (-1.6).sp,
             textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(18.dp))
         if (needsModel) {

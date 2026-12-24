@@ -51,7 +51,7 @@ data class LauncherApp(val label: String, val packageName: String, val activityN
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { WindowsHome() }
+        setContent { MaterialTheme(typography = dev.wintr.suite.TerraTypography) { WindowsHome() } }
     }
 }
 

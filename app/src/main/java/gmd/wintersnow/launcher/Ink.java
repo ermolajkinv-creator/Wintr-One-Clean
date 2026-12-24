@@ -49,13 +49,13 @@ final class Ink {
         t.setText(s);
         t.setTextSize(size);
         t.setTextColor(color);
-        t.setTypeface(Typeface.create(bold ? "sans-serif-medium" : "sans-serif", Typeface.NORMAL));
+        t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family),bold ? 500 : 400,false));
         t.setIncludeFontPadding(false);
         return t;
     }
 
     static void headline(TextView t, int weight) {
-        t.setTypeface(Typeface.create(t.getResources().getFont(R.font.bricolage), weight, false));
+        t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family), weight, false));
         t.setLetterSpacing(-.04f);
     }
 

@@ -234,7 +234,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
         void open(){
             LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);
             TextView caption=text(key==null?"TerraOne":title(key),21,LIGHT);
-            caption.setTypeface(Typeface.create("sans-serif-medium",0));
+            caption.setTypeface(Typeface.create(caption.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));
             row.addView(caption,new LinearLayout.LayoutParams(0,-2,1));
             TextView close=text("×",24,LILAC);close.setGravity(Gravity.CENTER);close.setContentDescription("Закрыть меню");
             close.setOnClickListener(v->dialog.dismiss());row.addView(close,d(48),d(48));body.addView(row);

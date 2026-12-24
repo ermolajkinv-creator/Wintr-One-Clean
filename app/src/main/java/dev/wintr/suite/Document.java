@@ -28,6 +28,12 @@ public final class Document extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView w,String url){
+                if("file:///android_asset/Android-Modules-Catalog.html".equals(url) && url.equals(w.getUrl())){
+                    w.evaluateJavascript("(function(){var el=document.createElement('link');"+
+                        "el.rel='stylesheet';el.href='typography/controls.css';document.head.appendChild(el)})()",null);
+                }
+            }
             public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){
                 Uri u=r.getUrl();
                 if(r.isForMainFrame()&&"https".equals(u.getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(ActivityNotFoundException ignored){}

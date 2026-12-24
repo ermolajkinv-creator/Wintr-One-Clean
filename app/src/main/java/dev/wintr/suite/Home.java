@@ -80,7 +80,7 @@ public final class Home extends Activity {
     }
     TextView label(String name,float size,int color,boolean bold){
         TextView t=new TextView(this);t.setText(name);t.setTextSize(size);t.setTextColor(color);t.setSingleLine();
-        t.setEllipsize(TextUtils.TruncateAt.END);t.setTypeface(Typeface.create(bold?"sans-serif-medium":"sans-serif",0));t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setEllipsize(TextUtils.TruncateAt.END);t.setTypeface(Typeface.create(t.getResources().getFont(dev.wintr.suite.R.font.terra_family),bold ? 500 : 400,false));t.setGravity(Gravity.CENTER_VERTICAL);
         return t;
     }
     void flex(LinearLayout l,View child){l.addView(child,new LinearLayout.LayoutParams(0,-2,1));}

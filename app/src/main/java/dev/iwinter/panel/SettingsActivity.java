@@ -236,7 +236,7 @@ public final class SettingsActivity extends Activity {
         title = new TextView(this);
         title.setTextSize(28);
         title.setTextColor(WHITE);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTypeface(title.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         title.setSingleLine();
         title.setEllipsize(TextUtils.TruncateAt.END);
         bar.addView(title);
@@ -1763,7 +1763,7 @@ public final class SettingsActivity extends Activity {
             item.setText(labels[i]);
             item.setGravity(Gravity.CENTER);
             item.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            item.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            item.setTypeface(Typeface.create(item.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));
             item.setContentDescription(labels[i]);
             item.setTextColor(getColor(i == current ? R.color.text_primary : R.color.text_secondary));
             android.graphics.drawable.RippleDrawable ripple = new android.graphics.drawable.RippleDrawable(
@@ -1920,7 +1920,7 @@ public final class SettingsActivity extends Activity {
         random.setAllCaps(false);
         random.setText(R.string.settings_serial_random);
         random.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        random.setTypeface(Typeface.DEFAULT_BOLD);
+        random.setTypeface(random.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         random.setTextColor(accent);
         random.setMinWidth(0);
         random.setMinimumWidth(0);
@@ -2430,7 +2430,7 @@ public final class SettingsActivity extends Activity {
         l.setText(heading);
         l.setTextColor(WHITE);
         l.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        l.setTypeface(Typeface.DEFAULT_BOLD);
+        l.setTypeface(l.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         words.addView(l);
         TextView f = new TextView(this);
         f.setText(detail);
@@ -2480,7 +2480,7 @@ public final class SettingsActivity extends Activity {
             pill.setText(os.label);
             pill.setSingleLine(true);
             pill.setTextSize(11);
-            pill.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+            pill.setTypeface(pill.getResources().getFont(dev.wintr.suite.R.font.terra_family),active ? Typeface.BOLD : Typeface.NORMAL);
             pill.setTextColor(active ? Color.BLACK : GREY);
             pill.setPadding(dp(7), dp(4), dp(7), dp(4));
             if (active) {
@@ -2872,7 +2872,7 @@ public final class SettingsActivity extends Activity {
         icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
         head.addView(icon, new LinearLayout.LayoutParams(dp(88), dp(88)));
         TextView name = label(head, "iWinter", 24, WHITE);
-        name.setTypeface(Typeface.DEFAULT_BOLD);
+        name.setTypeface(name.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         name.setPadding(0, dp(10), 0, 0);
         name.setGravity(Gravity.CENTER_HORIZONTAL);
         label(head, getString(R.string.settings_version, version()), 14, GREY).setGravity(Gravity.CENTER_HORIZONTAL);

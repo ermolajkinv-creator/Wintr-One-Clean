@@ -172,7 +172,7 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
         go.setVisibility(View.GONE);
         ai=text("✦",24);ai.setGravity(Gravity.CENTER);clickable(ai,"ИИ",this::openChat);
         rail.addView(ai,dp(48),dp(48));
-        counter=text("1",16);counter.setGravity(Gravity.CENTER);counter.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        counter=text("1",16);counter.setGravity(Gravity.CENTER);counter.setTypeface(counter.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         clickable(counter,"Вкладки",this::tabsDialog);rail.addView(counter,dp(48),dp(48));
         control(rail,"menu","Меню",this::menu,false);
         shell.requestFocus();
@@ -340,7 +340,7 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
         Symbol emblem=new Symbol(this,state==1?"private":state==2?"reload":"mountain");
         emblem.setBackground(shape(accent(),22));emblem.onAccent=true;landing.addView(emblem,dp(70),dp(64));
         TextView title=text(state==1?"Инкогнито":state==2?"Страница недоступна":"Winter Browser",32);
-        title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);title.setPadding(0,dp(16),0,dp(6));landing.addView(title);
+        title.setTypeface(title.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);title.setPadding(0,dp(16),0,dp(6));landing.addView(title);
         if(state==1 || state==2){
             TextView subtitle=text(state==1?"При выходе удалятся все вкладки, cookie и история этого сеанса.":"Проверь адрес или подключение к интернету.",16);
             subtitle.setTextColor(muted());landing.addView(subtitle);
@@ -367,7 +367,7 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
     }
     private void addHomeChat(Browser.Tab tab) {
         TextView heading=text("LocalMind",16);
-        heading.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        heading.setTypeface(heading.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         heading.setPadding(0,dp(16),0,dp(6));landing.addView(heading);
         LinearLayout box=row();pad(box,12,2);box.setBackground(shape(panel(),22));landing.addView(box,-1,-2);
         EditText input=new EditText(this);
@@ -414,7 +414,7 @@ public final class BrowserActivity extends Activity implements Browser.Screen {
         tray=column();tray.setBackgroundColor(bg());pad(tray,16,12);tray.setClickable(true);
         stage.addView(tray,new FrameLayout.LayoutParams(-1,-1));
         LinearLayout header=row();tray.addView(header,-1,dp(52));
-        TextView title=text("Вкладки",26);title.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        TextView title=text("Вкладки",26);title.setTypeface(title.getResources().getFont(dev.wintr.suite.R.font.terra_family),Typeface.BOLD);
         header.addView(title,fill());control(header,"stop","Закрыть обзор",this::closeTray,false);
         LinearLayout modes=row();tray.addView(modes,-1,dp(48));
         for(boolean privateMode:new boolean[]{false,true}){

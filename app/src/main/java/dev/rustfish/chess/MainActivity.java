@@ -91,7 +91,7 @@ public final class MainActivity extends Activity {
                         file.matches("/(index[.]html|[a-z]+[.](js|css)|pieces/[wb][pnbrqk][.]svg)")){
                     String mime=file.endsWith(".js")?"application/javascript":file.endsWith(".svg")?
                         "image/svg+xml":file.endsWith(".css")?"text/css":"text/html";
-                    try{return new WebResourceResponse(mime,"utf-8",getAssets().open("rustfish"+file));}
+                    try{return new WebResourceResponse(mime,"utf-8",getAssets().open("/terrafont.css".equals(file) ? "typography/terra.css" : "rustfish"+file));}
                     catch(IOException ignored){}
                 }
                 return new WebResourceResponse("text/plain","utf-8",404,"Not found",Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));

@@ -278,8 +278,8 @@ public final class FarmView extends View {
       this.O = -14335435;
       this.P = -3114;
       this.Q = -12954;
-      this.R = Typeface.create("serif", 1);
-      this.S = Typeface.create("sans-serif", 1);
+      this.R = Typeface.create(getResources().getFont(dev.wintr.suite.R.font.terra_family), Typeface.BOLD);
+      this.S = Typeface.create(getResources().getFont(dev.wintr.suite.R.font.terra_family), Typeface.BOLD);
       this.T = 488.0F;
       this.U = 401.0F;
       this.V = 488.0F;

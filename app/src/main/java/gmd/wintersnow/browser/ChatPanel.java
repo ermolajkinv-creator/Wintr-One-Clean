@@ -148,7 +148,7 @@ final class ChatPanel extends LinearLayout {
     }
     private TextView label(String value,int size,int color,boolean bold){
         TextView text=new TextView(host);text.setText(value);text.setTextSize(size);text.setTextColor(color);
-        if(bold)text.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        if(bold)text.setTypeface(Typeface.create(text.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));
         return text;
     }
     private TextView action(String value,int color,int foreground,Runnable click){

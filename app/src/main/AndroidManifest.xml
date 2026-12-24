@@ -50,9 +50,9 @@
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keep the user-started guest OS running while its display is in the background, until shutdown." />
     </service>
     <service android:name="dev.iwinter.panel.DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
-    <activity android:name="dev.iwinter.panel.InstallActivity" android:exported="false" android:label="@string/ipa_target" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true">
+    <activity android:name="dev.iwinter.panel.InstallActivity" android:exported="false" android:label="@string/ipa_target" android:theme="@style/TerraTranslucent" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true">
             </activity>
-    <activity android:name="dev.iwinter.panel.SendActivity" android:exported="false" android:label="@string/send_target" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+    <activity android:name="dev.iwinter.panel.SendActivity" android:exported="false" android:label="@string/send_target" android:theme="@style/TerraTranslucent" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
             </activity>
     <provider android:name="dev.iwinter.panel.IosFiles" android:authorities="dev.wintr.suite.files" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
       <intent-filter>
@@ -70,33 +70,33 @@
     <service android:name="dev.iamwinter.ServerService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local MCP HTTP listener for on-device AI clients, with an ongoing Stop control" />
     </service>
-    <activity android:name="dev.sever.polarnight.Game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <activity android:name="dev.sever.polarnight.Game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout" android:theme="@style/TerraFullscreen">
    </activity>
-    <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.nachofarm.game.FarmActivity" android:resizeableActivity="true" android:screenOrientation="sensorLandscape" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.nachofarm.game.FarmActivity" android:resizeableActivity="true" android:screenOrientation="sensorLandscape" android:theme="@style/TerraLight">
             </activity>
-    <activity android:name="com.phonesimulator.game.MainActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
-    <activity android:name="games.signal.collection.MainActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name="com.phonesimulator.game.MainActivity" android:exported="false" android:theme="@style/TerraDark" />
+    <activity android:name="games.signal.collection.MainActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize" android:theme="@style/TerraLight">
             </activity>
-    <activity android:name="com.example.liquidlauncher.MainActivity" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true" android:windowSoftInputMode="adjustResize" android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|density" android:theme="@android:style/Theme.Material.NoActionBar" android:label="Liquid Launcher" android:taskAffinity="dev.wintr.suite.liquid">
+    <activity android:name="com.example.liquidlauncher.MainActivity" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true" android:windowSoftInputMode="adjustResize" android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|density" android:theme="@style/TerraDark" android:label="Liquid Launcher" android:taskAffinity="dev.wintr.suite.liquid">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.HOME" />
       </intent-filter>
     </activity>
-    <activity android:name="com.windowslauncher.home.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|uiMode" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Windows Launcher" android:taskAffinity="dev.wintr.suite.windows">
+    <activity android:name="com.windowslauncher.home.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|uiMode" android:theme="@style/TerraLight" android:label="Windows Launcher" android:taskAffinity="dev.wintr.suite.windows">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.DEFAULT" />
         <category android:name="android.intent.category.HOME" />
       </intent-filter>
     </activity>
-    <activity android:name="gmd.wintersnow.installer.LibraryActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name="gmd.wintersnow.installer.LibraryActivity" android:exported="false" android:theme="@style/TerraDark">
             </activity>
     <activity android:name="dev.rustfish.chess.Classic" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:theme="@style/FishTheme" />
     <activity android:name="dev.rustfish.chess.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" android:theme="@style/FishTheme">
             </activity>
-    <activity android:name="dev.wintr.explore.Explore" android:label="WinterExplore" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
+    <activity android:name="dev.wintr.explore.Explore" android:label="WinterExplore" android:exported="false" android:theme="@style/TerraDark" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode" />
     <activity android:name="dev.wintr.suite.Home" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
@@ -116,7 +116,7 @@
             </activity>
     <activity android:name="gmd.wintersnow.browser.BrowserActivity" android:exported="false" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:theme="@style/BrowserTheme">
             </activity>
-    <activity android:name="gmd.wintersnow.island.SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+    <activity android:name="gmd.wintersnow.island.SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@style/TerraLight">
             </activity>
     <service android:name="gmd.wintersnow.island.IslandService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-enabled ongoing configurable floating notification island" />
@@ -131,7 +131,7 @@
         <action android:name="android.intent.action.BOOT_COMPLETED" />
       </intent-filter>
     </receiver>
-    <activity android:name="com.yulik.game.MainActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@android:style/Theme.Material.NoActionBar" />
+    <activity android:name="com.yulik.game.MainActivity" android:exported="false" android:screenOrientation="portrait" android:theme="@style/TerraDark" />
     <service android:name="dev.wintr.suite.WaveService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     <activity android:name="dev.wintr.suite.Wave" android:exported="false" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" />
     <activity android:name="dev.wintr.suite.Notebook" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|screenLayout" />

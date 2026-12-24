@@ -44,7 +44,7 @@ public final class LibraryActivity extends Activity implements Library.Listener 
         return s;}
     private TextView label(String t,int size,int color,boolean bold){
         TextView v=new TextView(this);v.setText(t);v.setTextColor(color);v.setTextSize(size);
-        if(bold)v.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        if(bold)v.setTypeface(Typeface.create(v.getResources().getFont(dev.wintr.suite.R.font.terra_family),500,false));
         return v;
     }
     private TextView action(String title,int fill,int color,Runnable click){
