@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <extend-project name="bootable/Recovery" path="bootable/recovery" revision="39d5a53cea572de18dbbfe0de0e19081287e4d20" upstream="refs/heads/fox_16.0" />
+  <extend-project name="build/make" path="build/make" revision="2709bd0baf0b2ae2299b5f5654bf5e1b46a26370" upstream="refs/heads/fox_16.0" />
+  <extend-project name="system/vold" path="system/vold" revision="2e185f26261ad02e08fa4694a8954518c4b3d863" upstream="refs/heads/fox_16.0" />
+  <extend-project name="system/sepolicy" path="system/sepolicy" revision="9641d92817ae79b2d4cd02dfe5c24de7de2014b4" upstream="refs/heads/fox_16.0" />
+  <!-- OrangeFox fox_16.0 defines this remote in twrp-default.xml. -->
+  <project path="device/lineage/sepolicy"
+           name="android_device_lineage_sepolicy"
+           remote="LineageOS"
+           revision="96a7247e48d7e2e7127c2f090665e856de63247c"
+           upstream="refs/heads/lineage-23.2" />
+  <project path="device/mediatek/sepolicy_vndr"
+           name="android_device_mediatek_sepolicy_vndr"
+           remote="LineageOS"
+           revision="b1c50f4903504168e7bd0e32b44c72d139d38d09"
+           upstream="refs/heads/lineage-23.2" />
+</manifest>

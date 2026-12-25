@@ -1,0 +1,6 @@
+PASS: 29 arm64 ELFs, 30 TEE resources, 338 platform imports pending ramdisk verification
+Verified local inputs in /dev/shm/tmpitwdlq_4/.terra-port-0rzgp02x/tmphprzrb31/overlay/device/xiaomi/rosemary/mtk-local
+PASS: 29 arm64 ELFs, 30 TEE resources, 338 platform imports pending ramdisk verification
+Staged 86 local files. No device written. Requires a complete OrangeFox platform build.
+Terra sources installed in the dedicated checkout. No boot image created.
+PASS: pinned OrangeFox inputs, manual startup, app-lock callback, device assets, FBE fstab, no overwrite, stale image refusal.

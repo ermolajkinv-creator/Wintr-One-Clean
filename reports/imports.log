@@ -1,0 +1,2 @@
+ELF64 AArch64 dependencies: libcrypto.so, libbinder_ndk.so, libdl.so, libm.so, libz.so, libc.so
+Matched 129 strong ELF imports in 13 linked ramdisk libraries

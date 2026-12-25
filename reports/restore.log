@@ -1,0 +1,6 @@
+avb_footer.c:41: ERROR: Footer magic is incorrect.
+avb_footer.c:41: ERROR: Footer magic is incorrect.
+PASS 1.5 release, preview binding, aliases, bad pins/padding, late denial, readback failure, TOCTOU and write order
+PASS recovery 1.0 release, stale preview refused on active-slot change
+PASS additional AVB-trusted boot, corrupt boot/metadata and mismatched companion images refused
+PASS 49 backend calls, regular fixtures only. Allocated bytes: 114581504

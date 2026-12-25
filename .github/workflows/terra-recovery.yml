@@ -1,0 +1,21 @@
+name: Terra Recovery • host tests
+on:
+  push:
+    branches: [terra-recovery]
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install host dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends imagemagick python3-pil libssl-dev zlib1g-dev
+      - name: Test owner session, OrangeFox handoff, UI, slots and device guards
+        run: PATH=/usr/bin:/bin bash ci/check.sh

@@ -1,0 +1,11 @@
+Verified OrangeFox recovery headers @ 39d5a53cea572de18dbbfe0de0e19081287e4d20
+Verified OrangeFox vold fscrypt_policy.h @ 2e185f26261ad02e08fa4694a8954518c4b3d863
+Indirect platform-only include shims: android-base/properties.h, ziparchive/zip_archive.h, cutils/multiuser.h
+Android (13691557, +pgo, +bolt, +lto, +mlgo, based on r522817d) clang version 18.0.4 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)
+Flags: ARM64 Android API 31, PLATFORM_SDK_VERSION=36, FBE + metadata, advanced security, no MTP
+PASS: fox/host.cpp            ELF64 AArch64 REL    8800 bytes  object SHA-256 09c360d8a3b6cb7e6792b411a5268ac1688b4c957accbeced9ae3dcfc31e45da
+PASS: fox/terra_fox.cpp       ELF64 AArch64 REL   32304 bytes  object SHA-256 6d12094ac3ec45fcf1f7382725cb1febfb1e2481b03946d4471c238ee08a1289
+PASS: app/device.c            ELF64 AArch64 REL   27160 bytes  object SHA-256 fd3b593b710774d2f51c117fbb1b5b452971c2748d7fb12af806f1a6c1555c40
+PASS: relocatable link (-r), six internal C exports and enabled FBE GUI references.
+This check does not link platform libraries, run Android, boot a device or test authentication.
+Temporary NDK objects are discarded. Build the sources in the platform tree for its libc++ ABI.

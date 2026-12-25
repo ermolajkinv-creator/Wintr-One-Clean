@@ -1,0 +1,11 @@
+bin/terra-rescue: OK
+ARM64 frontend and port files OK
+PASS: BCB, boot reason, slot, battery, removable board paths, mount guards and FAT probes
+PASS: model, slot A and B, inactive-only policy, CRC, unverified updates, merge, metadata races and HAL consistency.
+PASS owner scope: mount, type, access revocation, F2FS and v2 policy, CE presence, identity, cleanup.
+PASS: private descriptors, frame runs, fresh input, native outcomes, parser, timeout, disconnect and reaping.
+Owner UI handoff state tests passed (mock services only).
+C ABI and fail-closed configuration passed.
+777873 102295
+PASS 76 frames. Touch, physical keys, UI navigation, checksum, confirmation cancel, exit.
+Host checks complete. Device authentication has not been run.

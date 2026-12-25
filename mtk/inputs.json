@@ -1,0 +1,581 @@
+{
+  "files": {
+    "bin/hw/android.hardware.gatekeeper@1.0-service": {
+      "bytes": 14536,
+      "needed": [
+        "android.hardware.gatekeeper@1.0.so",
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "23bf40e71c23834c6538e60d4e8040a686fb5551fc16f30200abf07f99c97c8b"
+    },
+    "bin/hw/android.hardware.keymaster@4.1-service.beanpod": {
+      "bytes": 75648,
+      "needed": [
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.keymaster@4.1.so",
+        "libTEECommon.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "libkeymaster4.so",
+        "libkeymaster41.so",
+        "libkeymaster4_1support.so",
+        "libkeymaster_messages.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "ac46794886d23dfcf7b65ed25000767c3ba639b466eb8842b5c9906823591a30"
+    },
+    "bin/teei_daemon": {
+      "bytes": 15552,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so",
+        "libteei_daemon_vfs.so"
+      ],
+      "sha256": "9b5748e03ba211b7a78d43af5c541453be3111534f86303ad892859425f329dc"
+    },
+    "build.prop": {
+      "bytes": 20991,
+      "sha256": "81c9183ae4c491ca50d81a011066f584e338b0ab735a33a66f50eee6ceb85473"
+    },
+    "etc/fstab.mt6785": {
+      "bytes": 9481,
+      "sha256": "37d7392dfad833e88fe4293844e2ae5182b53bea6927cbaa81ba3e1f18a0073f"
+    },
+    "etc/init/android.hardware.gatekeeper@1.0-service.rc": {
+      "bytes": 199,
+      "sha256": "ad162265d14bc7ea2eebe739c4b3149e21dd2cfff67b2bbc5827e261d298ffa9"
+    },
+    "etc/init/android.hardware.keymaster@4.1-service.beanpod.rc": {
+      "bytes": 301,
+      "sha256": "25d3c6af2cf24b84c41f60fad11642479cd25fcd4ca72f50d339c147f1bd1df2"
+    },
+    "etc/init/hw/init.mt6785.rc": {
+      "bytes": 39311,
+      "sha256": "f7d40f8c1112d0820664685a5bfff847d011796bcc2bfd25470ef891ae965737"
+    },
+    "etc/init/microtrust.rc": {
+      "bytes": 9163,
+      "sha256": "879bce03a1412308e56e028fd5b8ad2f84d6a60adf1b1e2dcb9edde4350c586d"
+    },
+    "etc/selinux/vendor_file_contexts": {
+      "bytes": 115893,
+      "sha256": "a324f27d27e0cc152258acfa57b042fdc4b087326e64f4ff65c162d1f53664ff"
+    },
+    "etc/vintf/manifest.xml": {
+      "bytes": 9623,
+      "sha256": "4d06bbdd6f0f577e7bb902ea025cdb0fc6e4a23738facdbfb0b5a96a0a12b798"
+    },
+    "lib64/android.hardware.gatekeeper@1.0.so": {
+      "bytes": 98808,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "f710b749bc45d3c2e9b154a67eb54168b6c8ee6ae92d82b49c547728440c079b"
+    },
+    "lib64/android.hardware.keymaster@3.0.so": {
+      "bytes": 196688,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "5c8cded9b4dd1a8a21b429dedd3ccb87c93801f3c75bc55a05b906aecbd71b6a"
+    },
+    "lib64/android.hardware.keymaster@4.0.so": {
+      "bytes": 234640,
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "e0345de1848c30ed4454c0f9357770f10762e08b400a2f267eb9d986743e7294"
+    },
+    "lib64/android.hardware.keymaster@4.1.so": {
+      "bytes": 158072,
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "517a14fb7f9b65eeef3844f54155eb453feedb763042389ba731f0d2c544ce6e"
+    },
+    "lib64/hw/android.hardware.gatekeeper@1.0-impl.so": {
+      "bytes": 16096,
+      "needed": [
+        "android.hardware.gatekeeper@1.0.so",
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "8336c5de7a90907d9cc3f6356c8df23fa28cf7a28c3633cb980ea1d41ee4e0d9"
+    },
+    "lib64/hw/gatekeeper.beanpod.so": {
+      "bytes": 15528,
+      "needed": [
+        "libTEECommon.so",
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libhardware.so",
+        "libimsg_log.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "b31bf9d61fca5046a765f2f08ffe1aca8d0ad24adffd85d56e0b54c1a1d6eea2"
+    },
+    "lib64/libTEECommon.so": {
+      "bytes": 23696,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "c1bb72bb568c1fdf64fa95fd189349e0722da363b2d2e00c35523309d33824be"
+    },
+    "lib64/libbase.so": {
+      "bytes": 193944,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "5431d4eef61c82ac233f47e94abe0e7f0124213e57f72c94bb3a7a8338f30c1b"
+    },
+    "lib64/libc++.so": {
+      "bytes": 1154016,
+      "needed": [
+        "libc.so",
+        "libdl.so",
+        "libm.so"
+      ],
+      "sha256": "b3f9261acf0dc87a012eb19a1d632dab5a78a0991aa3c0ff7af351b28eb38953"
+    },
+    "lib64/libcppbor.so": {
+      "bytes": 82792,
+      "needed": [
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libdl.so",
+        "libm.so"
+      ],
+      "sha256": "cc880de9a07bc2ccb255fe0fd8bcac2e5ed6b0e4ec9ff30cf556f691ab320f8b"
+    },
+    "lib64/libcppcose_rkp.so": {
+      "bytes": 86376,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcppbor.so",
+        "libcrypto.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "c63ec0a6f4e9ea71f8cf22bb906b45c3f30ed2f67aa6de94eedeb028215a23f2"
+    },
+    "lib64/libcrypto.so": {
+      "bytes": 1786040,
+      "needed": [
+        "libc.so",
+        "libdl.so",
+        "libm.so"
+      ],
+      "sha256": "8f6412b4372d430c3c3f77f960b65539dfa831d62ca5f5c8f4aaf33b0b3e3621"
+    },
+    "lib64/libcutils.so": {
+      "bytes": 93776,
+      "needed": [
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "9fbdb88b951493b2d6c342a4cae5847361300d4143d4895c89964de301bbb117"
+    },
+    "lib64/libhardware.so": {
+      "bytes": 10992,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so",
+        "libvndksupport.so"
+      ],
+      "sha256": "dc5ca9c12d7efd9f085bcd38f510a4ccd5896874e46249a71ae18bef5d8e1d56"
+    },
+    "lib64/libhidlbase.so": {
+      "bytes": 716136,
+      "needed": [
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so",
+        "libutils.so",
+        "libvndksupport.so"
+      ],
+      "sha256": "f4cd84d7bc3e9fd4444aa4bde18aa2e256c105f607ffd94afc0329cd983c06f9"
+    },
+    "lib64/libimsg_log.so": {
+      "bytes": 10640,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "eac74e1c785bbbfbe17db2ea1b495b8aa293112dd99545c99c512ea65ce62058"
+    },
+    "lib64/libkeymaster4.so": {
+      "bytes": 102944,
+      "needed": [
+        "android.hardware.keymaster@4.0.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "libkeymaster4support.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "liblog.so",
+        "libm.so",
+        "libpuresoftkeymasterdevice.so",
+        "libutils.so"
+      ],
+      "sha256": "a97d092dfa182f01363ec20bf0fc698038970932cc9aec96ece6d0da18d2d214"
+    },
+    "lib64/libkeymaster41.so": {
+      "bytes": 48352,
+      "needed": [
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.keymaster@4.1.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "libkeymaster4.so",
+        "libkeymaster4_1support.so",
+        "libkeymaster4support.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "liblog.so",
+        "libm.so",
+        "libpuresoftkeymasterdevice.so",
+        "libutils.so"
+      ],
+      "sha256": "e072963d7c200ea2aad675a5c4cc79cf059782ce024297e6fb54c79e9ff002c7"
+    },
+    "lib64/libkeymaster4_1support.so": {
+      "bytes": 137888,
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "android.hardware.keymaster@4.1.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libdl.so",
+        "libhidlbase.so",
+        "libkeymaster4support.so",
+        "libm.so",
+        "libutils.so"
+      ],
+      "sha256": "6593e6536cdb630b1e12aa11f528d382a611ef839dd076d9c4b81c9414efead0"
+    },
+    "lib64/libkeymaster4support.so": {
+      "bytes": 107440,
+      "needed": [
+        "android.hardware.keymaster@3.0.so",
+        "android.hardware.keymaster@4.0.so",
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcrypto.so",
+        "libdl.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "libm.so"
+      ],
+      "sha256": "67456bed7ac69e134a736a6ff615be967941f0c2c54a7460433cca3e083292fe"
+    },
+    "lib64/libkeymaster_messages.so": {
+      "bytes": 114152,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libm.so"
+      ],
+      "sha256": "6abf4633c5dc3697d0da2c1ece063d481cc41e9559173e1744b03f528f9426b3"
+    },
+    "lib64/libkeymaster_portable.so": {
+      "bytes": 548424,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcppbor.so",
+        "libcppcose_rkp.so",
+        "libcrypto.so",
+        "libdl.so",
+        "libm.so"
+      ],
+      "sha256": "61f06d8c5d6a8185e7f4e22442f96b47967b3ccf98cd170a563b7512de42810c"
+    },
+    "lib64/libpuresoftkeymasterdevice.so": {
+      "bytes": 103448,
+      "needed": [
+        "libbase.so",
+        "libc++.so",
+        "libc.so",
+        "libcppbor.so",
+        "libcppcose_rkp.so",
+        "libcrypto.so",
+        "libcutils.so",
+        "libdl.so",
+        "libkeymaster_messages.so",
+        "libkeymaster_portable.so",
+        "liblog.so",
+        "libm.so",
+        "libsoft_attestation_cert.so"
+      ],
+      "sha256": "735e5781b7098deba4279d4f5b851a33fd4100319d3b6d40fdaad81f32b46232"
+    },
+    "lib64/libsoft_attestation_cert.so": {
+      "bytes": 22912,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libdl.so",
+        "libkeymaster_portable.so",
+        "libm.so"
+      ],
+      "sha256": "bc47fc9e34ec706542ceedb323377e34e0dae1d0b10aeaa333aa61da224f8c7c"
+    },
+    "lib64/libteei_daemon_vfs.so": {
+      "bytes": 67249,
+      "needed": [
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so"
+      ],
+      "sha256": "71601a99b6f1dddd217967e7b184f128d98c00d20a4fb3c95f100d75bf5f7e95"
+    },
+    "lib64/libutils.so": {
+      "bytes": 136296,
+      "needed": [
+        "libc++.so",
+        "libc.so",
+        "libcutils.so",
+        "libdl.so",
+        "liblog.so",
+        "libm.so",
+        "libvndksupport.so"
+      ],
+      "sha256": "023ee78144ac548f5edc5b006b0811172332d328e555ab9d8d0a90c83227dca7"
+    },
+    "thh/ta/020b0000000000000000000000000000.ta": {
+      "bytes": 464993,
+      "sha256": "8ff043855ca373c345c326d3825f2f91ff7a0a01bd8f06b575691a82a39cbe3c"
+    },
+    "thh/ta/020f0000000000000000000000000000.ta": {
+      "bytes": 26757,
+      "sha256": "34fb59079ad0a1c3f8f4085cb15fdf30ac4001624bb6937d63c653fbc55e516a"
+    },
+    "thh/ta/05120000000000000000000000000000.ta": {
+      "bytes": 5109,
+      "sha256": "d1c8ff576053944d4bfa7909fe913e7606e8b1851a3987b0552c35f599a2ea15"
+    },
+    "thh/ta/06090000000000000000000000000000.ta": {
+      "bytes": 5009,
+      "sha256": "f9117d91051d0de0042fd693b2c3897cfab6a352b2c56d4ad5e240b6be520b2a"
+    },
+    "thh/ta/07060000000000000000000000007169.ta": {
+      "bytes": 62693,
+      "sha256": "64e564bb2649924cb7d4d2427983330e1215a002cb1ab6e945ed5bd514d73f3b"
+    },
+    "thh/ta/08010203000000000000000000000000.ta": {
+      "bytes": 56805,
+      "sha256": "deb54f8a856cd7dc05bd935075f4be7fda301ba22d964c54bf5966cb248f3813"
+    },
+    "thh/ta/08020000000000000000000000007169.ta": {
+      "bytes": 24865,
+      "sha256": "25e8263f1430a1d24b2dc451024022c0ffbaac454bcab1133634271a4c07505a"
+    },
+    "thh/ta/08030000000000000000000000000000.ta": {
+      "bytes": 17793,
+      "sha256": "482d4d12991a3042e11676dfd69ede72dd365d8a7e01aad9887b31decaf64dc9"
+    },
+    "thh/ta/08070000000000000000000000008270.ta": {
+      "bytes": 56309,
+      "sha256": "08dfe1f0d80437c0c18cfbccf0de49a4e8dfcaf53b9bf7d5654f3a3902d7bbe7"
+    },
+    "thh/ta/08110000000000000000000000000000.ta": {
+      "bytes": 64061,
+      "sha256": "a4962fe02e6d57cf804f5bf57c6762878a32a465c4f74032affc03ebc7ac7b7d"
+    },
+    "thh/ta/09010000000000000000000000000000.ta": {
+      "bytes": 33957,
+      "sha256": "3c5d6d59177bed281f7c07340d01b93895a4664125e4660424ca06c91bfd9f27"
+    },
+    "thh/ta/09030000000000000000000000008270.ta": {
+      "bytes": 25041,
+      "sha256": "4be4b5eb5b4999ccace8816f764ec5cec613d5b8831d03c17efbb64a71954844"
+    },
+    "thh/ta/14498ace2a8f11e880c8509a4c146f4c.ta": {
+      "bytes": 261157,
+      "sha256": "e1595a39e996954f68bebc588d7c8b4ddafd98a42371c6dc3a6429ed06000c10"
+    },
+    "thh/ta/3d08821c33a611e6a1fa089e01c83aa2.ta": {
+      "bytes": 44521,
+      "sha256": "8001d4182c4e2edc82c7a08879d7d02a5ccd9545ff2e6f88268a7f2c82d81ec7"
+    },
+    "thh/ta/40188311faf343488db888ad39496f9a.ta": {
+      "bytes": 6225,
+      "sha256": "627941f4cbf11d941f8a9ae75909bcc5b3dd02c91dd59a0e1ce438087216486c"
+    },
+    "thh/ta/5020170115e016302017012521300000.ta": {
+      "bytes": 7569,
+      "sha256": "8a5c6c0d4e4f2fd57634e281de3e8a155c1eebc3070356ee11fc9d59ed99c99d"
+    },
+    "thh/ta/655a4b46cd7711eaaafbf382a6988e7b.ta": {
+      "bytes": 1698855,
+      "sha256": "9ab08ba36805cb1a070d75fefe421f459a616bde10e60be08c8b5d7dfafc4164"
+    },
+    "thh/ta/7778c03fc30c4dd0a319ea29643d4d4b.ta": {
+      "bytes": 1327433,
+      "sha256": "45aa97c66e4909fb4a2b1e7f9003f1402632af450711df366252de35b1aea0a3"
+    },
+    "thh/ta/86f623f6a2994dfdb560ffd3e5a62c29.ta": {
+      "bytes": 55701,
+      "sha256": "382d036597a9645ce2a2d50635dbd11ceb251b4dc426dd87cc8a54223b7ba72a"
+    },
+    "thh/ta/8888c03fc30c4dd0a319ea29643d4d4b.ta": {
+      "bytes": 5650909,
+      "sha256": "e798d3f0b6673d750ea253d1dfc9469d94a4111001ac265497e01c895d99884a"
+    },
+    "thh/ta/9073f03a9618383bb1856eb3f990babd.ta": {
+      "bytes": 21449,
+      "sha256": "256eae02755f9acbade3233f5b1c457fe0eddabeda91811782279cdd2aabb734"
+    },
+    "thh/ta/93feffccd8ca11e796c7c7a21acb4932.ta": {
+      "bytes": 23765,
+      "sha256": "05fc22b71d00410d03ddf4685f3849e47eb1ad79a5504cf8ad1fb5423de4af1c"
+    },
+    "thh/ta/98fb95bcb4bf42d26473eae48690d7ea.ta": {
+      "bytes": 26697,
+      "sha256": "fd74b697d8174be30ce01fc557e1c82a6d08467376daae0c6457ca6212441120"
+    },
+    "thh/ta/c09c9c5daa504b78b0e46eda61556c3a.ta": {
+      "bytes": 1423497,
+      "sha256": "32b5a9769f217291ec96a30c652347728f39ece6ecbf7cc9d230e6ed3610ff2d"
+    },
+    "thh/ta/c1882f2d885e4e13a8c8e2622461b2fa.ta": {
+      "bytes": 33389,
+      "sha256": "5b54381b23d250b103f7820bc6a77a1db63628a73db5b2258edaedf72b0ffe16"
+    },
+    "thh/ta/d78d338b1ac349e09f65f4efe179739d.ta": {
+      "bytes": 73873,
+      "sha256": "23976b5c83eacce561e045b950e9a7bd2ada8533e383e572809a368f4a100fd3"
+    },
+    "thh/ta/d91f322ad5a441d5955110eda3272fc0.ta": {
+      "bytes": 28061,
+      "sha256": "56669deddd562684d83a9123f3a538cf2df8a40473227c1348af3b1164b1c712"
+    },
+    "thh/ta/e5140b3376fa4c63ab18062caab2fb5c.ta": {
+      "bytes": 27613,
+      "sha256": "4f4e464bea1cd62f9fb6bd532dcf4cfa5995dcfd8255c2cd5968cb987bf15a7c"
+    },
+    "thh/ta/e97c270ea5c44c58bcd3384a2fa2539e.ta": {
+      "bytes": 181989,
+      "sha256": "24842a7a83b7d73cd6be792a82ca46544ccb307df39bd31d5d9e327824d559a7"
+    },
+    "thh/ta/isee_model.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "seeds": [
+    "bin/hw/android.hardware.gatekeeper@1.0-service",
+    "bin/hw/android.hardware.keymaster@4.1-service.beanpod",
+    "bin/teei_daemon",
+    "lib64/hw/android.hardware.gatekeeper@1.0-impl.so",
+    "lib64/hw/gatekeeper.beanpod.so"
+  ],
+  "system": [
+    "libc.so",
+    "libdl.so",
+    "liblog.so",
+    "libm.so",
+    "libvndksupport.so"
+  ]
+}

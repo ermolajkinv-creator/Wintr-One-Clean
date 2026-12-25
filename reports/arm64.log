@@ -1,0 +1,4 @@
+linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+WARNING: linker: Warning: failed to find generated linker configuration from "/linkerconfig/ld.config.txt"
+ARM64 Bionic + TerraFont, no owner session: OK
+06e01dccd011dfaa1b662bbf2c811a7d596cc4630afc144c976d109171152225

@@ -1,0 +1,4 @@
+Owner UI handoff state tests passed (mock services only).
+C ABI and fail-closed configuration passed.
+OrangeFox recovery and vold header check passed.
+OrangeFox startup, owner PIN dispatch, authorization and page reset contract passed.

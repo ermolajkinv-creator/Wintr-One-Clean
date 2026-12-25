@@ -1,0 +1,2 @@
+PASS signed full OTA: 1334224107 bytes, offset=2472 size=1334216935
+PASS inherited FD, mock status, exit error, changed slot, wrong signature

@@ -1,0 +1,3 @@
+PASS browsing, path rejection, SHA-256, sidecars, exclusive copy and mutation detection
+PASS five full partitions, oversized vbmeta preservation, manifest checks and link rejection
+PASS 80 backend calls, host-only temporary files

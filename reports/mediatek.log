@@ -1,0 +1,6 @@
+PASS: 29 arm64 ELFs, 30 TEE resources, 338 platform imports pending ramdisk verification
+Verified local inputs in /dev/shm/tmpp414k0fq/mtk-local
+PASS: 29 arm64 ELFs, 30 TEE resources, 338 platform imports pending ramdisk verification
+PASS: rejected unpinned OTA, existing output, symlink, changed rc and invalid architecture
+PASS: 29 arm64 ELFs, 30 TEE resources, 0 platform imports pending ramdisk verification
+PASS: reference ABI and fstab, service collision, missing library and software default rejection

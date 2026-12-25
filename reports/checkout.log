@@ -1,0 +1,32 @@
+Terra Recovery 1.2 - real selective checkout and preparation
+2026-12-25 15:35:01 UTC
+repo version v2.75
+       (from https://gerrit.googlesource.com/git-repo)
+       (tracking refs/heads/stable)
+repo init -u https://gitlab.com/OrangeFox/Manifest.git -b 57c0eb5f6bba9474940d4009cb54388af89ad716 --manifest-upstream-branch=refs/heads/fox_16.0 --depth=1
+PASS: repo init. Installed port/terra.xml into .repo/local_manifests/.
+repo sync -c --no-tags --fail-fast -j4 bootable/recovery build/make system/vold system/sepolicy device/lineage/sepolicy device/mediatek/sepolicy_vndr vendor/twrp device/xiaomi/mondrian
+Finalizing sync state...
+repo sync has finished successfully.
+.repo/manifests 57c0eb5f6bba9474940d4009cb54388af89ad716
+bootable/recovery 39d5a53cea572de18dbbfe0de0e19081287e4d20
+build/make 2709bd0baf0b2ae2299b5f5654bf5e1b46a26370
+system/vold 2e185f26261ad02e08fa4694a8954518c4b3d863
+system/sepolicy 9641d92817ae79b2d4cd02dfe5c24de7de2014b4
+device/lineage/sepolicy 96a7247e48d7e2e7127c2f090665e856de63247c
+device/mediatek/sepolicy_vndr b1c50f4903504168e7bd0e32b44c72d139d38d09
+vendor/twrp 3e0b71f4d1f624f7ea462507a1b974d80cc65627
+device/xiaomi/mondrian a9ff0a37b394f9e4fe110d142191410567b07d17
+Checked hashes (SHA-256)
+bcef41d4e97e4b8419f0b3a04c1a8e4e5ffba351ab448313a2c58a766e2d3636  platform.sh
+cbdec2282ab795e0a5235d7f57eb730aefa9ec6473bfeedb5b31d983a4736586  port/terra.xml
+1e778c1ca480573aa50d604ec5740b49954322544e2f262ddd7652d12b7caae1  port/rosemary/BoardConfig.mk
+06e01dccd011dfaa1b662bbf2c811a7d596cc4630afc144c976d109171152225  bin/terra-rescue
+076aa004714e3adfbce6c2f51f70f7c9e1c5a2c0a4b286eee8ba6d48a88d8bb3  TerraOS-1.5-maltose-TerraRecovery-1.1.zip
+bash platform.sh prepare <checkout> TerraOS-1.5-maltose-TerraRecovery-1.1.zip
+PASS: process exit 0. Pinned upstream checks, OrangeFox startup and owner authentication contract, frontend hash, OTA hash, boot, kernel and DTB inputs.
+PASS: 29 arm64 ELFs, 30 TEE resources, 338 platform imports pending ramdisk verification
+Staged 86 local files. No device written. Requires a complete OrangeFox platform build.
+Terra sources installed in the dedicated checkout. No boot image created.
+PASS: compared installed local manifest, BoardConfig.mk and frontend byte for byte; host.cpp present.
+Scope: only eight projects synchronized. No full Android build, hardware authentication, device access, flashing or signing.

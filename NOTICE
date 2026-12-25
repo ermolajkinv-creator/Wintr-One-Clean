@@ -1,0 +1,54 @@
+TerraRecovery 1.2 — Component notices
+
+Keep these notices with the source distribution and its bin/terra-rescue
+frontend. The font and libavb license texts listed below are included in
+the distribution. See LICENSE for component-specific GPL and Apache terms.
+
+TerraFont
+---------
+TerraFont-Variable.ttf and the rasterized glyphs used by the frontend
+derive from Inter 4.001 by Rasmus Andersson and the Inter Project Authors.
+The adapted typeface is named TerraFont. Changes include glyph selection,
+optical spacing and a custom crossbar.
+
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+SIL Open Font License, Version 1.1. See fonts/OFL-Inter.txt.
+
+Android Verified Boot
+---------------------
+avb/upstream/libavb is a source subset from
+https://github.com/LineageOS/android_external_avb/tree/01ecfc9c3df4fbe3e785185742f3313252e70a18
+It is also linked into bin/terra-rescue.
+
+Copyright (C) 2016 The Android Open Source Project
+Copyright (C) 2017 The Android Open Source Project
+Copyright (C) 2025 The Android Open Source Project
+Copyright (c) 2011 The Chromium OS Authors. All rights reserved.
+Copyright (C) 2005, 2007 Olivier Gay <olivier.gay@a3.epfl.ch>
+All rights reserved.
+
+See avb/upstream/LICENSE for the MIT and BSD-style permissions, conditions
+and disclaimers and the individual source headers for their scope.
+
+OrangeFox integration
+---------------------
+fox/terra_fox.cpp carries SPDX-License-Identifier GPL-3.0-or-later.
+The port preparation scripts target OrangeFox Recovery revision
+39d5a53cea572de18dbbfe0de0e19081287e4d20, available at
+https://gitlab.com/OrangeFox/bootable/recovery/-/tree/39d5a53cea572de18dbbfe0de0e19081287e4d20
+
+The upstream twrp.cpp and data.cpp sources carry GPL-3.0-or-later.
+Copyright 2012-2020 TeamWin (twrp.cpp)
+Copyright 2012 to 2021 TeamWin (data.cpp)
+Copyright (C) 2018-2025 OrangeFox Recovery Project (twrp.cpp)
+Copyright (C) 2018-2026 OrangeFox Recovery Project (data.cpp)
+
+The upstream Android.mk source carries Apache-2.0.
+Copyright (C) 2007 The Android Open Source Project
+Copyright (C) 2018-2026 The OrangeFox Recovery Project
+
+The build scripts use a separate checkout of these sources. The supplied
+frontend is built separately from app/ and avb/ with a TerraFont atlas.
+No OrangeFox recovery executable, device firmware, vendor libraries or
+original boot image is included here.
