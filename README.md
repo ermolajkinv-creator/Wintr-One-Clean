@@ -5,7 +5,7 @@
 | Файл | Назначение |
 |---|---|
 | [Скачать TerraOne Chess 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.21.0/TerraOne-Chess-1.21.0.apk) | Android 9+ · 1,08 ГБ · 18 уроков Rustfish и тренировка окончаний. Устанавливается рядом с TerraOne. Прогресс хранится отдельно. |
-| [Проверить APK](./SHA256SUMS-Chess-1.21.0) · [Релиз и исходники](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.21.0) | Предварительная сборка TerraOne Chess |
+| [Проверить APK](./SHA256SUMS-Chess-1.21.0) · [Релиз и исходники](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.21.0) | Релиз TerraOne Chess 1.21.0 |
 | [Скачать Wintr One 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.18.0/Wintr-One-1.18.0.apk) | Android 9+ ARM64, 1 029 МиБ. 25 котиков в Rustfish и импорт из отдельного LocalMind |
 | [Скачать LocalMind GPU 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.13.0/LocalMind-GPU-1.13.0.apk) | Обновление отдельного приложения для передачи моделей через системную папку «Модели» |
 | [Проверить Wintr One](./SHA256SUMS-1.18.0) и [LocalMind GPU](./LocalMind-GPU-1.13.0.sha256) | Контрольные суммы APK |
