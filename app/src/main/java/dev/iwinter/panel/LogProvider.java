@@ -20,7 +20,7 @@ import java.io.FileNotFoundException;
  * read-only, to an app the share's intent grants the one it names. Not exported.
  */
 public final class LogProvider extends ContentProvider {
-    static final String AUTHORITY = "dev.wintr.suite.logs";
+    static final String AUTHORITY = dev.wintr.suite.BuildConfig.APPLICATION_ID + ".logs";
 
     static File dir(Context c) {
         return new File(c.getCacheDir(), "logs");

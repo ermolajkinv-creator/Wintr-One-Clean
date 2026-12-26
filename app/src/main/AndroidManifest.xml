@@ -33,16 +33,16 @@
     <package android:name="com.valvesoftware.steamlink" />
     <package android:name="com.valvesoftware.android.steam.community" />
   </queries>
-  <application android:name="dev.iamwinter.WinterApp" android:label="TerraOne" android:icon="@drawable/wintr_one" android:allowBackup="false" android:theme="@style/OneTheme" android:hardwareAccelerated="true" android:resizeableActivity="true" android:extractNativeLibs="true" android:networkSecurityConfig="@xml/localmind_network_security" android:enableOnBackInvokedCallback="false">
+  <application android:name="dev.iamwinter.WinterApp" android:label="${suiteLabel}" android:icon="@drawable/wintr_one" android:allowBackup="false" android:theme="@style/OneTheme" android:hardwareAccelerated="true" android:resizeableActivity="true" android:extractNativeLibs="true" android:networkSecurityConfig="@xml/localmind_network_security" android:enableOnBackInvokedCallback="false">
     <activity android:name="dev.iwinter.panel.WinterImport" android:theme="@style/Theme.Idroid" android:exported="false" />
     <activity android:name="dev.iwinter.panel.WinterFiles" android:theme="@style/Theme.Idroid" android:exported="false" android:windowSoftInputMode="adjustResize" />
     <activity android:name="dev.iwinter.panel.MainActivity" android:exported="false" android:screenOrientation="unspecified" android:launchMode="singleTop" android:windowSoftInputMode="adjustNothing|stateHidden" android:supportsPictureInPicture="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation" android:theme="@style/Panel">
             </activity>
     <activity android:name="dev.iwinter.panel.SettingsActivity" android:exported="false" android:label="@string/settings_title" android:theme="@style/Theme.Idroid" android:taskAffinity="dev.iwinter.panel.settings" android:screenOrientation="portrait" />
     <activity android:name="dev.iwinter.panel.SetupActivity" android:exported="false" android:theme="@style/Theme.Idroid" android:screenOrientation="portrait" />
-    <provider android:name="dev.iwinter.panel.LogProvider" android:authorities="dev.wintr.suite.logs" android:exported="false" android:grantUriPermissions="true" />
-    <provider android:name="dev.iwinter.panel.PrivilegeBinderProvider" android:authorities="dev.wintr.suite.privilege" android:exported="false" />
-    <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="dev.wintr.suite.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL">
+    <provider android:name="dev.iwinter.panel.LogProvider" android:authorities="${applicationId}.logs" android:exported="false" android:grantUriPermissions="true" />
+    <provider android:name="dev.iwinter.panel.PrivilegeBinderProvider" android:authorities="${applicationId}.privilege" android:exported="false" />
+    <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL">
       <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
     </provider>
     <meta-data android:name="moe.shizuku.client.V3_SUPPORT" android:value="true" />
@@ -54,7 +54,7 @@
             </activity>
     <activity android:name="dev.iwinter.panel.SendActivity" android:exported="false" android:label="@string/send_target" android:theme="@style/TerraTranslucent" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
             </activity>
-    <provider android:name="dev.iwinter.panel.IosFiles" android:authorities="dev.wintr.suite.files" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
+    <provider android:name="dev.iwinter.panel.IosFiles" android:authorities="${applicationId}.files" android:exported="true" android:grantUriPermissions="true" android:permission="android.permission.MANAGE_DOCUMENTS">
       <intent-filter>
         <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
       </intent-filter>

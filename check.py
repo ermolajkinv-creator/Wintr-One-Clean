@@ -70,6 +70,10 @@ with zipfile.ZipFile(apk) as z:
     assert b'Lcom/nachofarm/farm/CatArt;' in classes and b'/cats/' in classes
     assert b'src="talk.js"' in z.read('assets/rustfish/index.html')
     assert b'src="practice.js"' in z.read('assets/rustfish/index.html')
+    entry = z.read('assets/rustfish/index.html')
+    for asset in ('school.css', 'positions.js', 'lessons.js', 'endgame.js', 'school.js'):
+        assert asset.encode() in entry and z.getinfo('assets/rustfish/' + asset).file_size > 0
+    assert entry.index(b'school.js') < entry.index(b'report.js')  # init runs in report.js
     assert b'lessonsV1' in z.read('assets/rustfish/practice.js')
     chat = z.read('assets/rustfish/talk.js')
     assert b"send('ask'" in chat and b"send('speak'" in chat and b'en passant' in chat

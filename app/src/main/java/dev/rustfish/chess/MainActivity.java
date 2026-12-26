@@ -60,7 +60,7 @@ public final class MainActivity extends Activity {
         voice=new BotVoice(this,()->emit("voiceError"));
         setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         FrameLayout screen=new FrameLayout(this);
-        int color=Color.rgb(19,22,28);
+        int color=Color.rgb(36,37,34);
         screen.setBackgroundColor(color);
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);

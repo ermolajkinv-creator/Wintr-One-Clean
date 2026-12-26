@@ -10,11 +10,15 @@ android {
         applicationId 'dev.wintr.suite'
         minSdk 28
         targetSdk 35
-        versionCode 23
-        versionName '1.20.0'
+        versionCode 24
+        versionName '1.21.0'
+        // Optional parallel install when the original signing key isn't available.
+        def schoolBuild = providers.gradleProperty('rustfishPreview').isPresent()
+        if (schoolBuild) applicationIdSuffix '.rustschool'
+        manifestPlaceholders = [suiteLabel: schoolBuild ? 'TerraOne Chess' : 'TerraOne']
         ndk { abiFilters 'arm64-v8a', 'x86' }
     }
-    buildFeatures { compose true }
+    buildFeatures { compose true; buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17

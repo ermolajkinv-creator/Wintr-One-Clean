@@ -1,0 +1,102 @@
+/* Rustfish • a warm charcoal shell, a bright board and persistent study access. */
+:root{--green:#acd76a;--sub:#bcbcb6;--panel:#353633;--edge:#454642}
+body{background:#242522;color:#f6f5f0}
+header,#schoolTop{color:#f4f3eb}
+#brand{letter-spacing:-.75px}
+#brand svg{color:#a7d765}
+#board,#drillBoard,#studyBoard{border-radius:7px;box-shadow:0 3px 0 #1115}
+#head,#sheet{background:#292a27}
+#strip,.seg{background:#1b1c19}
+#strip .now,.row.active,.turn,.drillTag{color:#c1e690;background:#95c95e23}
+button{border-radius:11px}
+.primary,.pair .primary{background:#a6d268;color:#192413;box-shadow:inset 0 -3px 0 #1a390536}
+.tools button{color:#e0e0d9}
+#bubble{background:#333a30;border-color:#516347}
+#bubble .snippet{color:#eff1e9}
+.playnav{gap:7px}
+.playnav button{min-width:0;gap:6px;padding:0 4px;font-size:14px}
+.playnav .secondary{flex:.86}
+.playnav svg{width:20px;flex-shrink:0}
+.playnav [data-do=learn]{background:#3c4830;color:#d9edbd}
+.sq.attacked{box-shadow:inset 0 0 0 3px #d13d39}
+.sq.attacked:before{background:#ff493341}
+.sq.check:before{background:radial-gradient(circle,#ff3b4a 10%,#ff54479c 60%,transparent 80%)}
+@media(max-width:365px),(orientation:landscape) and (max-width:755px){
+ .playnav button{font-size:12px;gap:4px;padding:0 2px}
+ .playnav svg{width:16px}
+ .playnav #start i{display:none}
+}
+body.learning{overflow:hidden}
+body.learning>header,body.learning>main{display:none}
+#academy{height:100vh;overflow-y:auto;overscroll-behavior:contain;padding:0 12px 20px;scrollbar-width:thin}
+#schoolTop,.sandbox,.filters,.exercise,.exercise button,.studyTools{display:flex;align-items:center}
+#schoolTop{height:56px;position:sticky;top:0;background:#242522;gap:6px;max-width:1000px;margin:auto;z-index:5}
+#schoolTop button{padding:0}
+#schoolTitle{font-size:20px;letter-spacing:-.5px}
+#schoolInfo{font-size:13px;font-weight:600;color:#c5c6bd}
+#library{max-width:960px;margin:auto}
+.studyHero{border-radius:20px;isolation:isolate;background:radial-gradient(ellipse at 86% 20%,#657e47,transparent 58%),linear-gradient(125deg,#243522,#3b522e);padding:19px;position:relative;overflow:hidden;border:1px solid #617347}
+.studyHero small{font-weight:680;letter-spacing:.5px;color:#d6ecae}
+.studyHero h2{line-height:1.13;font-size:clamp(21px,5.6vw,29px);margin:7px 0 14px;max-width:68%}
+.studyHero button{font-size:14px;min-height:44px;padding:0 15px;flex-direction:row-reverse}
+.studyHero button svg{width:18px}
+.meter{height:6px;border-radius:4px;background:#1a270c89;width:53%;max-width:320px;overflow:hidden;margin:12px 0 17px}
+.meter i{background:var(--green);height:100%;display:block}
+.studyArt{position:absolute;width:43%;max-width:222px;right:-2%;height:100%;bottom:0;z-index:-1}
+.studyArt:before{content:'';position:absolute;inset:-10% -30% -10% -25%;transform:rotate(-16deg);background:repeating-conic-gradient(#d7f0a120 0 25%,transparent 25% 50%) 0 0/78px 78px;mask-image:linear-gradient(90deg,transparent,#000)}
+.studyArt img{width:71%;position:absolute;right:13%;bottom:26%;filter:drop-shadow(0 6px 6px #101a0f70);transform:rotate(12deg)}
+.studyArt img+img{width:56%;right:43%;bottom:5%;transform:rotate(-12deg)}
+.daily{margin:12px 0 10px;background:#33342f;border-radius:14px}
+.daily button{padding:11px 15px}
+.daily button>i:first-child{color:#ffc361}
+.daily small,.exercise small{margin-top:3px}
+.sandbox,.filters{gap:8px}
+.sandbox button{font-size:14px;min-width:0;gap:6px;min-height:46px}
+.sandbox svg{color:var(--green);width:19px}
+.filters{margin:16px 0;gap:2px;box-shadow:inset 0 -1px 0 #ffffff17}
+.filters button{flex:1;font-size:14px;color:var(--sub);padding:0 4px;border-radius:0}
+.filters button.current{box-shadow:inset 0 -3px var(--green);color:var(--green)}
+.course{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));align-items:start;gap:14px}
+.chapter{background:#30312e;border-radius:16px;padding:0 13px 4px}
+.chapter .spread{padding:14px 0;gap:11px}
+.chapter h2{flex:1;font-size:17px}
+.pieceTile{background:var(--tile);border-radius:11px;display:grid;place-items:center;width:40px;height:40px;padding:3px}
+.pieceTile img{width:100%}
+.exercise{border-top:1px solid #ffffff0f}
+.exercise button:first-child{flex:1;justify-content:flex-start;text-align:left;gap:12px;padding:11px 3px;min-height:64px;font-size:15px}
+.exercise button:last-child,.studyTools button{color:#aaa9a1}
+.exercise .lit svg,.studyTools .lit svg{color:var(--green);fill:#aed97448}
+.ordinal{background:#44453f;color:#edece8;width:30px;height:30px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;font-size:13px}
+.ordinal.done{background:#a5d46d;color:#293d17}
+.ordinal svg{width:18px}
+#classroom{--size:min(100vw - 24px, max(255px,100vh - 322px),575px);margin:auto;width:var(--size)}
+#studyBoard{width:var(--size);height:var(--size);position:relative;isolation:isolate;touch-action:none;overflow:hidden}
+#studyBoard>svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none;z-index:3}
+#studyBoard .covered:not(.target):after{inset:35%;background:#167347;border:2px solid #ebffc8;border-radius:100%}
+#studyBoard .hint:before{background:#ffbf387c;box-shadow:inset 0 0 0 3px #ffe579}
+#teacher{margin:14px 0 0}
+#teacher h2{margin-top:8px}
+#teacher p{font-size:15px;min-height:65px;line-height:1.42;color:#efeee9}
+#teacher .warn{color:#ffcb84}
+#teacher button:disabled{opacity:.42}
+#teacher .primary{flex:1.3}
+.studyTools{justify-content:space-around;margin:8px auto 0;max-width:390px}
+@media(min-width:710px) and (min-aspect-ratio:9/11),(orientation:landscape) and (min-width:570px){
+ #classroom{--size:min(53vw,100vh - 78px,595px);display:grid;grid-template-columns:var(--size) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,32px);width:min(100%,1000px)}
+ #teacher{margin:0 auto;width:100%;max-width:400px}
+ #teacher p{font-size:16px}
+ #library{display:grid;grid-template-columns:55% 1fr;gap:0 16px}
+ .studyHero{grid-row:1/3}.filters,.course{grid-column:1/-1}
+ .studyArt{right:0}.studyArt img{max-width:126px}.studyArt img+img{max-width:94px}
+ .daily{margin:0 0 8px}
+}
+@media(max-width:359px),(max-height:740px) and (orientation:portrait),(orientation:landscape) and (max-height:490px){
+ #schoolTop{height:46px}#schoolTitle{font-size:17px}
+ #teacher h2{font-size:18px;margin-top:6px}#teacher p{font-size:14px;margin:6px 0 10px}
+ #teacher .drillActions button,.sandbox button{font-size:13px;gap:4px;padding:0 4px;min-height:44px}
+ #teacher .drillActions svg,.sandbox svg{width:17px}
+ .studyTools{margin:3px auto 0}
+}
+@media(orientation:portrait) and (max-height:740px){
+ #classroom{--size:min(100vw - 24px,max(248px,100vh - 298px))}
+}

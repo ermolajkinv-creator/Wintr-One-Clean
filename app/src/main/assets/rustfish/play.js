@@ -5,7 +5,7 @@ function store(k,v){
  try{localStorage.setItem('r4.'+k,JSON.stringify(v));return true}
  catch(e){notice('Недостаточно места для сохранения');return false}
 }
-const palettes=[['#ededd8','#779377','Шалфей'],['#f5dbb3','#ae7655','Орех'],['#deeaff','#6286ac','Лёд'],['#eee5fd','#8979ac','Сирень']];
+const palettes=[['#eff0d4','#779957','Шалфей'],['#f5dbb3','#ae7655','Орех'],['#deeaff','#6286ac','Лёд'],['#eee5fd','#8979ac','Сирень'],['#ededd8','#779377','Лес'],['#f5e4ce','#cd7958','Терракота'],['#c8d2dd','#59687e','Графит']];
 const labels={mate:'Мат',stalemate:'Пат',material:'Ничья по материалу',repetition:'Повторение',fifty:'Правило 50 ходов'};
 const startFen='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 let moves=[],legal=[],notation=[],fen='',status='playing',side=0,level=5,flip=false,coords=true,palette=0;
@@ -72,7 +72,7 @@ function loaded(value){
  if(book){play(book);return}
  if(performed&&finished()){
   Club.complete();archive();
-  const version=gen;setTimeout(()=>{if(version===gen&&focus<0&&$('modal').hidden)outcome()},410)
+  const version=gen;setTimeout(()=>{if(!School.active()&&!Practice.active()&&version===gen&&focus<0&&$('modal').hidden)outcome()},410)
  }
 }
 function outcome(){
@@ -132,17 +132,40 @@ function paint(anim){
  const f=fenNow(),board=decode(f),n=focus>=0?focus:moves.length;
  const last=moves[n-1]||'',check=focus<0?['mate','check'].includes(status):/[+#]$/.test(notation[n-1]||'');
  drawBoard($('board'),{f,board,last,check,anim,reverse:flip,pick:selected,allowed:legal,tip:hint,badgeAt:focus});
+ if(get('danger',false)&&focus<0&&!finished()&&humanTurn())highlightThreats(board,color(f));
  seatView('north',flip?0:1,board);seatView('south',flip?1:0,board)
+}
+// Geometric attacks (including defenders that are pinned). Does not suggest a move.
+function highlightThreats(board,turn){
+ const own=p=>p&&(p===p.toUpperCase())===(turn===0);
+ for(const [from,man] of Object.entries(board)){
+  if(own(man))continue;
+  const piece=man.toLowerCase(),a=index(from,false);
+  for(const [to,target] of Object.entries(board)){
+   if(!own(target)||target.toLowerCase()==='k')continue;
+   const b=index(to,false),dx=b%8-a%8,dy=(b>>3)-(a>>3);
+   let hit=false;
+   if(piece==='p')hit=Math.abs(dx)===1&&dy===(turn?-1:1);
+   else if(piece==='n')hit=Math.abs(dx*dy)===2;
+   else if(piece==='k')hit=Math.max(Math.abs(dx),Math.abs(dy))===1;
+   else if((piece!=='b'&&(!dx||!dy))||(piece!=='r'&&Math.abs(dx)===Math.abs(dy))){
+    const step=Math.sign(dx)+8*Math.sign(dy);hit=true;
+    for(let i=a+step;i!==b;i+=step)if(board[sq(i)]){hit=false;break}
+   }
+   if(hit)$('board').querySelector('[data-sq="'+to+'"]').classList.add('attacked')
+  }
+ }
 }
 function drawBoard(root,{f,board,last,check,anim,reverse,pick,allowed,tip,badgeAt}){
  root.style.setProperty('--light',palettes[palette][0]);root.style.setProperty('--dark',palettes[palette][1]);
+ const coordinates=coords||root.id==='studyBoard';
  let html='',men='';
  for(let i=0;i<64;i++){
   const s=sq(reverse?63-i:i),piece=board[s],x=i%8,y=Math.floor(i/8);
   const target=pick&&allowed.find(m=>m.startsWith(pick+s));
   const capture=piece||(target&&board[pick]?.toLowerCase()==='p'&&pick[0]!==s[0]);
   const flags=[(x+y)%2?'dark':'',last.includes(s)?'last':'',pick===s?'chosen':'',tip.includes(s)?'hint':'',target?(capture?'capture':'target'):'',check&&piece===(color(f)?'k':'K')?'check':'',anim&&motion&&last.slice(2,4)===s?'pulse':''].join(' ');
-  html+='<div class="sq '+flags+'" data-sq="'+s+'" style="'+pos(i)+'">'+(coords&&x===0?'<b>'+s[1]+'</b>':'')+(coords&&y===7?'<span>'+s[0]+'</span>':'')+'</div>';
+  html+='<div class="sq '+flags+'" data-sq="'+s+'" style="'+pos(i)+'">'+(coordinates&&x===0?'<b>'+s[1]+'</b>':'')+(coordinates&&y===7?'<span>'+s[0]+'</span>':'')+'</div>';
   if(piece){
    const fly=motion&&anim&&s===anim.slice(2,4),j=fly?index(anim.slice(0,2),reverse):i;
    men+='<img class="man'+(fly?' flying':'')+'" data-man="'+s+'" alt="'+piece+' '+s+'" draggable="false" style="'+pos(i)+'--dx:'+((j%8-x)*100)+'%;--dy:'+((Math.floor(j/8)-y)*100)+'%" src="'+path(piece)+'">'
@@ -349,12 +372,13 @@ function activate(k,addr){
 }
 function settings(){
  sheet('Настройки',prefRow('talkSetup','Чат с ботом','Комментарии и озвучка LocalMind','chat')+prefRow('engines','Шахматный движок',engineName(),'bot')+prefRow('sound','Звук ходов',sound?'Включён':'Выключен',sound?'sound':'mute')+prefRow('motion','Эффекты движения',motion?'Включены':'Выключены','star')+
+ prefRow('danger','Фигуры под ударом',get('danger',false)?'Показаны красной рамкой':'Скрыты','shield')+
  prefRow('coords','Координаты',coords?'Показаны':'Скрыты','flip')+
  '<h3>Цвет доски</h3>'+palettes.map((p,i)=>row('palette:'+i,p[2],'','<span class="face" style="background:linear-gradient(45deg,'+p[0]+' 50%,'+p[1]+' 50%)"></span>',i===palette)).join('')+
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats'))
 }
 function other(){
- sheet('Партия',prefRow('practice','Тренировка','Задачи и работа над ошибками','target')+(side===2?'':prefRow('talk','Чат с соперником','Задать вопрос или попросить подсказку','chat'))+prefRow('games','История партий','Вернуться к сохранённой игре','save')+
+ sheet('Партия',prefRow('learn','Уроки','Мат, тактика и тренировка окончаний','book')+prefRow('practice','Тренировка','Задачи и работа над ошибками','target')+(side===2?'':prefRow('talk','Чат с соперником','Задать вопрос или попросить подсказку','chat'))+prefRow('games','История партий','Вернуться к сохранённой игре','save')+
  prefRow('share','Поделиться PGN','Переслать запись ходов','pencil')+
  prefRow('coach','Тренер LocalMind','Режим, промпт и глубина анализа','stats')+
  prefRow('classic','Классическая доска','UCI, FEN, блокнот и прежние слоты','gear'))
@@ -365,6 +389,7 @@ function share(){
  send('share',{text:Object.keys(tags).map(k=>'['+k+' "'+tags[k]+'"]').join('\n')+'\n\n'+notation.map((s,i)=>(i%2?'':(1+i/2)+'. ')+s).join(' ')+' '+res})
 }
 function back(){
+ if(School.active())return School.back();
  if(Practice.active())return $('modal').hidden?Practice.exit():dismiss();
  if(!$('modal').hidden&&$('modeSearch'))return coach();
  if(!$('modal').hidden&&$('catSearch'))return $('body').querySelector('[data-do="train:none"]')?coach():bots();
@@ -372,6 +397,7 @@ function back(){
  if(!$('modal').hidden)dismiss();else if(focus>=0)closeReview();else send('exit')
 }
 function act(k,v){
+ if(School.action(k,v))return;
  if(Practice.action(k,v))return;
  if(pending&&pending.op==='snapshot'&&!['dismiss','back','sound'].includes(k))return;
  switch(k){
@@ -408,6 +434,7 @@ function act(k,v){
  case 'classic':resetTalk();dismiss();abort();send(k);break;
  case 'sound':sound=!sound;store('sound',sound);draw();if(sound)fx('move');if(!$('modal').hidden)settings();break;
  case 'motion':motion=!motion;store('motion',motion);settings();break;
+ case 'danger':store('danger',!get('danger',false));draw();settings();break;
  case 'coords':coords=!coords;persist();draw();settings();break;
  case 'palette':palette=+v;persist();draw();settings();break;
  default:if(!talkAction(k,v))reviewAction(k,v)
@@ -416,7 +443,7 @@ function act(k,v){
 // A promotion sheet opens on pointerup. Android can dispatch the following
 // synthetic click to the new sheet, including a piece the player never chose.
 let boardPress=false;
-document.addEventListener('pointerdown',e=>{boardPress=!!e.target.closest('#board,#drillBoard')},true);
+document.addEventListener('pointerdown',e=>{boardPress=!!e.target.closest('#board,#drillBoard,#studyBoard')},true);
 document.addEventListener('click',e=>{
  if(boardPress&&e.detail){boardPress=false;return}
  if(e.target===$('modal')){dismiss();return}
@@ -462,6 +489,7 @@ function receive(type,d){
  }
 }
 function readyGame(d){
+ if(School.active())School.close();
  if(Practice.active())Practice.exit();
  resetTalk();
  bundled=['rustfish',...(d.engines||[])];

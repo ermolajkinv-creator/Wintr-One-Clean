@@ -16,10 +16,30 @@ if [[ ! -s offline/assets/photos.pack ]]; then
     mv "$RF/photos.tmp" offline/assets/photos.pack
 fi
 sha256sum -c photos.sha256
+# Reuse only the verified TerraOne predecessor's engine builds when available.
+old="$PWD/Wintr-One-1.18.0.apk"
+expected=4f1582804cef041aa396a822e62a38b0bb9fbbaceea41166f1065008c29fe9ed
+reuse=0
+if [[ -f "$old" ]] && [[ $(sha256sum "$old" | cut -d' ' -f1) == "$expected" ]]; then reuse=1; fi
 for engine in stockfish plentychess reckless berserk obsidian viridithas cinder lc0 koivisto ethereal weiss smallbrain; do
-    if [[ ! -s app/src/main/jniLibs/arm64-v8a/lib$engine.so ]]; then bash tools/engines.sh; break; fi
+    lib=arm64-v8a/lib$engine.so
+    if [[ ! -s app/src/main/jniLibs/$lib ]]; then
+        if [[ $reuse == 1 ]]; then
+            unzip -p "$old" "lib/$lib" > "$RF/engine.tmp"
+            install -m755 "$RF/engine.tmp" "app/src/main/jniLibs/$lib"
+        else
+            bash tools/engines.sh
+            break
+        fi
+    fi
 done
-gradle --console plain :app:assembleRelease -x :app:lintVitalRelease
+extra=()
+name=TerraOne
+if [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
+    extra+=(-PrustfishPreview)
+    name=TerraOne-Chess
+fi
+gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
 bash sign.sh
-python3 check.py TerraOne-1.19.0.apk
+python3 check.py "${APK_DIR:-$PWD}/$name-1.21.0.apk"
 

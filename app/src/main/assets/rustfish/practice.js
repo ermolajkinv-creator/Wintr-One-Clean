@@ -60,7 +60,7 @@ const Practice=(()=>{
   const primary=progress()===lessons.length?'Решить ещё раз':progress()||again.length?'Продолжить':'Начать тренировку';
   sheet('Тренировка','<div class="practiceHero"><div class="spread"><b>С первой попытки</b><b>'+progress()+' / '+lessons.length+'</b></div>'+
    '<div class="track"><div style="width:'+100*progress()/lessons.length+'%"></div></div></div>'+
-   action('course',primary,'target')+(again.length?action('repeat','Повторить трудные · '+again.length,'undo','secondary'):'')+
+   action('course',primary,'target')+action('learn','Уроки и эндшпили','book','secondary')+(again.length?action('repeat','Повторить трудные · '+again.length,'undo','secondary'):'')+
    (own.length?action('mistakes','Ошибки в партии · '+own.length,'stats','secondary'):
     !active()&&moves.length&&focus<0?action('analyseForPractice','Разобрать мою партию','stats','secondary'):'')+list);
  }

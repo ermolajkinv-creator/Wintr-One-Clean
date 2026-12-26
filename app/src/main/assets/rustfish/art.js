@@ -3,6 +3,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 function icon(k){
  const paths={
+ book:'M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21',
+ restart:'M4 10A8.5 8.5 0 1 1 5 17 M4 4v6h6',
+ shield:'M12 2L21 6V11Q21 17 12 22Q3 17 3 11V6Z M8 12l3 3 5-6',
  dice:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M7.5 7.5h.3M16.5 16.5h.3M12 12h.3M7.5 16.5h.3M16.5 7.5h.3',
  target:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4 6-6m0 0V3l3-2v3l-3 2 3 .3 2-3',
  list:'M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2',

@@ -17,7 +17,7 @@ import android.os.IBinder;
  * random handshake token are accepted.
  */
 public final class PrivilegeBinderProvider extends ContentProvider {
-    static final String AUTHORITY = "dev.wintr.suite.privilege";
+    static final String AUTHORITY = dev.wintr.suite.BuildConfig.APPLICATION_ID + ".privilege";
     static final String METHOD_REGISTER = "register_root_binder";
     static final String KEY_SERVER_BINDER = "server_binder";
     static final String KEY_CLIENT_LIFE = "client_life";
