@@ -1,0 +1,8 @@
+/out/
+/work/
+/third-party/
+/qa/.gradle/
+/qa/build/
+/qa/local.properties
+*.p12
+key.pass

@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+    id 'org.jetbrains.kotlin.android' version '2.4.0' apply false
+}
+def makeManifest = tasks.register('qaManifest', Copy) {
+    from '../AndroidManifest.xml'
+    into layout.buildDirectory.dir('qa')
+    filter { line -> line.contains('<uses-sdk') ? null : line.replace(' package="dev.terra.emu"', '') }
+}
+android {
+    namespace 'dev.terra.emu'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.terra.emu'
+        minSdk 29
+        targetSdk 35
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'build/qa/AndroidManifest.xml'
+            java.srcDirs=['../src']
+            res.srcDirs=['../res']
+        }
+        test { java.srcDirs=['tests'] }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = "1600m"
+            systemProperty 'robolectric.dependency.repo.url','https://repo.maven.apache.org/maven2'
+            systemProperty 'robolectric.graphicsMode','NATIVE'
+            systemProperty 'java.io.tmpdir', project.file('build/tmp').absolutePath
+            systemProperty 'shots',file("build/screens")
+            testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn makeManifest }
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}
