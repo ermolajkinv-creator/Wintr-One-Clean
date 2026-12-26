@@ -1,5 +1,15 @@
 # TerraEmu 0.2.0
 
+[**Скачать APK · 12,6 МиБ**](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.2.0.apk?raw=true)  ·  [Полные исходники и зависимости](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.2.0-full-source.zip?raw=true)  ·  [SHA-256](dist/SHA256SUMS)
+
+<p>
+  <img src="screenshots/create.png" width="205" alt="Выбор профиля TerraEmu">
+  <img src="screenshots/home.png" width="223" alt="Рабочий стол тестового гостя на Linux">
+  <img src="screenshots/apps.png" width="223" alt="Приложения Android 6.0 в гостевой системе">
+</p>
+
+Слева показан интерфейс приложения в Robolectric. Рядом приведены снимки экрана гостя Android 6.0 ARM64, запущенного на Linux. На смартфоне и с KVM эта сборка пока не проверялась. См. [результаты тестов](TESTS.md).
+
 Экспериментальное отдельное Android-приложение для устройств с **64-битным Android 10+ и ABI arm64-v8a**. Гостевые ОС в APK не входят. Интерфейс на русском языке. Нет запроса root, разрешения INTERNET, общих папок, доступа к дискам телефона или сетевого порта VNC. Приложение запускает QEMU в собственном UID. Используйте проверенные образы, потому что полноценной дополнительной песочницы вокруг QEMU нет.
 
 ## Гостевой Android ARM64
@@ -48,7 +58,7 @@ bash build.sh
 
 Команда создаёт out/TerraEmu-0.2.0.apk и собственный ключ в ~/.android/terraemu-keys. Путь задаётся SIGNING_DIR. Берегите эту папку и не включайте её в архив. Собственная подпись отличается от подписи распространяемого APK. Каталог готового движка задаётся NATIVE_DIR.
 
-Для сборки со старыми исходниками сторонних библиотек извлеките каталог `TerraEmu/third-party/` из `TerraEmu-0.1.0-source.zip` рядом с каталогом `native/` версии 0.2.0. Например, выполните `unzip TerraEmu-0.1.0-source.zip 'TerraEmu/third-party/*'` из родительского каталога TerraEmu. Содержимое зависимостей осталось прежним. Изменения QEMU входят в `native/terra-android.inc` и устанавливаются сценарием `native/patch-qemu.py` до сборки. Файл `native/cache.ext4.gz` содержит только пустую файловую систему. Для создания заново в пустом временном каталоге выполните
+Полный архив в каталоге `dist` уже содержит папку `third-party`. Распакуйте его и собирайте проект в каталоге `TerraEmu`. Изменения QEMU входят в `native/terra-android.inc` и устанавливаются сценарием `native/patch-qemu.py` до сборки. Файл `native/cache.ext4.gz` содержит только пустую файловую систему. Для создания заново в пустом временном каталоге выполните
 
 ```bash
 mke2fs -q -t ext4 -O ^64bit,^metadata_csum,^orphan_file -b 4096 -F -L cache -E lazy_itable_init=0,lazy_journal_init=0 cache-empty.img 128M
