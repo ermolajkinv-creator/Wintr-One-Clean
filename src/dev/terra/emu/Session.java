@@ -48,7 +48,13 @@ final class Session {
     private void prepare()throws IOException {
         new File(fw,"keymaps").mkdirs();
         asset("keymaps/en-us",new File(fw,"keymaps/en-us"));
-        if(vm.kind==Machine.Kind.ARM)asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
+        if(vm.kind==Machine.Kind.SDK64){
+            if(!vm.file("cache.img").isFile()){
+                try(InputStream in=app.getAssets().open("fw/cache.ext4.gz")){
+                    ArmAndroid.prepareCache(vm,in);
+                }
+            }
+        }else if(vm.kind==Machine.Kind.ARM)asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
         else if(vm.kind!=Machine.Kind.OH){
             for(String key:new String[]{"bios-256k.bin","bios.bin","vgabios-stdvga.bin","vgabios.bin","kvmvapic.bin","linuxboot.bin","linuxboot_dma.bin"})
                 asset(key,new File(fw,key));
@@ -122,9 +128,10 @@ final class Session {
             String reason="";
             try{
                 prepare();
-                boolean kvm=vm.kind==Machine.Kind.ARM&&vm.accelerate&&hasKvm();
+                boolean kvm=vm.isArm64()&&vm.accelerate&&hasKvm();
                 int code=execute(kvm);
-                if(kvm&&!stopping&&code!=0&&!connected&&lastMessage().toLowerCase(Locale.ROOT).contains("kvm")){
+                String failure=lastMessage().toLowerCase(Locale.ROOT);
+                if(kvm&&!stopping&&code!=0&&!connected&&(failure.contains("kvm")||failure.contains("gic"))){
                     log("\nKVM недоступен. Переключение на TCG.\n");code=execute(false);
                 }
                 if(!stopping&&code!=0)reason="QEMU завершился с кодом "+code+"\n"+lastMessage();

@@ -64,10 +64,46 @@ public class TerraEmuTest {
             MainActivity a=controller.get();
             find(a.findViewById(android.R.id.content),"Где взять образ?").performClick();
             AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();
-            d.getListView().performItemClick(null,0,0);
+            d.getListView().performItemClick(null,1,1);
             ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
             shadowOf(Looper.getMainLooper()).idle();
             assertEquals(Machine.KITKAT,shadowOf(a).getNextStartedActivity().getDataString());
+        }
+    }
+    @Test public void sdkImportAndLink(){
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();
+            View row=(View)find(root,"Android ARM64").getParent().getParent();
+            row.performClick();
+            AlertDialog info=ShadowAlertDialog.getLatestAlertDialog();
+            String message=shadowOf(info).getMessage().toString();
+            assertTrue(message.contains(ArmAndroid.ZIP));
+            assertTrue(message.contains("\n\n"));
+            info.getButton(-2).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(ArmAndroid.URL,shadowOf(a).getNextStartedActivity().getDataString());
+            row.performClick();
+            ShadowAlertDialog.getLatestAlertDialog().getButton(-1).performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
+        }
+    }
+    @Test public void sdkProfile()throws Exception{
+        File guest=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests/android");guest.mkdirs();
+        new Machine(guest,Machine.Kind.SDK64,"ARM test").save();
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            ((View)find(root,"ARM test").getParent().getParent()).performClick();
+            assertNotNull(find(root,"Ускорение"));
+            capture(a,"android-arm64");
+            ((View)find(root,"480 × 800").getParent().getParent()).performClick();
+            assertNotNull(find(root,"600 × 1024"));
+            assertFalse(Machine.load(guest).light);
+            find(root,"1536 МБ ОЗУ").performClick();
+            assertEquals(4,ShadowAlertDialog.getLatestAlertDialog().getListView().getCount());
         }
     }
     @Test public void openProfile()throws Exception{

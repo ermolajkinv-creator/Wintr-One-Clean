@@ -7,7 +7,7 @@ import java.util.zip.*;
 
 /** The only place that constructs VM arguments. All filenames and switches are local constants. */
 public final class Machine {
-    public enum Kind { DEMO, ISO, X86, ARM, OH }
+    public enum Kind { DEMO, ISO, X86, ARM, OH, SDK64 }
     public static final String[] OH_FILES={"zImage-dtb","ramdisk.img","updater.img","system.img","vendor.img","userdata.img"};
     public static final String ANDROID="https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download";
     public static final String KITKAT="https://sourceforge.net/projects/android-x86/files/Release%204.4/android-x86-4.4-r5.iso/download";
@@ -27,11 +27,13 @@ public final class Machine {
         if(kind==Kind.OH){memory=1024;cores=4;}
     }
     public File file(String key){return new File(root,key);}
+    public boolean isArm64(){return kind==Kind.ARM||kind==Kind.SDK64;}
     public String type(){
         switch(kind){
             case DEMO:return "Тест движка";
             case ISO:return "Android-x86 · ISO";
             case X86:return "x86-64 · BIOS";
+            case SDK64:return "Android 6.0 · ARM64";
             case ARM:return "ARM64 · UEFI";
             default:return "OpenHarmony · ARMv7";
         }
@@ -52,6 +54,7 @@ public final class Machine {
         m.light=Boolean.parseBoolean(p.getProperty("light","true"));
         m.created=Long.parseLong(p.getProperty("created"));
         m.memory=Integer.parseInt(p.getProperty("memory"));m.cores=Integer.parseInt(p.getProperty("cores"));
+        if(m.kind==Kind.SDK64&&(m.memory<1024||m.memory>3072))throw new IOException("Для ARM64 SDK нужно от 1024 до 3072 МБ");
         if(m.memory<128||m.memory>4096||m.cores<1||m.cores>4)throw new IOException("Некорректный профиль");
         m.live=Boolean.parseBoolean(p.getProperty("live"));m.diskBoot=Boolean.parseBoolean(p.getProperty("diskBoot"));
         m.accelerate=Boolean.parseBoolean(p.getProperty("accelerate"));return m;
@@ -73,14 +76,14 @@ public final class Machine {
                "console=tty0 console=ttyS0,115200n8 nomodeset xforcevesa vga="+mode+" SRC= DATA=";
     }
     public List<String> command(String lib,String bios,boolean kvm) {
-        boolean arm=kind==Kind.ARM,oh=kind==Kind.OH;
+        boolean arm=isArm64(),oh=kind==Kind.OH;
         boolean fast=arm&&kvm&&accelerate;
         List<String> a=new ArrayList<>();
         Collections.addAll(a,lib+((arm||oh)?"/libarmvm.so":"/libpcvm.so"),"-L",bios,
             "-nodefaults","-no-user-config","-display","none","-monitor","unix:control,server=on,wait=off",
             "-serial","stdio","-nic","none","-m",""+memory,"-smp",""+cores,
             "-accel",fast?"kvm":"tcg,thread=multi,tb-size="+(memory<=512?32:128),
-            "-cpu",fast?"host":oh?"cortex-a7":kind==Kind.DEMO?"qemu64":"max");
+            "-cpu",fast?"host":kind==Kind.SDK64?"cortex-a57":oh?"cortex-a7":kind==Kind.DEMO?"qemu64":"max");
         if(!oh)Collections.addAll(a,"-vnc","unix:display");
         if(oh){
             Collections.addAll(a,"-machine","virt","-kernel","zImage-dtb","-initrd","ramdisk.img","-append",
@@ -90,6 +93,8 @@ public final class Machine {
                 Collections.addAll(a,"-drive","if=none,file="+OH_FILES[i]+",format=raw,id="+id+",index="+(i-2),
                     "-device","virtio-blk-device,drive="+id);
             }
+        }else if(kind==Kind.SDK64){
+            ArmAndroid.args(a,light);
         }else if(arm){
             Collections.addAll(a,"-machine","virt,gic-version="+(fast?"host":"3"),"-bios","edk2-aarch64-code.fd",
                 "-device",light?"virtio-gpu-pci,xres=800,yres=600":"virtio-gpu-pci,xres=1024,yres=768","-device","qemu-xhci","-device","usb-kbd","-device","usb-tablet",
@@ -124,7 +129,9 @@ public final class Machine {
         }
     }
     public void importFrom(InputStream data,Progress progress)throws IOException{
-        if(kind==Kind.OH){
+        if(kind==Kind.SDK64){
+            ArmAndroid.importZip(this,data,progress);
+        }else if(kind==Kind.OH){
             long total=0;Set<String> required=new HashSet<>(Arrays.asList(OH_FILES));
             try(ZipInputStream zip=new ZipInputStream(new BufferedInputStream(data))){
                 for(ZipEntry e;(e=zip.getNextEntry())!=null;){

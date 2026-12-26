@@ -28,6 +28,18 @@ public final class MachineTest {
         temp=Files.createTempDirectory("terraemu-test").toFile();
         try{
             byte[] tiny=new byte[512];
+            refused(Machine.Kind.SDK64,tiny);
+            refused(Machine.Kind.SDK64,archive("arm64-v8a/../escape"));
+            refused(Machine.Kind.SDK64,archive("arm64-v8a/kernel-ranchu"));
+            Machine android=guest(Machine.Kind.SDK64);
+            List<String> cmd=android.command("lib","fw",false);
+            check(cmd.contains("lib/libarmvm.so")&&cmd.contains("cortex-a57")&&cmd.contains("kernel-ranchu"));
+            check(!cmd.contains("-bios")&&cmd.contains("if=none,id=sys,file=system.img,format=raw,readonly=on"));
+            check(cmd.indexOf("virtio-blk-device,drive=data")<cmd.indexOf("virtio-blk-device,drive=sys"));
+            check(android.command("lib","fw",true).contains("kvm"));
+            android.light=false;android.accelerate=false;android.save();
+            cmd=Machine.load(android.root).command("lib","fw",true);
+            check(!cmd.contains("kvm")&&cmd.toString().contains("terra-large=on"));
             refused(Machine.Kind.ISO,tiny);refused(Machine.Kind.ARM,tiny);
             refused(Machine.Kind.OH,archive("../escape"));
             refused(Machine.Kind.OH,archive("system.img"));

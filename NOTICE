@@ -1,4 +1,4 @@
-TerraEmu 0.1.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
+TerraEmu 0.2.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
 The guest OS must be supplied separately. No affiliation with the Android, QEMU, Huawei or OpenHarmony projects.
 
 QEMU 10.2.4 (GPLv2 and component-specific licenses)

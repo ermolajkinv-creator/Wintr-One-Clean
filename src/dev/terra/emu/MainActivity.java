@@ -141,18 +141,18 @@ public final class MainActivity extends Activity {
         all.sort((a,b)->Long.compare(b.created,a.created));
         if(all.isEmpty()){
             LinearLayout empty=panel();put(empty,txt("Пока нет образов",16,INK,650),0);
-            put(empty,sub("Выбери ISO Android-x86, загрузочный диск или комплект OpenHarmony."),7);
+            put(empty,sub("Добавь Android ARM64, Android-x86 или OpenHarmony."),7);
             put(empty,button("Где взять образ?",CONTROL,MINT,this::images),14);place(empty,13);
         }
         for(Machine m:all)place(entry(m.name,m.type()+"   ·   "+m.memory+" МБ",
-            m.kind==Kind.OH?LILAC:m.kind==Kind.ARM?ICE:MINT,m.kind==Kind.OH?"OH":m.kind==Kind.ARM?"A64":"x86",()->details(m)),10);
+            m.kind==Kind.OH?LILAC:m.isArm64()?ICE:MINT,m.kind==Kind.OH?"OH":m.isArm64()?"A64":"x86",()->details(m)),10);
         place(title("Инструменты"),23);
         place(entry("Проверка запуска","CPU, экран и клавиатура без ОС",LILAC,"▶",this::demo),12);
-        place(entry("Образы систем","Android-x86 и OpenHarmony",ICE,"ISO",this::images),9);
+        place(entry("Образы систем","Android ARM64, x86 и OpenHarmony",ICE,"ISO",this::images),9);
     }
     private void guide(){
-        new AlertDialog.Builder(this).setTitle("TerraEmu 0.1")
-        .setMessage("Для начала запусти проверку и нажми Enter. Для Android скачай ISO и выбери «Создать».\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть и общие папки отключены.")
+        new AlertDialog.Builder(this).setTitle("TerraEmu 0.2")
+        .setMessage("Для начала запусти проверку и нажми Enter. Для Android ARM64 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть и общие папки отключены.")
         .setNeutralButton("Лицензии",(d,w)->licences()).setPositiveButton("OK",null).show();
     }
     private void licences(){
@@ -161,15 +161,24 @@ public final class MainActivity extends Activity {
             msg("Компоненты и лицензии",t.toString());
         }catch(IOException e){toast(e.toString());}
     }
+    private void androidArm(){
+        new AlertDialog.Builder(this).setTitle("Android 6.0 · ARM64")
+            .setMessage("Подходит только образ Android SDK для API 23, ревизия 7.\n\n"+ArmAndroid.ZIP+
+                "  ·  242 МиБ\n\nОзнакомься с условиями SDK. Скачай ZIP в браузере и выбери его здесь без распаковки. Оставь около 3 ГиБ с запасом на данные.\n\nСистема устарела. Сеть выключена. Не вводи личные данные.")
+            .setNeutralButton("Условия",(d,w)->go("https://developer.android.com/studio/terms"))
+            .setNegativeButton("Скачать ZIP",(d,w)->go(ArmAndroid.URL))
+            .setPositiveButton("Выбрать ZIP",(d,w)->browse(Kind.SDK64)).show();
+    }
     private void images(){
-        String[] options={"Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony  ·  документация"};
+        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony  ·  документация"};
         new AlertDialog.Builder(this).setTitle("Образы систем")
             .setItems(options,(dialog,i)->{
-                if(i==2){go(Machine.OH_INFO);return;}
+                if(i==0){androidArm();return;}
+                if(i==3){go(Machine.OH_INFO);return;}
                 new AlertDialog.Builder(this).setTitle(options[i])
                     .setMessage("Это устаревшая система для офлайн-теста. Не вводи пароли и личные данные.\n\nСкачай ISO в браузере, затем выбери «Создать» → «Android-x86». Приложение сохранит отдельную копию файла.")
-                    .setPositiveButton("Скачать ISO",(d,w)->go(i==0?Machine.KITKAT:Machine.ANDROID))
-                    .setNeutralButton("О релизе",(d,w)->go(i==0?"https://www.android-x86.org/releases/releasenote-4-4-r5.html":Machine.RELEASE))
+                    .setPositiveButton("Скачать ISO",(d,w)->go(i==1?Machine.KITKAT:Machine.ANDROID))
+                    .setNeutralButton("О релизе",(d,w)->go(i==1?"https://www.android-x86.org/releases/releasenote-4-4-r5.html":Machine.RELEASE))
                     .setNegativeButton("Назад",(d,w)->images()).show();
             }).setNegativeButton("Закрыть",null).show();
     }
@@ -177,6 +186,7 @@ public final class MainActivity extends Activity {
         base("new","Новая машина");
         place(sub("Файлы копируются в хранилище TerraEmu. Исходный образ остаётся без изменений."),21);
         place(title("Android"),23);
+        place(entry("Android ARM64","Android 6.0 · ZIP из Android SDK",ICE,"A64",this::androidArm),12);
         place(entry("Android-x86","Загрузочный ISO · Live или установка",MINT,"ISO",()->pick(Kind.ISO)),12);
         place(entry("Диск x86-64","Raw IMG с загрузчиком BIOS",MINT,"x86",()->pick(Kind.X86)),10);
         place(entry("Диск ARM64","UEFI · плата virt · VirtIO · KVM или TCG",ICE,"A64",()->pick(Kind.ARM)),10);
@@ -203,7 +213,7 @@ public final class MainActivity extends Activity {
         if(!"content".equals(uri.getScheme())){toast("Нужен файл из хранилища");return;}
         String id=UUID.randomUUID().toString();
         File tmp=new File(library,"."+id),target=new File(library,id);
-        String label=type==Kind.OH?"OpenHarmony":type==Kind.ARM?"Android ARM64":"Android-x86";
+        String label=type==Kind.OH?"OpenHarmony":type==Kind.SDK64?"Android 6":type==Kind.ARM?"Диск ARM64":"Android-x86";
         Machine vm=new Machine(tmp,type,label+" · "+id.substring(0,4).toUpperCase(Locale.ROOT));
         base("import","Импорт");page.getChildAt(0).setVisibility(View.GONE);
         place(title("Импорт образа"),25);place(sub(vm.name),8);
@@ -217,7 +227,13 @@ public final class MainActivity extends Activity {
                     if(s==null)throw new IOException("Не удалось открыть файл");
                     long[] last={0};
                     vm.importFrom(s,n->{long now=SystemClock.uptimeMillis();if(now-last[0]>200){
-                        last[0]=now;ui.post(()->status.setText("Скопировано "+n/1048576+" МиБ"));
+                        last[0]=now;ui.post(()->{
+                            if(type==Kind.SDK64){
+                                int percent=(int)(n*100/ArmAndroid.EXPANDED);
+                                bar.setIndeterminate(false);bar.setProgress(percent);
+                                status.setText(percent==100?"Проверяю образ…":"Распаковка  ·  "+percent+" %");
+                            }else status.setText("Скопировано "+n/1048576+" МиБ");
+                        });
                     }});
                 }
                 if(Thread.interrupted()||!tmp.renameTo(target))throw new IOException("Импорт прерван");
@@ -244,7 +260,7 @@ public final class MainActivity extends Activity {
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);d.show();text.requestFocus();
     }
     private void number(Machine m,boolean ram){
-        int[] values=ram?Machine.RAM:new int[]{1,2,3,4};
+        int[] values=ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
         int selected=-1;String[] labels=new String[values.length];
         for(int i=0;i<values.length;i++){
             labels[i]=values[i]+(ram?" МБ":" vCPU");
@@ -274,7 +290,7 @@ public final class MainActivity extends Activity {
             LinearLayout res=row();
             stretch(res,secondary(m.memory+" МБ ОЗУ",()->number(m,true)),0);
             stretch(res,secondary(m.cores+" vCPU",()->number(m,false)),10);place(res,12);
-            if(m.kind==Kind.ARM){
+            if(m.isArm64()){
                 boolean k=Session.hasKvm();
                 place(entry("Ускорение",m.accelerate?(k?"KVM с резервным TCG":"Авто · доступен только TCG"):"Только TCG",ICE,"A64",()->{m.accelerate=!m.accelerate;saveDetails(m);}),12);
             }else place(sub("Программная эмуляция TCG. Начни с 2 ядер и 1536 МБ. Большее число ядер может усилить нагрев."),13);
@@ -295,7 +311,11 @@ public final class MainActivity extends Activity {
                 "В установщике выбери виртуальный диск sda. После установки переключись на загрузку с диска.",
                 "Для загрузки на диске должна быть установлена система с загрузчиком BIOS."}[idx]),12);
         }
-        if((m.kind==Kind.ISO&&m.live&&!m.diskBoot)||m.kind==Kind.ARM){
+        if(m.kind==Kind.SDK64){
+            place(entry(m.light?"Лёгкий · 480 × 800":"Чёткий · 600 × 1024",
+                "Экран Android · сенсорный ввод",ICE,"LCD",()->{m.light=!m.light;saveDetails(m);}),16);
+            place(sub("Данные сохраняются на диске 2 ГиБ. Первый запуск занимает несколько минут. Для завершения нажми «Выключить» и подтверди действие в Android."),15);
+        }else if((m.kind==Kind.ISO&&m.live&&!m.diskBoot)||m.kind==Kind.ARM){
             place(entry(m.light?"Лёгкий · 800 × 600":"Чёткий · 1024 × 768",
                 m.kind==Kind.ISO?"Разрешение для Live":"Начальное разрешение VirtIO",ICE,"LCD",()->{
                 m.light=!m.light;saveDetails(m);
@@ -320,7 +340,9 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Остановить машину?")
             .setMessage("Принудительная остановка может повредить виртуальный диск. Сначала выключи систему через её меню или отправь сигнал питания.")
             .setPositiveButton("Остановить",(d,w)->s.stop())
-            .setNeutralButton("Питание",(d,w)->s.command("system_powerdown")).setNegativeButton("Назад",null).show();
+            .setNeutralButton(s.vm.kind==Kind.SDK64?"Выключить":"Питание",
+                (d,w)->s.command(s.vm.kind==Kind.SDK64?"sendkey f3 1600":"system_powerdown"))
+            .setNegativeButton("Назад",null).show();
     }
     @Override public void onBackPressed(){
         if(session!=null)exitVM();
@@ -380,6 +402,14 @@ public final class MainActivity extends Activity {
         HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
         LinearLayout keys=row();keys.setPadding(0,dp(6),dp(6),dp(6));strip.addView(keys);put(body,strip,0);
         if(!serial){
+            if(vm.kind==Kind.SDK64){
+                String[] names={"Назад","Домой","Недавние","Меню","Питание","Выключить"};
+                String[] codes={"esc","f1","f2","f4","f3","f3 1600"};
+                for(int i=0;i<names.length;i++){
+                    String code=codes[i];
+                    tool(keys,names[i],()->{if(session!=null)session.command("sendkey "+code);});
+                }
+            }
             String[] labels={"Enter","Esc","←","↑","↓","→","⌫","Пробел","Tab"};
             int[] syms={0xff0d,0xff1b,0xff51,0xff52,0xff54,0xff53,0xff08,32,0xff09};
             for(int i=0;i<syms.length;i++){int key=syms[i];tool(keys,labels[i],()->{if(session!=null)session.key(key);});}
@@ -388,7 +418,7 @@ public final class MainActivity extends Activity {
         if(!serial)tool(keys,"Журнал / экран",()->{
             console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
         });
-        tool(keys,"Питание",()->{if(session!=null)session.command("system_powerdown");});
+        if(vm.kind!=Kind.SDK64)tool(keys,"Питание",()->{if(session!=null)session.command("system_powerdown");});
         synchronized(logs){logs.setLength(0);logs.append(vm.name).append(" · ").append(vm.type()).append("\n");logPending=false;}
         session=new Session(this,vm,new Session.Listener(){
             public void frame(int w,int h,byte[] pixels){display.update(w,h,pixels);}

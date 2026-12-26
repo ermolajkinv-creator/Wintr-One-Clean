@@ -31,6 +31,7 @@ while read -r sha name;do
 done <"$src/alpine.sha256"
 python3 -m pip install --target "$PWD/tools" --upgrade ninja==1.13.2 meson==1.9.1 pycotap==1.3.1 packaging==26.4
 ln -sf "$(command -v pkg-config)" tools/bin/aarch64-buildroot-linux-musl-pkg-config
+python3 "$src/patch-qemu.py" "$PWD/q"
 source "$src/env.sh"
 (cd b
 "$W/q/configure" --cross-prefix="$CROSS" --cpu=aarch64 --target-list=aarch64-softmmu,x86_64-softmmu --static --disable-werror --disable-debug-info --without-default-features --enable-system --enable-kvm --enable-tcg --enable-vnc --enable-pixman --enable-fdt=internal --extra-cflags="-I$W/a/sys/usr/include -O2" --extra-ldflags="-L$W/a/sys/usr/lib -Wl,-z,max-page-size=65536" --disable-docs --disable-tools --python="$(which python3)"
