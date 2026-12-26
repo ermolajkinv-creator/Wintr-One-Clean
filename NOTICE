@@ -1,5 +1,5 @@
-TerraEmu 0.2.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
-The guest OS must be supplied separately. No affiliation with the Android, QEMU, Huawei or OpenHarmony projects.
+TerraEmu 0.3.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
+Guest operating systems are not bundled. The optional OpenHarmony Phone installer downloads a community image from https://github.com/harmony-contrib/ohos-qemu/releases/tag/v20261213. No affiliation with the Android, QEMU, Huawei or OpenHarmony projects.
 
 QEMU 10.2.4 (GPLv2 and component-specific licenses)
 https://download.qemu.org/qemu-10.2.4.tar.xz
@@ -8,5 +8,6 @@ EDK II for AArch64 from QEMU pc-bios, notices in edk2-licenses.txt.
 Individual firmware and option ROM notices in the QEMU source tree.
 Static runtime includes musl, GLib, gettext/libintl, pixman, PCRE2, zlib and libfdt.
 OpenHarmony machine profile adapted from vendor_ohemu/qemu_arm_linux_headless/qemu_run.sh, Copyright (c) 2020-2021 Huawei Device Co., Ltd. (Apache License 2.0). Changes include local serial I/O and disabled networking.
+OpenHarmony Phone ARM64 launch parameters adapted from qemu_run.sh, Copyright 2024 Institute of Software, Chinese Academy of Sciences (Apache License 2.0). Changes include the display, locale, devices, local I/O and disabled networking. No guest launch scripts are run.
 See the accompanying TerraEmu source bundle for sources, build instructions, Alpine packaging patches, scripts and license texts.
 

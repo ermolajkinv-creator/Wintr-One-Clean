@@ -92,7 +92,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration c){
         super.onConfigurationChanged(c);
-        if(session==null&&job==null){if(screen.equals("new"))choose();else if(screen.equals("details"))details(current);else home();}
+        if(session==null&&job==null){if(screen.equals("new"))choose();else if(screen.equals("details"))details(current);else if(screen.equals("harmony"))harmony();else home();}
     }
     private void base(String where,String label){
         screen=where;window.removeAllViews();
@@ -144,15 +144,17 @@ public final class MainActivity extends Activity {
             put(empty,sub("Добавь Android ARM64, Android-x86 или OpenHarmony."),7);
             put(empty,button("Где взять образ?",CONTROL,MINT,this::images),14);place(empty,13);
         }
+        if(HarmonyInstaller.cached(library)>0&&!new File(library,HarmonyInstaller.DIR).exists())
+            place(entry("Продолжить установку","OpenHarmony · ARM64",LILAC,"OH",this::harmony),10);
         for(Machine m:all)place(entry(m.name,m.type()+"   ·   "+m.memory+" МБ",
-            m.kind==Kind.OH?LILAC:m.isArm64()?ICE:MINT,m.kind==Kind.OH?"OH":m.isArm64()?"A64":"x86",()->details(m)),10);
+            (m.kind==Kind.OH||m.kind==Kind.OH64)?LILAC:m.isArm64()?ICE:MINT,(m.kind==Kind.OH||m.kind==Kind.OH64)?"OH":m.isArm64()?"A64":"x86",()->details(m)),10);
         place(title("Инструменты"),23);
         place(entry("Проверка запуска","CPU, экран и клавиатура без ОС",LILAC,"▶",this::demo),12);
         place(entry("Образы систем","Android ARM64, x86 и OpenHarmony",ICE,"ISO",this::images),9);
     }
     private void guide(){
-        new AlertDialog.Builder(this).setTitle("TerraEmu 0.2")
-        .setMessage("Для начала запусти проверку и нажми Enter. Для Android ARM64 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть и общие папки отключены.")
+        new AlertDialog.Builder(this).setTitle("TerraEmu 0.3")
+        .setMessage("Для OpenHarmony выбери «Создать» → «Телефон ARM64» → «Установить и запустить». Для Android ARM64 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть доступна установщику. В гостевых системах сеть и общие папки отключены.")
         .setNeutralButton("Лицензии",(d,w)->licences()).setPositiveButton("OK",null).show();
     }
     private void licences(){
@@ -169,12 +171,91 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Скачать ZIP",(d,w)->go(ArmAndroid.URL))
             .setPositiveButton("Выбрать ZIP",(d,w)->browse(Kind.SDK64)).show();
     }
+    private void harmony(){
+        File folder=new File(library,HarmonyInstaller.DIR);
+        if(folder.exists()){
+            try{details(Machine.load(folder));}
+            catch(Exception e){msg("Не удалось открыть OpenHarmony","Проверь данные машины. Файлы сохранены.");}
+            return;
+        }
+        base("harmony","OpenHarmony");
+        long stored=HarmonyInstaller.cached(library);
+        LinearLayout banner=panel();
+        put(banner,txt("PHONE   /   ARM64",12,LILAC,700),0);
+        put(banner,txt("OpenHarmony",25,INK,720),8);
+        put(banner,sub("Сборка сообщества harmony-contrib · "+OpenHarmony.VERSION+". Образ загрузится с GitHub."),7);
+        put(banner,primary(stored>0?"Продолжить установку":"Установить и запустить",()->installHarmony(null)),18);
+        if(stored>0)put(banner,sub("Сохранено "+stored/1048576+" из "+OpenHarmony.BYTES/1048576+" МиБ"),10);
+        place(banner,22);
+        place(title("Автоматическая настройка"),23);
+        place(sub("TerraEmu проверит SHA-256, распакует систему и подберёт память и ядра. При загрузке запросит русский язык."),9);
+        place(sub(String.format(Locale.getDefault(),"Загрузка 1,14 ГБ. Нужно %.1f ГиБ свободного места с учётом распаковки. Сейчас доступно %.1f ГиБ.",
+            (HarmonyInstaller.RESERVE+OpenHarmony.BYTES-stored)/(double)Machine.GIB,library.getUsableSpace()/(double)Machine.GIB)),12);
+        place(sub("Без KVM загрузка может занять больше 10 минут или остановиться. У гостевой системы нет сети. Используй её для тестов без личных данных."),12);
+        place(secondary("Открыть готовый архив .tar.gz",()->browse(Kind.OH64)),20);
+        place(secondary("О сборке на GitHub",()->go(OpenHarmony.RELEASE)),9);
+        if(stored>0)place(button("Удалить загрузку",PANEL,RED,()->{
+            if(HarmonyInstaller.discard(library))harmony();else toast("Не удалось удалить загрузку");
+        }),9);
+    }
+    private void installHarmony(Uri local){
+        if(job!=null||session!=null)return;
+        base("install","Установка");page.getChildAt(0).setVisibility(View.GONE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        LinearLayout box=panel();
+        put(box,txt("OpenHarmony · ARM64",20,INK,700),0);
+        TextView step=txt("Подготовка…",15,LILAC,600),amount=sub("Проверяю свободное место");
+        put(box,step,20);
+        ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        bar.setIndeterminate(true);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(LILAC));
+        put(box,bar,12);put(box,amount,8);place(box,26);
+        place(sub("Оставь TerraEmu открытым. После установки система запустится сама. При обрыве связи можно вернуться сюда и продолжить загрузку."),16);
+        Button pause=secondary(local==null?"Приостановить":"Отменить",this::cancelImport);
+        pause.setOnClickListener(v->{pause.setEnabled(false);pause.setText("Остановка…");cancelImport();});
+        place(pause,22);
+        ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+        getSystemService(ActivityManager.class).getMemoryInfo(info);
+        job=new Thread(()->{
+            long[] last={-1000};
+            HarmonyInstaller installer=new HarmonyInstaller(library,(label,n,total)->{
+                long now=SystemClock.uptimeMillis();
+                if(now-last[0]<220&&n!=total)return;
+                last[0]=now;
+                ui.post(()->{
+                    int percent=(int)(n*100/total);
+                    step.setText(label);
+                    bar.setIndeterminate(false);bar.setProgress(percent);
+                    amount.setText(percent+" %    ·    "+n/1048576+" из "+total/1048576+" МиБ");
+                });
+            });
+            try(InputStream s=local==null?null:getContentResolver().openInputStream(local)){
+                if(local!=null&&s==null)throw new IOException("Не удалось прочитать файл");
+                Machine ready=installer.install(s,info.totalMem,info.availMem,Runtime.getRuntime().availableProcessors());
+                ui.post(()->{
+                    job=null;
+                    if(isDestroyed())return;
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    if(visible)startChecked(ready);else details(ready);
+                });
+            }catch(Exception e){
+                boolean paused=Thread.currentThread().isInterrupted();
+                ui.post(()->{
+                    job=null;
+                    if(isDestroyed())return;
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    harmony();
+                    if(!paused)msg("Установка остановлена",e.getMessage()==null?"Проверь интернет и свободное место.":e.getMessage());
+                });
+            }
+        },"oh-install");job.start();
+    }
+
     private void images(){
-        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony  ·  документация"};
+        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony Phone  ·  1,14 ГБ"};
         new AlertDialog.Builder(this).setTitle("Образы систем")
             .setItems(options,(dialog,i)->{
                 if(i==0){androidArm();return;}
-                if(i==3){go(Machine.OH_INFO);return;}
+                if(i==3){harmony();return;}
                 new AlertDialog.Builder(this).setTitle(options[i])
                     .setMessage("Это устаревшая система для офлайн-теста. Не вводи пароли и личные данные.\n\nСкачай ISO в браузере, затем выбери «Создать» → «Android-x86». Приложение сохранит отдельную копию файла.")
                     .setPositiveButton("Скачать ISO",(d,w)->go(i==1?Machine.KITKAT:Machine.ANDROID))
@@ -191,6 +272,7 @@ public final class MainActivity extends Activity {
         place(entry("Диск x86-64","Raw IMG с загрузчиком BIOS",MINT,"x86",()->pick(Kind.X86)),10);
         place(entry("Диск ARM64","UEFI · плата virt · VirtIO · KVM или TCG",ICE,"A64",()->pick(Kind.ARM)),10);
         place(title("OpenHarmony"),24);
+        place(entry("Телефон ARM64","Автоустановка · графический интерфейс",LILAC,"OH",this::harmony),12);
         place(entry("ARM Virt · консоль","qemu-arm-linux-headless · ZIP",LILAC,"OH",()->pick(Kind.OH)),12);
         place(sub("Не подходят отдельные system.img и boot.img, GSI без загрузчика, прошивки конкретных телефонов и образы HarmonyOS для Huawei."),21);
         place(secondary("Где взять образ?",this::images),15);
@@ -211,6 +293,7 @@ public final class MainActivity extends Activity {
         if(request!=51||result!=RESULT_OK||picking==null||data==null||data.getData()==null)return;
         Uri uri=data.getData();Kind type=picking;picking=null;
         if(!"content".equals(uri.getScheme())){toast("Нужен файл из хранилища");return;}
+        if(type==Kind.OH64){installHarmony(uri);return;}
         String id=UUID.randomUUID().toString();
         File tmp=new File(library,"."+id),target=new File(library,id);
         String label=type==Kind.OH?"OpenHarmony":type==Kind.SDK64?"Android 6":type==Kind.ARM?"Диск ARM64":"Android-x86";
@@ -260,7 +343,7 @@ public final class MainActivity extends Activity {
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);d.show();text.requestFocus();
     }
     private void number(Machine m,boolean ram){
-        int[] values=ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
+        int[] values=m.kind==Kind.OH64?(ram?new int[]{2048,3072,4096}:new int[]{2,3,4}):ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
         int selected=-1;String[] labels=new String[values.length];
         for(int i=0;i<values.length;i++){
             labels[i]=values[i]+(ram?" МБ":" vCPU");
@@ -270,20 +353,22 @@ public final class MainActivity extends Activity {
             .setSingleChoiceItems(labels,selected,(d,i)->{d.dismiss();if(ram)m.memory=values[i];else m.cores=values[i];saveDetails(m);})
             .setNegativeButton("Назад",null).show();
     }
+    private void startChecked(Machine m){
+        ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+        getSystemService(ActivityManager.class).getMemoryInfo(info);
+        if(info.availMem>0&&info.availMem<(m.memory+400L)*1048576)
+            new AlertDialog.Builder(this).setTitle("Мало свободной памяти")
+                .setMessage("Android может закрыть машину. Освободи память или выбери меньший объём ОЗУ.")
+                .setNegativeButton("Назад",(d,i)->details(m)).setPositiveButton("Запустить",(d,i)->launch(m))
+                .setOnCancelListener(d->details(m)).show();
+        else launch(m);
+    }
     private void details(Machine m){
         base("details","Машина");current=m;
         LinearLayout banner=panel();
-        put(banner,txt(m.type(),13,m.kind==Kind.OH?LILAC:MINT,610),0);
+        put(banner,txt(m.type(),13,(m.kind==Kind.OH||m.kind==Kind.OH64)?LILAC:MINT,610),0);
         put(banner,txt(m.name,23,INK,720),8);
-        put(banner,primary("▶   Запустить",()->{
-            ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
-            getSystemService(ActivityManager.class).getMemoryInfo(info);
-            if(info.availMem>0&&info.availMem<(m.memory+400L)*1048576)
-                new AlertDialog.Builder(this).setTitle("Мало свободной памяти")
-                    .setMessage("Android может закрыть машину. Освободи память или выбери меньший объём ОЗУ.")
-                    .setNegativeButton("Назад",null).setPositiveButton("Запустить",(d,i)->launch(m)).show();
-            else launch(m);
-        }),18);place(banner,22);
+        put(banner,primary("▶   Запустить",()->startChecked(m)),18);place(banner,22);
         if(m.kind==Kind.OH)place(sub("Профиль ARMv7 · 4 vCPU · 1024 МБ. Для управления используй консоль."),18);
         else{
             place(title("Ресурсы"),22);
@@ -311,7 +396,17 @@ public final class MainActivity extends Activity {
                 "В установщике выбери виртуальный диск sda. После установки переключись на загрузку с диска.",
                 "Для загрузки на диске должна быть установлена система с загрузчиком BIOS."}[idx]),12);
         }
-        if(m.kind==Kind.SDK64){
+        if(m.kind==Kind.OH64){
+            place(entry(m.light?"Лёгкий · 540 × 960":"Чёткий · 720 × 1280",
+                "Экран OpenHarmony · VirtIO",LILAC,"LCD",()->{m.light=!m.light;saveDetails(m);}),15);
+            place(secondary("Подобрать настройки заново",()->{
+                ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+                getSystemService(ActivityManager.class).getMemoryInfo(info);
+                OpenHarmony.tune(m,info.totalMem,info.availMem,Runtime.getRuntime().availableProcessors());
+                m.accelerate=true;saveDetails(m);
+            }),12);
+            place(sub("Сборка "+OpenHarmony.VERSION+" · Данные гостя сохраняются. Первый запуск может занять несколько минут."),14);
+        }else if(m.kind==Kind.SDK64){
             place(entry(m.light?"Лёгкий · 480 × 800":"Чёткий · 600 × 1024",
                 "Экран Android · сенсорный ввод",ICE,"LCD",()->{m.light=!m.light;saveDetails(m);}),16);
             place(sub("Данные сохраняются на диске 2 ГиБ. Первый запуск занимает несколько минут. Для завершения нажми «Выключить» и подтверди действие в Android."),15);
@@ -402,6 +497,12 @@ public final class MainActivity extends Activity {
         HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
         LinearLayout keys=row();keys.setPadding(0,dp(6),dp(6),dp(6));strip.addView(keys);put(body,strip,0);
         if(!serial){
+            if(vm.kind==Kind.OH64){
+                tool(keys,"Журнал / экран",()->{
+                    console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
+                });
+                tool(keys,"Разбудить",()->{if(session!=null)session.key(0x20);});
+            }
             if(vm.kind==Kind.SDK64){
                 String[] names={"Назад","Домой","Недавние","Меню","Питание","Выключить"};
                 String[] codes={"esc","f1","f2","f4","f3","f3 1600"};
@@ -415,7 +516,7 @@ public final class MainActivity extends Activity {
             for(int i=0;i<syms.length;i++){int key=syms[i];tool(keys,labels[i],()->{if(session!=null)session.key(key);});}
         }
         tool(keys,serial?"Ввести команду":"Текст",this::sendText);
-        if(!serial)tool(keys,"Журнал / экран",()->{
+        if(!serial&&vm.kind!=Kind.OH64)tool(keys,"Журнал / экран",()->{
             console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
         });
         if(vm.kind!=Kind.SDK64)tool(keys,"Питание",()->{if(session!=null)session.command("system_powerdown");});
@@ -423,6 +524,7 @@ public final class MainActivity extends Activity {
         session=new Session(this,vm,new Session.Listener(){
             public void frame(int w,int h,byte[] pixels){display.update(w,h,pixels);}
             public void log(String text){
+                display.bootLog(text);
                 synchronized(logs){
                     logs.append(text);if(logs.length()>16384)logs.delete(0,logs.length()-16384);
                     if(!logPending){logPending=true;ui.postDelayed(refreshLog,160);}
@@ -444,8 +546,40 @@ public final class MainActivity extends Activity {
         private final RectF area=new RectF();
         private Bitmap bitmap;
         private int finger=-1;
+        private final long started=SystemClock.uptimeMillis();
+        private volatile int bootStage;
+        private volatile int packages;
+        private volatile boolean waiting=current!=null&&current.kind==Kind.OH64;
+        void bootLog(String line){
+            if(!waiting)return;
+            if(line.contains("SetBundleQuota:")&&line.contains("path=/data/app/")){
+                packages++;bootStage=4;
+            }else if(line.contains("SAMGR:")||line.contains("SAFWK:"))bootStage=Math.max(3,bootStage);
+            else if(line.contains("[Init]")||line.contains("F2FS"))bootStage=Math.max(2,bootStage);
+            else if(bootStage==0)bootStage=1;
+        }
+        private void bootStatus(Canvas c){
+            long seconds=(SystemClock.uptimeMillis()-started)/1000;
+            int x=getWidth()/2,y=getHeight()/2;
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setColor(LILAC);paint.setTextSize(dp(21));c.drawText("OpenHarmony",x,y-dp(25),paint);
+            paint.setColor(INK);paint.setTextSize(dp(14));
+            String stage=bootStage==0?"Подключение экрана":bootStage==1?"Запуск ядра":
+                bootStage==2?"Инициализация системы":bootStage==3?"Запуск системных служб":
+                "Настройка приложений · "+packages;
+            c.drawText(stage,x,y+dp(4),paint);
+            paint.setTextSize(dp(12));paint.setColor(DIM);
+            c.drawText(String.format(Locale.ROOT,"%d:%02d   ·   Журнал доступен внизу",seconds/60,seconds%60),x,y+dp(30),paint);
+            if(seconds>90)c.drawText("Коснись экрана, чтобы скрыть статус",x,y+dp(54),paint);
+            postInvalidateDelayed(1000);
+        }
         Screen(){super(MainActivity.this);setContentDescription("Экран виртуальной машины");}
         synchronized void update(int w,int h,byte[] pixels){
+            if(waiting&&bootStage>0){
+                int bright=0;
+                for(int i=1;i<pixels.length;i+=154)
+                    if(((pixels[i]&0xff)>32||(pixels[i-1]&31)>8)&&++bright>=40){waiting=false;break;}
+            }
             if(bitmap==null||bitmap.getWidth()!=w||bitmap.getHeight()!=h)bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.RGB_565);
             java.nio.ByteBuffer buf=java.nio.ByteBuffer.wrap(pixels);
             if(bitmap.getRowBytes()!=w*2){
@@ -456,6 +590,7 @@ public final class MainActivity extends Activity {
             bitmap.copyPixelsFromBuffer(buf);postInvalidateOnAnimation();
         }
         @Override protected synchronized void onDraw(Canvas c){
+            if(waiting){bootStatus(c);return;}
             if(bitmap==null){
                 paint.setColor(DIM);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(dp(14));
                 c.drawText("Подключаю экран…",getWidth()/2f,getHeight()/2f,paint);return;
@@ -465,6 +600,9 @@ public final class MainActivity extends Activity {
             c.drawBitmap(bitmap,null,area,paint);
         }
         @Override public synchronized boolean onTouchEvent(MotionEvent e){
+            if(waiting&&e.getActionMasked()==MotionEvent.ACTION_DOWN){
+                waiting=false;invalidate();return true;
+            }
             if(session==null||area.isEmpty()||bitmap==null)return false;
             int action=e.getActionMasked();
             if(action==MotionEvent.ACTION_DOWN){

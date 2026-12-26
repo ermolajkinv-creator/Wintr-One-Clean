@@ -1,20 +1,30 @@
-# TerraEmu 0.2.0
+# TerraEmu 0.3.0
 
-[**Скачать APK · 12,6 МиБ**](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.2.0.apk?raw=true)  ·  [Полные исходники и зависимости](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.2.0-full-source.zip?raw=true)  ·  [SHA-256](dist/SHA256SUMS)
+[**Скачать APK · 12,6 МиБ**](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.3.0.apk?raw=true)  ·  [Полные исходники и зависимости](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.3.0-full-source.zip?raw=true)  ·  [SHA-256](dist/SHA256SUMS)
 
 <p>
-  <img src="screenshots/create.png" width="205" alt="Выбор профиля TerraEmu">
-  <img src="screenshots/home.png" width="223" alt="Рабочий стол тестового гостя на Linux">
-  <img src="screenshots/apps.png" width="223" alt="Приложения Android 6.0 в гостевой системе">
+  <img src="screenshots/create.png" width="228" alt="Выбор профиля TerraEmu">
+  <img src="screenshots/harmony.png" width="228" alt="Автоустановка OpenHarmony Phone ARM64">
 </p>
 
-Слева показан интерфейс приложения в Robolectric. Рядом приведены снимки экрана гостя Android 6.0 ARM64, запущенного на Linux. На смартфоне и с KVM эта сборка пока не проверялась. См. [результаты тестов](TESTS.md).
+Снимки интерфейса TerraEmu получены в Robolectric. См. [проверки этой версии и ограничения запуска](TESTS.md). Предыдущая [версия 0.2.0](dist/TerraEmu-0.2.0.apk) сохранена в этой ветке.
 
-Экспериментальное отдельное Android-приложение для устройств с **64-битным Android 10+ и ABI arm64-v8a**. Гостевые ОС в APK не входят. Интерфейс на русском языке. Нет запроса root, разрешения INTERNET, общих папок, доступа к дискам телефона или сетевого порта VNC. Приложение запускает QEMU в собственном UID. Используйте проверенные образы, потому что полноценной дополнительной песочницы вокруг QEMU нет.
+Экспериментальное отдельное Android-приложение для устройств с **64-битным Android 10+ и ABI arm64-v8a**. Гостевые ОС в APK не входят. Интерфейс на русском языке. Разрешение INTERNET нужно установщику OpenHarmony для связи с GitHub. Гостевые системы работают без сети. Нет запроса root, общих папок, прямого доступа к дискам телефона или сетевого порта VNC. Приложение запускает QEMU в собственном UID. Используйте проверенные образы, потому что полноценной дополнительной песочницы вокруг QEMU нет.
+
+## Автоматическая установка OpenHarmony Phone
+
+1. Установите APK поверх TerraEmu 0.2.0 или с нуля. Оставьте около **5 ГиБ** свободного места. Для начала новой установки приложение проверяет наличие 4,06 ГиБ. Диск данных гостя вырастает по мере использования.
+2. Нажмите **Создать**. В разделе **OpenHarmony** выберите **Телефон ARM64 → Установить и запустить**. Первое скачивание занимает **1,14 ГБ**. Оставьте приложение открытым. При обрыве связи выберите **Продолжить установку** на главном экране. Уже сохранённая часть будет использована повторно.
+3. TerraEmu проверяет SHA-256, распаковывает восемь файлов и сохраняет машину в закрытой папке приложения. Архив из кэша удаляется. Приложение само выбирает 2–4 ГиБ памяти и 2 или 4 виртуальных ядра, настраивает экран 540 × 960 и запускает машину. Параметры можно поменять позже. Гость получает запрос на русский язык, перевод зависит от сборки.
+4. В следующий раз откройте **OpenHarmony Phone** на главном экране. Повторно скачивать образ не нужно. Во время запуска можно посмотреть журнал и ход подготовки приложений.
+
+**Ограничения.** Это экспериментальная сборка сообщества [harmony-contrib/ohos-qemu v20261213](https://github.com/harmony-contrib/ohos-qemu/releases/tag/v20261213) для QEMU. Прошивки Huawei HarmonyOS и HarmonyOS NEXT не поддерживаются. Для приемлемой скорости желателен KVM. В программном режиме TCG загрузка может занять больше 10 минут или остановиться. Смотрите [результаты проверок](TESTS.md). Не вводите личные данные.
+
+Если GitHub недоступен на телефоне, перенесите оригинальный файл `openharmony-qemu-arm64-arm64_virt-phone.tar.gz` из указанного выпуска и нажмите **Открыть готовый архив .tar.gz**. Размер 1 137 629 525 байт, SHA-256 `8845bc4b98548f85e9778890911c2295abdb3cec0ff3c51aa24d27038aeb87c6`. Исходный файл останется на месте, для него нужно дополнительное пространство. Сценарии из архива не запускаются.
 
 ## Гостевой Android ARM64
 
-1. Установите TerraEmu 0.2.0. Сборку 0.1.0 можно обновить без удаления. Пакет и сертификат совпадают.
+1. Установите TerraEmu 0.3.0. Сборки 0.1.0 и 0.2.0 можно обновить без удаления. Пакет и сертификат совпадают.
 2. Выберите **Создать → Android ARM64**. Ознакомьтесь с [условиями Android SDK](https://developer.android.com/studio/terms). По кнопке **Скачать ZIP** браузер откроет [образ Android 6.0 ARM64, API 23 r07](https://dl.google.com/android/repository/sys-img/android/arm64-v8a-23_r07.zip) с сервера Google. ZIP занимает около 242 МиБ. Образ в APK не входит.
 3. Вернитесь в тот же раздел и нажмите **Выбрать ZIP**. Укажите файл `arm64-v8a-23_r07.zip` без распаковки. TerraEmu проверяет файлы и SHA-256 исходного архива `74427db25e4b56a424d4f7d874a253bcd43c0db7be2c7b0b5dbb142e860131a4`. Перепакованные ZIP и другие ревизии не подойдут.
 4. Нажмите **Запустить**. Начните с 1536 МБ, 2 vCPU и 480 × 800. Для более чёткого экрана доступно 600 × 1024. При нехватке свободной памяти можно выбрать 1024 МБ. Первая загрузка может занять несколько минут. Для просмотра сообщений прокрутите нижнюю панель до **Журнал / экран**.
@@ -39,11 +49,12 @@ Android 6.0 устарел. Это локальная среда для авто
 | Android-x86 | Загрузочный ISO 9660, до 12 ГиБ. Прямой Live при наличии kernel и initrd.img в корне | SeaBIOS, IDE, VGA, USB tablet, TCG |
 | Диск x86-64 | Целый загрузочный raw IMG с MBR, до 32 ГиБ | BIOS, IDE, VGA, TCG |
 | Диск ARM64 | Целый raw GPT-диск до 32 ГиБ с UEFI-загрузчиком под QEMU virt, VirtIO Block, PCI, VirtIO GPU и USB | EDK II, KVM при наличии доступа к /dev/kvm или TCG |
-| OpenHarmony | ZIP из шести файлов сборки qemu-arm-linux-headless, до 16 ГиБ распакованными | ARMv7 Cortex-A7, 4 vCPU, 1024 МБ, UART |
+| OpenHarmony Phone | Автоустановка или оригинальный архив .tar.gz версии v20261213 | ARM64 virt, VirtIO GPU, планшет и клавиатура, KVM или TCG |
+| OpenHarmony ARM Virt | ZIP из шести файлов сборки qemu-arm-linux-headless, до 16 ГиБ распакованными | ARMv7 Cortex-A7, 4 vCPU, 1024 МБ, UART |
 
-Для OpenHarmony выберите ровно **zImage-dtb, ramdisk.img, updater.img, system.img, vendor.img, userdata.img**. Разделы должны быть в raw-формате. [Параметры платформы](https://github.com/openharmony/vendor_ohemu/blob/master/qemu_arm_linux_headless/qemu_run.sh). Управление через кнопку ввода команды. Профиль предназначен для консоли. Заводская HarmonyOS, HarmonyOS NEXT, ZIP обновления телефона, отдельный boot.img, произвольный system.img, GSI без загрузчика и другие образы эмулятора Android Studio не поддерживаются.
+Только для старого профиля **ARM Virt · консоль** выберите ZIP с шестью файлами **zImage-dtb, ramdisk.img, updater.img, system.img, vendor.img, userdata.img**. Разделы должны быть в raw-формате. [Параметры платформы](https://github.com/openharmony/vendor_ohemu/blob/master/qemu_arm_linux_headless/qemu_run.sh). Управление через кнопку ввода команды. Профиль предназначен для консоли. Заводская HarmonyOS, HarmonyOS NEXT, ZIP обновления телефона, отдельный boot.img, произвольный system.img, GSI без загрузчика и другие образы эмулятора Android Studio не поддерживаются.
 
-Доступность KVM определяется прошивкой и политикой Android. Кнопка «Авто» не выдаёт приложению дополнительных прав. Строка над экраном показывает реально выбранный режим. KVM доступен только в двух профилях ARM64. Для API 23 также требуется совместимость с GICv2. Если загрузка через KVM зависает, выключите ускорение в настройках машины. В TCG используются многопоточная трансляция и кэш кода. Экран получает изменения локально через Unix-сокет, с ограничением запросов до 30 кадров/с. Фактическая частота зависит от нагрузки. Звук, 3D-ускорение, сеть и мультитач не реализованы.
+Доступность KVM определяется прошивкой и политикой Android. Кнопка «Авто» не выдаёт приложению дополнительных прав. Строка над экраном показывает реально выбранный режим. KVM доступен только в профилях ARM64. Для API 23 также требуется совместимость с GICv2. Если загрузка через KVM зависает, выключите ускорение в настройках машины. В TCG используются многопоточная трансляция и кэш кода. Экран получает изменения локально через Unix-сокет, с ограничением запросов до 30 кадров/с. Фактическая частота зависит от нагрузки. Звук, 3D-ускорение, сеть и мультитач не реализованы.
 
 ## Сборка
 
@@ -56,9 +67,9 @@ bash native/build-core.sh work
 bash build.sh
 ```
 
-Команда создаёт out/TerraEmu-0.2.0.apk и собственный ключ в ~/.android/terraemu-keys. Путь задаётся SIGNING_DIR. Берегите эту папку и не включайте её в архив. Собственная подпись отличается от подписи распространяемого APK. Каталог готового движка задаётся NATIVE_DIR.
+Команда создаёт out/TerraEmu-0.3.0.apk и собственный ключ в ~/.android/terraemu-keys. Путь задаётся SIGNING_DIR. Берегите эту папку и не включайте её в архив. Собственная подпись отличается от подписи распространяемого APK. Каталог готового движка задаётся NATIVE_DIR.
 
-Полный архив в каталоге `dist` уже содержит папку `third-party`. Распакуйте его и собирайте проект в каталоге `TerraEmu`. Изменения QEMU входят в `native/terra-android.inc` и устанавливаются сценарием `native/patch-qemu.py` до сборки. Файл `native/cache.ext4.gz` содержит только пустую файловую систему. Для создания заново в пустом временном каталоге выполните
+В полном архиве `TerraEmu-0.3.0-full-source.zip` каталог `third-party/` уже находится рядом с `native/`. Изменения QEMU входят в `native/terra-android.inc` и устанавливаются сценарием `native/patch-qemu.py` до сборки. Файл `native/cache.ext4.gz` содержит только пустую файловую систему. Для создания заново в пустом временном каталоге выполните
 
 ```bash
 mke2fs -q -t ext4 -O ^64bit,^metadata_csum,^orphan_file -b 4096 -F -L cache -E lazy_itable_init=0,lazy_journal_init=0 cache-empty.img 128M
@@ -76,7 +87,10 @@ bash tests/smoke.sh
 bash tests/smoke.sh /path/to/android-x86_64-9.0-r2.iso
 # Реальный SDK ARM64, отдельный каталог для машины
 classes=$(mktemp -d)
-javac -encoding UTF-8 -d "$classes" src/dev/terra/emu/{Rfb,Machine,ArmAndroid}.java tests/*.java
+javac -encoding UTF-8 -d "$classes" src/dev/terra/emu/{Rfb,Machine,ArmAndroid,OpenHarmony,HarmonyInstaller}.java tests/*.java
+java -cp "$classes" dev.terra.emu.HarmonyTest
+# Необязательно, в новом каталоге с 5 ГиБ места. Вместо пути можно указать --download
+java -Xmx96m -cp "$classes" dev.terra.emu.HarmonyImageTest /path/to/openharmony-qemu-arm64-arm64_virt-phone.tar.gz "$classes/oh"
 java -Xmx96m -cp "$classes" Arm64Test /path/to/arm64-v8a-23_r07.zip "$classes/guest"
 mapfile -t argv < <(java -cp "$classes" Commands "$classes/guest" SDK64 "$PWD/work/lib/arm64-v8a" "$PWD/work/fw")
 # На Linux ARM64 запускайте без qemu-aarch64

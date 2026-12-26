@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 native=$(realpath "${NATIVE_DIR:-work}")
-output=$(realpath -m "${1:-out/TerraEmu-0.2.0.apk}")
+output=$(realpath -m "${1:-out/TerraEmu-0.3.0.apk}")
 mkdir -p "$(dirname "$output")"
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 android="$ANDROID_HOME/platforms/android-36/android.jar"

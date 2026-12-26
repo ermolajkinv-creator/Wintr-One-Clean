@@ -106,6 +106,50 @@ public class TerraEmuTest {
             assertEquals(4,ShadowAlertDialog.getLatestAlertDialog().getListView().getCount());
         }
     }
+    @Test public void harmonySetup()throws Exception{
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();
+            ((View)find(root,"Телефон ARM64").getParent().getParent()).performClick();
+            assertNotNull(find(root,"Установить и запустить"));
+            assertNotNull(find(root,"SHA-256"));
+            assertNull(shadowOf(a).getNextStartedActivity());
+            capture(a,"harmony");
+            find(root,"Открыть готовый архив").performClick();
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
+        }
+    }
+    @Test public void harmonyResume()throws Exception{
+        File library=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests");library.mkdirs();
+        try(RandomAccessFile r=new RandomAccessFile(new File(library,HarmonyInstaller.PART),"rw")){r.setLength(1<<24);}
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            ((View)find(root,"Продолжить установку").getParent().getParent()).performClick();
+            assertNotNull(find(root,"Сохранено 16"));
+            assertNotNull(find(root,"Продолжить установку"));
+            find(root,"Удалить загрузку").performClick();
+            assertEquals(0,HarmonyInstaller.cached(library));
+        }
+    }
+    @Test public void harmonyResources()throws Exception{
+        File guest=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests/"+HarmonyInstaller.DIR);
+        guest.mkdirs();new Machine(guest,Machine.Kind.OH64,"Phone").save();
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();
+            ((View)find(root,"Телефон ARM64").getParent().getParent()).performClick();
+            assertNotNull(find(root,"Подобрать настройки"));
+            assertNull(find(root,"Установить и запустить"));
+            ((View)find(root,"540 × 960").getParent().getParent()).performClick();
+            assertFalse(Machine.load(guest).light);
+            find(root,"Подобрать настройки").performClick();
+            assertTrue(Machine.load(guest).light);
+            capture(a,"harmony-profile");
+        }
+    }
     @Test public void openProfile()throws Exception{
         File guest=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests/test");guest.mkdirs();
         Machine m=new Machine(guest,Machine.Kind.ISO,"Android 9.0");

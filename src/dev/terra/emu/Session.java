@@ -48,7 +48,9 @@ final class Session {
     private void prepare()throws IOException {
         new File(fw,"keymaps").mkdirs();
         asset("keymaps/en-us",new File(fw,"keymaps/en-us"));
-        if(vm.kind==Machine.Kind.SDK64){
+        if(vm.kind==Machine.Kind.OH64){
+            OpenHarmony.checkFiles(vm.root);
+        }else if(vm.kind==Machine.Kind.SDK64){
             if(!vm.file("cache.img").isFile()){
                 try(InputStream in=app.getAssets().open("fw/cache.ext4.gz")){
                     ArmAndroid.prepareCache(vm,in);
