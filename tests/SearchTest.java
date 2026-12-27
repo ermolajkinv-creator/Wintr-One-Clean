@@ -13,6 +13,9 @@ public final class SearchTest {
         match(true, "Google Street View", "WinterExplore");
         match(true, "свободная ходьба", "WinterExplore");
         match(true, "плеер", "Wintr Wave");
+        match(true, "судо бифор", "SUDO: Before");
+        match(true, "лето Мио", "SUDO: Before");
+        match(false, "After School", "SUDO: Before");
         match(true, "судо после школы", "SUDO: After School");
         match(true, "Мио TerraCode", "SUDO: After Story");
         match(true, "судо афтер стори", "SUDO: After Story");

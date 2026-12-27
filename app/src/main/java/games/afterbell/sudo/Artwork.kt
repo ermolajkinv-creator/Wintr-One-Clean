@@ -116,7 +116,7 @@ class Artwork(ctx:Context,val gallery:Gallery):View(ctx) {
         }
     }
 }
-class Wordmark(ctx:Context):View(ctx){
+class Wordmark(ctx:Context, private val caption:String="AFTER SCHOOL"):View(ctx){
     private val p=Paint(Paint.ANTI_ALIAS_FLAG)
     private val logo=Path().apply {
         fillType=Path.FillType.EVEN_ODD
@@ -143,6 +143,6 @@ class Wordmark(ctx:Context):View(ctx){
         p.color=red;c.drawRect(6f,95f,36f,97f,p);c.drawRect(304f,95f,333f,97f,p)
         p.typeface=Typeface.DEFAULT_BOLD;p.textSize=16f;p.letterSpacing=.38f
         p.color=white;p.textAlign=Paint.Align.CENTER
-        c.drawText("AFTER SCHOOL",170f,103f,p)
+        c.drawText(caption,170f,103f,p)
     }
 }

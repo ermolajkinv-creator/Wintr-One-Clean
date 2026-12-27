@@ -52,7 +52,7 @@ class DeltaTests(unittest.TestCase):
         self.assertEqual(self.original, self.old.read_bytes())
 
     def test_reject_wrong_base(self):
-        with self.assertRaisesRegex(ValueError, "1.21.0"):
+        with self.assertRaisesRegex(ValueError, "1.23.0"):
             d.apply(self.new, self.delta, self.target)
         self.assertFalse(self.target.exists())
 
