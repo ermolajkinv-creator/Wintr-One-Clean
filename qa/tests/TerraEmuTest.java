@@ -106,6 +106,84 @@ public class TerraEmuTest {
             assertEquals(4,ShadowAlertDialog.getLatestAlertDialog().getListView().getCount());
         }
     }
+    void clickRow(View root,String label){
+        ((View)find(root,label).getParent().getParent()).performClick();
+    }
+    @Test public void androidVersions()throws Exception{
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();
+            clickRow(root,"Android 10–17");
+            capture(a,"versions");
+            for(int version=17;version>=10;version--){
+                AndroidGuest g=AndroidGuest.get(version);
+                clickRow(root,g.name());
+                assertNotNull(find(root,g.filename));
+                assertNotNull(find(root,g.desktop()?"ЭКРАН":"КОНСОЛЬ"));
+                if(version==17){
+                    capture(a,"android17");
+                    find(root,"О сборке на GitHub").performClick();
+                    assertEquals(g.source,shadowOf(a).getNextStartedActivity().getDataString());
+                    find(root,"Открыть готовый ZIP").performClick();
+                    assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
+                    a.onActivityResult(51,Activity.RESULT_CANCELED,null);
+                }
+                if(version==10){
+                    find(root,"Установить и запустить").performClick();
+                    AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();
+                    assertEquals("Принимаю",d.getButton(-1).getText().toString());
+                    d.getButton(-2).performClick();
+                }
+                a.onBackPressed();
+                assertNotNull(find(root,"Версии Android"));
+            }
+            a.onBackPressed();
+            assertNotNull(find(root,"Новая машина"));
+        }
+    }
+    @Test public void androidResumeAndStorage()throws Exception{
+        File lib=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests");lib.mkdirs();
+        AndroidGuest g=AndroidGuest.get(16);
+        try(RandomAccessFile r=new RandomAccessFile(g.part(lib),"rw")){r.setLength(8L<<20);}
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            clickRow(root,"Продолжить установку");
+            assertNotNull(find(root,"Сохранено 8"));
+            find(root,"Удалить загрузку").performClick();
+            assertFalse(g.part(lib).exists());
+            File folder=g.target(lib);folder.mkdirs();
+            Machine m=new Machine(folder,Machine.Kind.ANDROID,"Android 16");
+            g.tune(m,6*Machine.GIB,3*Machine.GIB,8);m.save();
+            a.onBackPressed();clickRow(root,"Android 16");
+            assertNotNull(find(root,"Запустить"));
+            clickRow(root,"720 × 1280");
+            assertNotNull(find(root,"1080 × 1920"));
+            assertFalse(Machine.load(folder).light);
+            clickRow(root,"TCG · быстрый режим");
+            assertNotNull(find(root,"TCG · совместимость"));
+            assertTrue(Machine.load(folder).slowClock);
+        }
+    }
+    @Test public void androidSdkFallback()throws Exception{
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();
+            clickRow(root,"Android 10–17");
+            for(int version=15;version<=17;version++){
+                clickRow(root,"Android "+version);
+                clickRow(root,"Запуск без графики");
+                assertNotNull(find(root,"КОНСОЛЬ"));
+                assertNotNull(find(root,AndroidGuest.get(version,true).filename));
+                find(root,"Открыть готовый ZIP").performClick();
+                assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
+                a.onActivityResult(51,Activity.RESULT_CANCELED,null);
+                a.onBackPressed();
+            }
+        }
+    }
     @Test public void harmonySetup()throws Exception{
         try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
             MainActivity a=controller.get();

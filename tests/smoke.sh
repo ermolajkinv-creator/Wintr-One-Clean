@@ -11,9 +11,10 @@ cleanup(){
 }
 trap cleanup EXIT
 mkdir "$t/classes"
-javac -encoding UTF-8 -d "$t/classes" src/dev/terra/emu/{Rfb,Machine,ArmAndroid,OpenHarmony,HarmonyInstaller}.java tests/*.java
+javac -encoding UTF-8 -d "$t/classes" src/dev/terra/emu/{Rfb,Machine,ArmAndroid,OpenHarmony,HarmonyInstaller,ImageTransfer,AndroidGuest}.java tests/*.java
 java -cp "$t/classes" DisplayProtocolTest
 java -cp "$t/classes" dev.terra.emu.HarmonyTest
+java -cp "$t/classes" dev.terra.emu.AndroidGuestTest
 java -cp "$t/classes" dev.terra.emu.MachineTest "$@"
 out="$PWD/out/tests"
 mkdir -p "$out"

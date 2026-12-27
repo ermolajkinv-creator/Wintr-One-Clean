@@ -30,6 +30,7 @@ public final class MainActivity extends Activity {
     private final StringBuilder logs=new StringBuilder();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private File library;
+    private AndroidGuest choice=AndroidGuest.get(17);
     private String screen="home";
     private int dp(float x){return Math.round(x*getResources().getDisplayMetrics().density);}
     private LinearLayout box(boolean row){
@@ -81,10 +82,11 @@ public final class MainActivity extends Activity {
         window=new FrameLayout(this);window.setBackgroundColor(BG);
         if(Build.VERSION.SDK_INT>=30)window.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;});
         setContentView(window);library=new File(getFilesDir(),"guests");library.mkdirs();
+        if(b!=null)choice=AndroidGuest.get(b.getInt("androidVersion",17),b.getBoolean("androidSdk"));
         if(b!=null && b.containsKey("picking"))picking=Kind.valueOf(b.getString("picking"));
         home();
     }
-    @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);if(picking!=null)b.putString("picking",picking.name());}
+    @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("androidVersion",choice.version);b.putBoolean("androidSdk",!choice.desktop());if(picking!=null)b.putString("picking",picking.name());}
     @Override protected void onStart(){super.onStart();visible=true;if(session!=null)session.background(false);}
     @Override protected void onStop(){visible=false;if(session!=null)session.background(true);super.onStop();}
     @Override protected void onDestroy(){
@@ -92,7 +94,8 @@ public final class MainActivity extends Activity {
     }
     @Override public void onConfigurationChanged(Configuration c){
         super.onConfigurationChanged(c);
-        if(session==null&&job==null){if(screen.equals("new"))choose();else if(screen.equals("details"))details(current);else if(screen.equals("harmony"))harmony();else home();}
+        if(session==null&&job==null){if(screen.equals("new"))choose();else if(screen.equals("details"))details(current);else if(screen.equals("harmony"))harmony();
+            else if(screen.equals("android"))androidVersions();else if(screen.equals("release"))androidPage(choice);else home();}
     }
     private void base(String where,String label){
         screen=where;window.removeAllViews();
@@ -103,7 +106,7 @@ public final class MainActivity extends Activity {
         LinearLayout top=row();
         if(screen.equals("home")){
             ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.logo);add(top,logo,dp(39),dp(39),0,0);
-        }else add(top,secondary("‹",this::home),dp(44),dp(44),0,0);
+        }else add(top,secondary("‹",this::onBackPressed),dp(44),dp(44),0,0);
         stretch(top,txt(label,22,INK,710),11);
         add(top,button("?",PANEL,DIM,this::guide),dp(44),dp(44),6,0);place(top,0);
     }
@@ -124,7 +127,7 @@ public final class MainActivity extends Activity {
         TextView badge=txt("ARM64   /   "+(Session.hasKvm()?"KVM + TCG":"TCG"),11,MINT,720);
         badge.setLetterSpacing(.06f);put(text,badge,0);
         put(text,txt("Новая машина",getResources().getConfiguration().screenWidthDp>=366?23:19,INK,715),11);
-        put(text,txt("Запуск из образа",13,0xffbbd0c8,440),5);
+        put(text,txt("Android и OpenHarmony",13,0xffbbd0c8,440),5);
         add(text,primary("＋  Создать",this::choose),dp(139),dp(48),20,0);
         FrameLayout.LayoutParams hero=new FrameLayout.LayoutParams(F,W);hero.rightMargin=dp(127);feature.addView(text,hero);place(feature,21);
         LinearLayout meta=row();stretch(meta,sub("Свободно на устройстве"),0);
@@ -141,9 +144,12 @@ public final class MainActivity extends Activity {
         all.sort((a,b)->Long.compare(b.created,a.created));
         if(all.isEmpty()){
             LinearLayout empty=panel();put(empty,txt("Пока нет образов",16,INK,650),0);
-            put(empty,sub("Добавь Android ARM64, Android-x86 или OpenHarmony."),7);
+            put(empty,sub("Выбери Android 10–17 в каталоге или добавь свой образ."),7);
             put(empty,button("Где взять образ?",CONTROL,MINT,this::images),14);place(empty,13);
         }
+        for(AndroidGuest[] set:new AndroidGuest[][]{AndroidGuest.ALL,AndroidGuest.EXTRA})
+        for(AndroidGuest g:set)if(g.cached(library)>0&&!g.target(library).exists())
+            place(entry("Продолжить установку",g.name()+(g.desktop()?" · ":" · SDK · ")+g.cached(library)/1048576+" МиБ загружено",MINT,""+g.version,()->androidPage(g)),10);
         if(HarmonyInstaller.cached(library)>0&&!new File(library,HarmonyInstaller.DIR).exists())
             place(entry("Продолжить установку","OpenHarmony · ARM64",LILAC,"OH",this::harmony),10);
         for(Machine m:all)place(entry(m.name,m.type()+"   ·   "+m.memory+" МБ",
@@ -153,8 +159,8 @@ public final class MainActivity extends Activity {
         place(entry("Образы систем","Android ARM64, x86 и OpenHarmony",ICE,"ISO",this::images),9);
     }
     private void guide(){
-        new AlertDialog.Builder(this).setTitle("TerraEmu 0.3")
-        .setMessage("Для OpenHarmony выбери «Создать» → «Телефон ARM64» → «Установить и запустить». Для Android ARM64 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть доступна установщику. В гостевых системах сеть и общие папки отключены.")
+        new AlertDialog.Builder(this).setTitle("TerraEmu 0.4")
+        .setMessage("Для Android 10–17 открой «Создать» → «Android 10–17» и выбери версию. У Android 15–17 есть экран, у 10–14 только консоль. Для OpenHarmony выбери «Создать» → «Телефон ARM64» → «Установить и запустить». Для Android 6.0 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть доступна установщику. В гостевых системах сеть и общие папки отключены.")
         .setNeutralButton("Лицензии",(d,w)->licences()).setPositiveButton("OK",null).show();
     }
     private void licences(){
@@ -170,6 +176,65 @@ public final class MainActivity extends Activity {
             .setNeutralButton("Условия",(d,w)->go("https://developer.android.com/studio/terms"))
             .setNegativeButton("Скачать ZIP",(d,w)->go(ArmAndroid.URL))
             .setPositiveButton("Выбрать ZIP",(d,w)->browse(Kind.SDK64)).show();
+    }
+    private void androidVersions(){
+        base("android","Версии Android");
+        place(title("С экраном"),21);
+        place(sub("Сборки LineageOS для ARM64"),5);
+        for(AndroidGuest g:AndroidGuest.ALL){
+            if(g.version==14){
+                place(title("Только консоль"),23);
+                place(sub("Образы Android SDK без рабочего стола"),5);
+            }
+            boolean installed=g.target(library).exists();
+            long saved=g.cached(library);
+            String state=installed?"Открыть":saved>0?"Продолжить":g.bytes/1048576+" МиБ";
+            String detail=g.desktop()?"LineageOS "+g.lineage:"SDK · API "+g.api();
+            LinearLayout item=entry(g.name(),detail+"  ·  "+state,g.desktop()?MINT:ICE,""+g.version,()->androidPage(g));
+            item.setPadding(dp(13),dp(7),dp(13),dp(7));
+            place(item,8);
+        }
+    }
+    private void consoleOption(AndroidGuest g){
+        if(!g.desktop())return;
+        AndroidGuest sdk=AndroidGuest.get(g.version,true);
+        String action=sdk.target(library).exists()?"Открыть консоль SDK":"Запуск без графики";
+        place(entry(action,"Отдельная машина · SDK "+sdk.api()+" · "+sdk.bytes/1048576+" МиБ",ICE,">_",()->androidPage(sdk)),18);
+    }
+    private void androidPage(AndroidGuest g){
+        choice=g;
+        if(g.target(library).exists()){
+            try{details(Machine.load(g.target(library)));}
+            catch(Exception e){msg("Не удалось открыть "+g.name(),"Проверь данные машины. Файлы сохранены.");}
+            return;
+        }
+        base("release",g.name()+(g.suffix().isEmpty()?"":" · SDK"));
+        long stored=g.cached(library);
+        LinearLayout banner=panel();
+        put(banner,txt(g.desktop()?"ЭКРАН   /   ARM64":"КОНСОЛЬ   /   ARM64",12,g.desktop()?MINT:ICE,700),0);
+        put(banner,txt(g.desktop()?"LineageOS "+g.lineage:"Android SDK · API "+g.api(),25,INK,720),8);
+        put(banner,sub(g.desktop()?"Сборка сообщества jqssun с GitHub. Экспериментальный запуск с сенсорным управлением.":"Образ Google для отладки. Доступна командная строка. Рабочий стол и приложения с графикой недоступны."),9);
+        if(stored>0)put(banner,sub("Сохранено "+stored/1048576+" из "+g.bytes/1048576+" МиБ"),10);
+        put(banner,primary(stored>0?"Продолжить установку":"Установить и запустить",()->{
+            if(g.desktop())installImage(null,g);
+            else new AlertDialog.Builder(this).setTitle("Условия Android SDK")
+                .setMessage("Перед загрузкой образа Google ознакомься с условиями Android SDK. Продолжай, если принимаешь их.")
+                .setNegativeButton("Отмена",null).setNeutralButton("Условия",(d,i)->go(g.source))
+                .setPositiveButton("Принимаю",(d,i)->installImage(null,g)).show();
+        }),16);
+        place(banner,20);
+        consoleOption(g);
+        place(title("Перед установкой"),23);
+        place(sub(String.format(Locale.getDefault(),"Загрузка %d МиБ. Для установки нужно %.1f ГиБ. Сейчас свободно %.1f ГиБ.",
+            g.bytes/1048576,Math.ceil(10.0*(g.space-stored)/Machine.GIB)/10,library.getUsableSpace()/(double)Machine.GIB)),10);
+        place(sub("TerraEmu проверит SHA-256, распакует образ и подберёт ресурсы. Данные каждой версии хранятся отдельно и могут занять дополнительное место."),11);
+        place(sub("Первый запуск без KVM может занять больше 10 минут. У гостевой системы нет сети. Используй её для тестов без личных данных."),11);
+        place(secondary(g.desktop()?"О сборке на GitHub":"Условия Android SDK",()->go(g.source)),18);
+        place(secondary("Открыть готовый ZIP",()->browse(Kind.ANDROID)),9);
+        TextView file=sub(g.filename);file.setTextIsSelectable(true);place(file,10);
+        if(stored>0)place(button("Удалить загрузку",PANEL,RED,()->{
+            if(g.discard(library))androidPage(g);else toast("Не удалось удалить загрузку");
+        }),11);
     }
     private void harmony(){
         File folder=new File(library,HarmonyInstaller.DIR);
@@ -198,12 +263,13 @@ public final class MainActivity extends Activity {
             if(HarmonyInstaller.discard(library))harmony();else toast("Не удалось удалить загрузку");
         }),9);
     }
-    private void installHarmony(Uri local){
+    private void installHarmony(Uri local){installImage(local,null);}
+    private void installImage(Uri local,AndroidGuest guest){
         if(job!=null||session!=null)return;
         base("install","Установка");page.getChildAt(0).setVisibility(View.GONE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LinearLayout box=panel();
-        put(box,txt("OpenHarmony · ARM64",20,INK,700),0);
+        put(box,txt(guest==null?"OpenHarmony · ARM64":guest.name()+" · ARM64",20,INK,700),0);
         TextView step=txt("Подготовка…",15,LILAC,600),amount=sub("Проверяю свободное место");
         put(box,step,20);
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -217,7 +283,7 @@ public final class MainActivity extends Activity {
         getSystemService(ActivityManager.class).getMemoryInfo(info);
         job=new Thread(()->{
             long[] last={-1000};
-            HarmonyInstaller installer=new HarmonyInstaller(library,(label,n,total)->{
+            OpenHarmony.Status progress=(label,n,total)->{
                 long now=SystemClock.uptimeMillis();
                 if(now-last[0]<220&&n!=total)return;
                 last[0]=now;
@@ -227,10 +293,13 @@ public final class MainActivity extends Activity {
                     bar.setIndeterminate(false);bar.setProgress(percent);
                     amount.setText(percent+" %    ·    "+n/1048576+" из "+total/1048576+" МиБ");
                 });
-            });
-            try(InputStream s=local==null?null:getContentResolver().openInputStream(local)){
+            };
+            try(InputStream s=local==null?null:getContentResolver().openInputStream(local);
+                InputStream template=guest!=null&&!guest.desktop()?getAssets().open("fw/userdata.blocks.gz"):null){
                 if(local!=null&&s==null)throw new IOException("Не удалось прочитать файл");
-                Machine ready=installer.install(s,info.totalMem,info.availMem,Runtime.getRuntime().availableProcessors());
+                int cores=Runtime.getRuntime().availableProcessors();
+                Machine ready=guest==null?new HarmonyInstaller(library,progress).install(s,info.totalMem,info.availMem,cores)
+                    :guest.install(library,s,template,info.totalMem,info.availMem,cores,progress);
                 ui.post(()->{
                     job=null;
                     if(isDestroyed())return;
@@ -243,17 +312,18 @@ public final class MainActivity extends Activity {
                     job=null;
                     if(isDestroyed())return;
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-                    harmony();
+                    if(guest==null)harmony();else androidPage(guest);
                     if(!paused)msg("Установка остановлена",e.getMessage()==null?"Проверь интернет и свободное место.":e.getMessage());
                 });
             }
-        },"oh-install");job.start();
+        },"image-install");job.start();
     }
 
     private void images(){
-        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony Phone  ·  1,14 ГБ"};
+        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony Phone  ·  1,14 ГБ","Android 10–17  ·  ARM64"};
         new AlertDialog.Builder(this).setTitle("Образы систем")
             .setItems(options,(dialog,i)->{
+                if(i==4){androidVersions();return;}
                 if(i==0){androidArm();return;}
                 if(i==3){harmony();return;}
                 new AlertDialog.Builder(this).setTitle(options[i])
@@ -267,6 +337,7 @@ public final class MainActivity extends Activity {
         base("new","Новая машина");
         place(sub("Файлы копируются в хранилище TerraEmu. Исходный образ остаётся без изменений."),21);
         place(title("Android"),23);
+        place(entry("Android 10–17","Выбор версии и автоустановка",MINT,"A64",this::androidVersions),12);
         place(entry("Android ARM64","Android 6.0 · ZIP из Android SDK",ICE,"A64",this::androidArm),12);
         place(entry("Android-x86","Загрузочный ISO · Live или установка",MINT,"ISO",()->pick(Kind.ISO)),12);
         place(entry("Диск x86-64","Raw IMG с загрузчиком BIOS",MINT,"x86",()->pick(Kind.X86)),10);
@@ -290,9 +361,12 @@ public final class MainActivity extends Activity {
     }
     @Override public void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
-        if(request!=51||result!=RESULT_OK||picking==null||data==null||data.getData()==null)return;
-        Uri uri=data.getData();Kind type=picking;picking=null;
+        if(request!=51||picking==null)return;
+        Kind type=picking;picking=null;
+        if(result!=RESULT_OK||data==null||data.getData()==null)return;
+        Uri uri=data.getData();
         if(!"content".equals(uri.getScheme())){toast("Нужен файл из хранилища");return;}
+        if(type==Kind.ANDROID){installImage(uri,choice);return;}
         if(type==Kind.OH64){installHarmony(uri);return;}
         String id=UUID.randomUUID().toString();
         File tmp=new File(library,"."+id),target=new File(library,id);
@@ -343,7 +417,9 @@ public final class MainActivity extends Activity {
         d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);d.show();text.requestFocus();
     }
     private void number(Machine m,boolean ram){
-        int[] values=m.kind==Kind.OH64?(ram?new int[]{2048,3072,4096}:new int[]{2,3,4}):ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
+        int[] values=m.kind==Kind.ANDROID?
+            (!ram?new int[]{2,3,4}:m.android==10?new int[]{2048}:new int[]{2048,2560,3072}):
+            m.kind==Kind.OH64?(ram?new int[]{2048,3072,4096}:new int[]{2,3,4}):ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
         int selected=-1;String[] labels=new String[values.length];
         for(int i=0;i<values.length;i++){
             labels[i]=values[i]+(ram?" МБ":" vCPU");
@@ -396,7 +472,23 @@ public final class MainActivity extends Activity {
                 "В установщике выбери виртуальный диск sda. После установки переключись на загрузку с диска.",
                 "Для загрузки на диске должна быть установлена система с загрузчиком BIOS."}[idx]),12);
         }
-        if(m.kind==Kind.OH64){
+        if(m.kind==Kind.ANDROID){
+            AndroidGuest g=m.androidGuest();
+            consoleOption(g);
+            if(g.desktop())place(entry(m.light?"Лёгкий · 720 × 1280":"Чёткий · 1080 × 1920",
+                "Экран Android · VirtIO",MINT,"LCD",()->{m.light=!m.light;saveDetails(m);}),15);
+            if(g.desktop())place(entry(m.slowClock?"TCG · совместимость":"TCG · быстрый режим",
+                m.slowClock?"Больше времени для служб Android. При KVM не используется.":"Если Android перезапускается, включи совместимость.",
+                ICE,"TCG",()->{m.slowClock=!m.slowClock;saveDetails(m);}),10);
+            place(secondary("Подобрать настройки заново",()->{
+                ActivityManager.MemoryInfo info=new ActivityManager.MemoryInfo();
+                getSystemService(ActivityManager.class).getMemoryInfo(info);
+                g.tune(m,info.totalMem,info.availMem,Runtime.getRuntime().availableProcessors());
+                m.accelerate=true;saveDetails(m);
+            }),12);
+            place(sub(g.desktop()?"Первый запуск может занять больше 10 минут. Данные сохраняются на виртуальном диске.":
+                "Только консоль. После загрузки нажми «Версия» или отправь команду через «Ввести команду»."),14);
+        }else if(m.kind==Kind.OH64){
             place(entry(m.light?"Лёгкий · 540 × 960":"Чёткий · 720 × 1280",
                 "Экран OpenHarmony · VirtIO",LILAC,"LCD",()->{m.light=!m.light;saveDetails(m);}),15);
             place(secondary("Подобрать настройки заново",()->{
@@ -442,6 +534,8 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed(){
         if(session!=null)exitVM();
         else if(job!=null)cancelImport();
+        else if(screen.equals("release"))androidVersions();
+        else if(screen.equals("android"))choose();
         else if(!"home".equals(screen))home();
         else super.onBackPressed();
     }
@@ -451,7 +545,7 @@ public final class MainActivity extends Activity {
     };
     private void sendText(){
         Session s=session;if(s==null)return;
-        boolean serial=s.vm.kind==Kind.OH;
+        boolean serial=s.vm.isConsole();
         edit(serial?"Команда консоли":"Текст · латиница и цифры","",line->{
             if(serial)s.text(line);
             else if(line.matches("[ -~]{1,512}"))for(char c:line.toCharArray())s.key(c);
@@ -459,7 +553,7 @@ public final class MainActivity extends Activity {
         });
     }
     @Override public boolean onKeyDown(int code,KeyEvent e){
-        if(session!=null&&session.vm.kind!=Kind.OH&&code!=KeyEvent.KEYCODE_BACK){
+        if(session!=null&&!session.vm.isConsole()&&code!=KeyEvent.KEYCODE_BACK){
             int symbol;
             switch(code){
                 case KeyEvent.KEYCODE_ENTER:symbol=0xff0d;break;
@@ -480,7 +574,7 @@ public final class MainActivity extends Activity {
     private void launch(Machine vm){
         current=vm;screen="vm";window.removeAllViews();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        boolean serial=vm.kind==Kind.OH;
+        boolean serial=vm.isConsole();
         LinearLayout body=box(false);window.addView(body,new FrameLayout.LayoutParams(F,F));
         LinearLayout top=row();top.setPadding(dp(12),dp(5),dp(6),dp(5));
         liveStatus=txt("Запуск…",13,MINT,650);stretch(top,liveStatus,0);
@@ -497,11 +591,15 @@ public final class MainActivity extends Activity {
         HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
         LinearLayout keys=row();keys.setPadding(0,dp(6),dp(6),dp(6));strip.addView(keys);put(body,strip,0);
         if(!serial){
-            if(vm.kind==Kind.OH64){
+            if(vm.kind==Kind.OH64||vm.kind==Kind.ANDROID){
                 tool(keys,"Журнал / экран",()->{
                     console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
                 });
                 tool(keys,"Разбудить",()->{if(session!=null)session.key(0x20);});
+            }
+            if(vm.kind==Kind.ANDROID){
+                tool(keys,"Назад",()->{if(session!=null)session.key(0xff1b);});
+                tool(keys,"Домой",()->{if(session!=null)session.command("sendkey home");});
             }
             if(vm.kind==Kind.SDK64){
                 String[] names={"Назад","Домой","Недавние","Меню","Питание","Выключить"};
@@ -516,7 +614,12 @@ public final class MainActivity extends Activity {
             for(int i=0;i<syms.length;i++){int key=syms[i];tool(keys,labels[i],()->{if(session!=null)session.key(key);});}
         }
         tool(keys,serial?"Ввести команду":"Текст",this::sendText);
-        if(!serial&&vm.kind!=Kind.OH64)tool(keys,"Журнал / экран",()->{
+        if(serial&&vm.kind==Kind.ANDROID){
+            tool(keys,"Версия",()->{if(session!=null)session.text("getprop ro.build.version.release");});
+            tool(keys,"Устройство",()->{if(session!=null)session.text("uname -a");});
+            tool(keys,"Память",()->{if(session!=null)session.text("df -h /data");});
+        }
+        if(!serial&&vm.kind!=Kind.OH64&&vm.kind!=Kind.ANDROID)tool(keys,"Журнал / экран",()->{
             console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
         });
         if(vm.kind!=Kind.SDK64)tool(keys,"Питание",()->{if(session!=null)session.command("system_powerdown");});
@@ -549,9 +652,23 @@ public final class MainActivity extends Activity {
         private final long started=SystemClock.uptimeMillis();
         private volatile int bootStage;
         private volatile int packages;
-        private volatile boolean waiting=current!=null&&current.kind==Kind.OH64;
+        private final boolean androidBoot=current!=null&&current.kind==Kind.ANDROID&&!current.isConsole();
+        private final String system=androidBoot?"Android "+current.android:"OpenHarmony";
+        private volatile boolean waiting=androidBoot||(current!=null&&current.kind==Kind.OH64);
+        private volatile boolean restarted;
         void bootLog(String line){
             if(!waiting)return;
+            if(androidBoot){
+                if(line.contains("zygote' (pid")&&line.contains("received SIG"))restarted=true;
+                if(line.contains("sys.boot_completed=1")||line.contains("service 'bootanim' (pid")&&line.contains("exited with status 0")){
+                    waiting=false;postInvalidate();return;
+                }
+                if(line.contains("starting service 'bootanim'")){bootStage=4;restarted=false;}
+                else if(line.contains("starting service 'zygote'"))bootStage=Math.max(bootStage,3);
+                else if(line.contains("init:")||line.contains("apexd:"))bootStage=Math.max(bootStage,2);
+                else if(bootStage==0)bootStage=1;
+                return;
+            }
             if(line.contains("SetBundleQuota:")&&line.contains("path=/data/app/")){
                 packages++;bootStage=4;
             }else if(line.contains("SAMGR:")||line.contains("SAFWK:"))bootStage=Math.max(3,bootStage);
@@ -562,20 +679,21 @@ public final class MainActivity extends Activity {
             long seconds=(SystemClock.uptimeMillis()-started)/1000;
             int x=getWidth()/2,y=getHeight()/2;
             paint.setTextAlign(Paint.Align.CENTER);
-            paint.setColor(LILAC);paint.setTextSize(dp(21));c.drawText("OpenHarmony",x,y-dp(25),paint);
+            paint.setColor(androidBoot?MINT:LILAC);paint.setTextSize(dp(21));c.drawText(system,x,y-dp(25),paint);
             paint.setColor(INK);paint.setTextSize(dp(14));
             String stage=bootStage==0?"Подключение экрана":bootStage==1?"Запуск ядра":
                 bootStage==2?"Инициализация системы":bootStage==3?"Запуск системных служб":
-                "Настройка приложений · "+packages;
+                androidBoot?"Запуск интерфейса":"Настройка приложений · "+packages;
+            if(restarted)stage="Перезапуск служб Android";
             c.drawText(stage,x,y+dp(4),paint);
             paint.setTextSize(dp(12));paint.setColor(DIM);
             c.drawText(String.format(Locale.ROOT,"%d:%02d   ·   Журнал доступен внизу",seconds/60,seconds%60),x,y+dp(30),paint);
-            if(seconds>90)c.drawText("Коснись экрана, чтобы скрыть статус",x,y+dp(54),paint);
+            if(androidBoot||seconds>90)c.drawText("Коснись экрана, чтобы скрыть статус",x,y+dp(54),paint);
             postInvalidateDelayed(1000);
         }
         Screen(){super(MainActivity.this);setContentDescription("Экран виртуальной машины");}
         synchronized void update(int w,int h,byte[] pixels){
-            if(waiting&&bootStage>0){
+            if(waiting&&bootStage>=(androidBoot?4:1)){
                 int bright=0;
                 for(int i=1;i<pixels.length;i+=154)
                     if(((pixels[i]&0xff)>32||(pixels[i-1]&31)>8)&&++bright>=40){waiting=false;break;}
@@ -590,7 +708,7 @@ public final class MainActivity extends Activity {
             bitmap.copyPixelsFromBuffer(buf);postInvalidateOnAnimation();
         }
         @Override protected synchronized void onDraw(Canvas c){
-            if(waiting){bootStatus(c);return;}
+            if(waiting&&(!androidBoot||bitmap==null||bootStage>=2)){bootStatus(c);return;}
             if(bitmap==null){
                 paint.setColor(DIM);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(dp(14));
                 c.drawText("Подключаю экран…",getWidth()/2f,getHeight()/2f,paint);return;
@@ -600,7 +718,7 @@ public final class MainActivity extends Activity {
             c.drawBitmap(bitmap,null,area,paint);
         }
         @Override public synchronized boolean onTouchEvent(MotionEvent e){
-            if(waiting&&e.getActionMasked()==MotionEvent.ACTION_DOWN){
+            if(waiting&&(!androidBoot||bitmap==null||bootStage>=2)&&e.getActionMasked()==MotionEvent.ACTION_DOWN){
                 waiting=false;invalidate();return true;
             }
             if(session==null||area.isEmpty()||bitmap==null)return false;

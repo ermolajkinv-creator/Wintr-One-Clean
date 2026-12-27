@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 native=$(realpath "${NATIVE_DIR:-work}")
-output=$(realpath -m "${1:-out/TerraEmu-0.3.0.apk}")
+output=$(realpath -m "${1:-out/TerraEmu-0.4.0.apk}")
 mkdir -p "$(dirname "$output")"
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 android="$ANDROID_HOME/platforms/android-36/android.jar"
@@ -13,7 +13,7 @@ for library in libarmvm.so libpcvm.so libguard.so;do
     test -s "$native/lib/arm64-v8a/$library"
 done
 cp -r "$native/fw" "$tmp/assets/fw"
-cp native/cache.ext4.gz "$tmp/assets/fw/"
+cp native/cache.ext4.gz native/userdata.blocks.gz "$tmp/assets/fw/"
 cat NOTICE LICENSE "$native/q/COPYING.LIB" licences/*.txt "$native/fw/edk2-licenses.txt" > "$tmp/assets/LICENSES.txt"
 aapt2 compile --dir res -o "$tmp/res.zip"
 aapt2 link -I "$android" --manifest AndroidManifest.xml -o "$tmp/app.apk" --java "$tmp/gen" "$tmp/res.zip"

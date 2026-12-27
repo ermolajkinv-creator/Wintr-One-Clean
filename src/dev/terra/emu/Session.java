@@ -48,7 +48,11 @@ final class Session {
     private void prepare()throws IOException {
         new File(fw,"keymaps").mkdirs();
         asset("keymaps/en-us",new File(fw,"keymaps/en-us"));
-        if(vm.kind==Machine.Kind.OH64){
+        if(vm.kind==Machine.Kind.ANDROID){
+            AndroidGuest guest=vm.androidGuest();
+            guest.check(vm.root);
+            if(guest.desktop())asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
+        }else if(vm.kind==Machine.Kind.OH64){
             OpenHarmony.checkFiles(vm.root);
         }else if(vm.kind==Machine.Kind.SDK64){
             if(!vm.file("cache.img").isFile()){
@@ -114,7 +118,7 @@ final class Session {
         if(stopping)p.destroy();
         mode=accel?"KVM":"TCG";
         new Thread(()->monitor(run,p),"vm-monitor").start();
-        if(vm.kind!=Machine.Kind.OH)new Thread(()->connectDisplay(run),"vm-display").start();
+        if(!vm.isConsole())new Thread(()->connectDisplay(run),"vm-display").start();
         try(Reader pipe=new InputStreamReader(p.getInputStream(),StandardCharsets.UTF_8)){
             char[] chars=new char[4096];int n;
             while((n=pipe.read(chars))!=-1)log(new String(chars,0,n));

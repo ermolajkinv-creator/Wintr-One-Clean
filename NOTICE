@@ -1,5 +1,6 @@
-TerraEmu 0.3.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
+TerraEmu 0.4.0 / dev.terra.emu. Host application, demo boot sector and build scripts distributed under GPL-2.0-only.
 Guest operating systems are not bundled. The optional OpenHarmony Phone installer downloads a community image from https://github.com/harmony-contrib/ohos-qemu/releases/tag/v20261213. No affiliation with the Android, QEMU, Huawei or OpenHarmony projects.
+Optional ARM64 downloads include Android SDK images (https://developer.android.com/studio/terms) and independent builds by jqssun (https://github.com/jqssun/android-lineage-qemu/releases). No affiliation with Google, LineageOS or image maintainers.
 
 QEMU 10.2.4 (GPLv2 and component-specific licenses)
 https://download.qemu.org/qemu-10.2.4.tar.xz

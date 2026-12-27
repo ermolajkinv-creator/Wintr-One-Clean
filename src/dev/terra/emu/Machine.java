@@ -7,7 +7,7 @@ import java.util.zip.*;
 
 /** The only place that constructs VM arguments. All filenames and switches are local constants. */
 public final class Machine {
-    public enum Kind { DEMO, ISO, X86, ARM, OH, SDK64, OH64 }
+    public enum Kind { DEMO, ISO, X86, ARM, OH, SDK64, OH64, ANDROID }
     public static final String[] OH_FILES={"zImage-dtb","ramdisk.img","updater.img","system.img","vendor.img","userdata.img"};
     public static final String ANDROID="https://sourceforge.net/projects/android-x86/files/Release%209.0/android-x86_64-9.0-r2.iso/download";
     public static final String KITKAT="https://sourceforge.net/projects/android-x86/files/Release%204.4/android-x86-4.4-r5.iso/download";
@@ -18,6 +18,8 @@ public final class Machine {
     public final File root;
     public Kind kind;
     public String name;
+    public int android;
+    public boolean androidSdk,slowClock;
     public int memory=1536,cores=2;
     public boolean accelerate=true,live=true,diskBoot=false,light=true;
     public long created=System.currentTimeMillis();
@@ -28,9 +30,12 @@ public final class Machine {
         if(kind==Kind.OH){memory=1024;cores=4;}
     }
     public File file(String key){return new File(root,key);}
-    public boolean isArm64(){return kind==Kind.ARM||kind==Kind.SDK64||kind==Kind.OH64;}
+    AndroidGuest androidGuest(){return AndroidGuest.get(android,androidSdk);}
+    public boolean isConsole(){return kind==Kind.OH||(kind==Kind.ANDROID&&!androidGuest().desktop());}
+    public boolean isArm64(){return kind==Kind.ANDROID||kind==Kind.ARM||kind==Kind.SDK64||kind==Kind.OH64;}
     public String type(){
         switch(kind){
+            case ANDROID:return androidGuest().detail();
             case DEMO:return "Тест движка";
             case ISO:return "Android-x86 · ISO";
             case X86:return "x86-64 · BIOS";
@@ -42,6 +47,8 @@ public final class Machine {
     }
     public void save() throws IOException{
         Properties p=new Properties();
+        p.setProperty("slowClock",""+slowClock);
+        p.setProperty("android",""+android);p.setProperty("androidSdk",""+androidSdk);
         p.setProperty("light",""+light);p.setProperty("type",kind.name());p.setProperty("name",name);
         p.setProperty("memory",""+memory);p.setProperty("cores",""+cores);
         p.setProperty("accelerate",""+accelerate);p.setProperty("live",""+live);
@@ -56,6 +63,11 @@ public final class Machine {
         m.light=Boolean.parseBoolean(p.getProperty("light","true"));
         m.created=Long.parseLong(p.getProperty("created"));
         m.memory=Integer.parseInt(p.getProperty("memory"));m.cores=Integer.parseInt(p.getProperty("cores"));
+        m.android=Integer.parseInt(p.getProperty("android","0"));
+        m.androidSdk=m.kind==Kind.ANDROID&&(m.android<15||Boolean.parseBoolean(p.getProperty("androidSdk")));
+        m.slowClock=m.kind==Kind.ANDROID&&!m.androidSdk&&Boolean.parseBoolean(p.getProperty("slowClock"));
+        if(m.kind==Kind.ANDROID&&(m.android<10||m.android>17||m.memory<2048||m.memory>(m.android==10?2048:3072)||m.cores<2))
+            throw new IOException("Некорректный профиль Android");
         if(m.kind==Kind.OH64&&(m.memory<2048||m.cores<2))throw new IOException("Недостаточно ресурсов для OpenHarmony");
         if(m.kind==Kind.SDK64&&(m.memory<1024||m.memory>3072))throw new IOException("Для ARM64 SDK нужно от 1024 до 3072 МБ");
         if(m.memory<128||m.memory>4096||m.cores<1||m.cores>4)throw new IOException("Некорректный профиль");
@@ -81,13 +93,18 @@ public final class Machine {
     public List<String> command(String lib,String bios,boolean kvm) {
         boolean arm=isArm64(),oh=kind==Kind.OH;
         boolean fast=arm&&kvm&&accelerate;
+        // An Android watchdog may time out on slow hosts. Count guest instructions
+        // only in the optional single-threaded TCG mode. KVM uses the real clock.
+        boolean paced=kind==Kind.ANDROID&&!isConsole()&&!fast&&slowClock;
         List<String> a=new ArrayList<>();
         Collections.addAll(a,lib+((arm||oh)?"/libarmvm.so":"/libpcvm.so"),"-L",bios,
             "-nodefaults","-no-user-config","-display","none","-monitor","unix:control,server=on,wait=off",
             "-serial","stdio","-nic","none","-m",""+memory,"-smp",""+cores,
-            "-accel",fast?"kvm":"tcg,thread=multi,tb-size="+(memory<=512?32:128),
-            "-cpu",fast?"host":(kind==Kind.SDK64||kind==Kind.OH64)?"cortex-a57":oh?"cortex-a7":kind==Kind.DEMO?"qemu64":"max");
-        if(!oh)Collections.addAll(a,"-vnc","unix:display");
+            "-accel",fast?"kvm":paced?"tcg,thread=single,tb-size=256":"tcg,thread=multi,tb-size="+(memory<=512?32:128),
+            "-cpu",fast?"host":kind==Kind.ANDROID?(android<=13?"cortex-a57":android>=15&&!androidSdk?"max,pauth-impdef=on":"max"):
+            (kind==Kind.SDK64||kind==Kind.OH64)?"cortex-a57":oh?"cortex-a7":kind==Kind.DEMO?"qemu64":"max");
+        if(paced)Collections.addAll(a,"-icount","shift=0,sleep=on");
+        if(!isConsole())Collections.addAll(a,"-vnc","unix:display");
         if(oh){
             Collections.addAll(a,"-machine","virt","-kernel","zImage-dtb","-initrd","ramdisk.img","-append",
                 "console=ttyAMA0,115200 init=/bin/init hardware=qemu.arm.linux default_boot_device=a003e00.virtio_mmio root=/dev/ram0 rw ohos.required_mount.system=/dev/block/vdb@/usr@ext4@ro,barrier=1@wait,required ohos.required_mount.vendor=/dev/block/vdc@/vendor@ext4@ro,barrier=1@wait,required sn=0023456789");
@@ -96,6 +113,8 @@ public final class Machine {
                 Collections.addAll(a,"-drive","if=none,file="+OH_FILES[i]+",format=raw,id="+id+",index="+(i-2),
                     "-device","virtio-blk-device,drive="+id);
             }
+        }else if(kind==Kind.ANDROID){
+            androidGuest().args(a,bios,light,fast);
         }else if(kind==Kind.OH64){
             OpenHarmony.args(a,light);
         }else if(kind==Kind.SDK64){
@@ -134,6 +153,7 @@ public final class Machine {
         }
     }
     public void importFrom(InputStream data,Progress progress)throws IOException{
+        if(kind==Kind.ANDROID)throw new IOException("Сначала выбери версию Android");
         if(kind==Kind.OH64)throw new IOException("Используй установщик OpenHarmony");
         if(kind==Kind.SDK64){
             ArmAndroid.importZip(this,data,progress);
