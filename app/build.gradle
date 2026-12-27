@@ -10,8 +10,8 @@ android {
         applicationId 'dev.wintr.suite'
         minSdk 28
         targetSdk 35
-        versionCode 24
-        versionName '1.21.0'
+        versionCode 27
+        versionName '1.23.0'
         // Optional parallel install when the original signing key isn't available.
         def schoolBuild = providers.gradleProperty('rustfishPreview').isPresent()
         if (schoolBuild) applicationIdSuffix '.rustschool'
@@ -30,7 +30,8 @@ android {
         }
         resources.excludes += ['META-INF/DEPENDENCIES', 'META-INF/INDEX.LIST']
     }
-    androidResources.noCompress += "pack"
+    // SUDO uses AssetManager.openFd with SoundPool and MediaPlayer.
+    androidResources.noCompress += ["pack", "wav", "mp3"]
 }
 kotlin {
     compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }

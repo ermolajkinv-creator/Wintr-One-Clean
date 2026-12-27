@@ -27,7 +27,7 @@ with zipfile.ZipFile(apk) as z:
     assert z.getinfo('assets/sever/media.js').file_size > 9000000
     for song in ('wardance', 'terranova'):
         assert b'ftyp' in z.read(f'assets/sever/{song}.m4a')[:16]
-    for folder in ('explore', 'rustfish', 'sever'):
+    for folder in ('explore', 'rustfish', 'sever', 'sudo', 'afterstory'):
         for f in (src / 'assets' / folder).rglob('*'):
             if f.is_file():
                 assert z.read(f.relative_to(src).as_posix()) == f.read_bytes(), f
@@ -84,7 +84,14 @@ with zipfile.ZipFile(apk) as z:
         assert engine.encode() + b'\0' in classes, engine
         assert (engine+':[').encode() in picker, engine
     assert b'kuzzyaclicker' not in classes.lower() and b'kuzyaclicker' not in classes.lower()
-    for c in ['dev.rustfish.chess.Classic','dev.wintr.suite.PickedPhoto','dev.wintr.explore.Explore','dev.wintr.explore.Mind','dev.wintr.suite.ExploreAudio','com.localmind.chat.BrowserChatService','dev.wintr.suite.Home','com.nachofarm.farm.FarmScene','com.nachofarm.farm.FarmDisplay','dev.wintr.suite.CatMelody','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
+    for name in ('mio', 'aki', 'rin'):
+        assert z.read('assets/afterstory/' + name + '.txt').decode().strip()
+    for name in names:
+        if name.startswith('assets/sudo/') and name.endswith(('.mp3','.wav')):
+            assert z.getinfo(name).compress_type == zipfile.ZIP_STORED, name
+    assert z.getinfo('assets/sudo/art/call.mp3').file_size > 0
+    assert not any(n.lower().endswith('.apk') and 'sudo' in n.lower() for n in names)
+    for c in ['games.afterbell.sudo.GameActivity','games.afterbell.afterstory.AfterStoryActivity','com.localmind.chat.TerraCodeGpu','dev.rustfish.chess.Classic','dev.wintr.suite.PickedPhoto','dev.wintr.explore.Explore','dev.wintr.explore.Mind','dev.wintr.suite.ExploreAudio','com.localmind.chat.BrowserChatService','dev.wintr.suite.Home','com.nachofarm.farm.FarmScene','com.nachofarm.farm.FarmDisplay','dev.wintr.suite.CatMelody','dev.wintr.suite.Wave','dev.wintr.suite.WaveService','dev.wintr.suite.Notebook','dev.wintr.suite.WintrDock','dev.wintr.suite.WintrDock$Handle','dev.wintr.suite.SteamDesk','dev.wintr.suite.Frost','dev.wintr.suite.Document','dev.wintr.suite.WinterTools','com.localmind.chat.MainActivity','dev.iwinter.panel.MainActivity','dev.iamwinter.MainActivity','gmd.wintersnow.installer.LibraryActivity','com.example.liquidlauncher.MainActivity','com.windowslauncher.home.MainActivity','gmd.wintersnow.launcher.HomeActivity','gmd.wintersnow.browser.BrowserActivity','gmd.wintersnow.tube.TubeActivity','gmd.wintersnow.island.SettingsActivity','dev.rustfish.chess.MainActivity','dev.sever.polarnight.Game','com.nachofarm.game.FarmActivity','com.yulik.game.MainActivity','games.signal.collection.MainActivity','com.phonesimulator.game.MainActivity']:
         assert ('L'+c.replace('.','/')+';').encode() in classes, c
     assert z.testzip() is None
 print('OK,',len(names),'entries')

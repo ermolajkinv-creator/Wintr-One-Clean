@@ -1,4 +1,37 @@
-# TerraOne 1.21.0
+# TerraOne Chess 1.23.0 · SUDO
+
+Патч для исходников [TerraOne Chess 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One/tree/terraone-chess-v1.21.0). Установленный пакет сохраняет имя `dev.wintr.suite.rustschool` при сборке с `-PrustfishPreview`. Изменения из отдельной разработки 1.22 в эту основу не входят.
+
+## Игры
+
+- **SUDO: After School**. Встроена [оригинальная версия 2.0](https://github.com/ermolajkinv-creator/Sudo-something-idk-android/tree/eaa42b987903d5a9cc1b962da81c4c489e8f3293) от автора. В игре 231 сцена, 20 финалов и 8 секретов. Автосохранение хранится в TerraOne. Прохождение из отдельной игры автоматически не переносится. Шрифты Fira Sans распространяются по [OFL](app/src/main/assets/sudo/art/OFL.txt).
+- **SUDO: After Story**. Спустя пять лет снова оживает старый чат. Выбери Мио, Аки или Рин, нажми на заготовку и отредактируй её или напиши свой ответ. Первое сообщение и завязки написаны заранее. Дальше ответы генерирует локальная модель. Для каждой героини есть [свой характер](docs/sudo-characters.md), три сюжетных шага и свободный разговор. Продолжение может раскрыть финал «До завтра».
+
+Нажми **Выбрать модель**. В библиотеке TerraOne выбери или импортируй чат-модель в формате LiteRT-LM либо GGUF с поддержкой GPU и вернись в игру. Модели в патч не входят. Для LiteRT-LM используется тот же код загрузки GPU, что и в TerraCode. Для GGUF используется Vulkan. При ошибке запуска на GPU черновик остаётся в игре, автоматический переход на CPU отключён. Обычные чаты LocalMind сохраняют свои настройки.
+
+В историю каждой героини помещаются последние 48 пар реплик. В запрос к модели попадают до четырёх последних пар в пределах 1200 символов и текущая реплика. Игра хранит переписки локально, без отправки в чат LocalMind или сетевой API. Меню **••• → Начать заново** позволяет очистить выбранный диалог.
+
+## Проверка и сборка патча
+
+Для применения исходников выполни на чистой базе `723d6e8` команды `git apply --check --binary TerraOne-SUDO-1.23.0.patch` и `git apply --binary TerraOne-SUDO-1.23.0.patch`. Сохрани ключ предыдущего релиза отдельно от исходников. Для установки поверх 1.21.0 нужен прежний сертификат с SHA-256 `95406f649ffd0ee838ae15f91fa4b2c1dbafc567b16e749ab0beae28fb745801`. Новый ключ не подойдёт.
+
+Для сборки из исходников помести оригинальный `TerraOne-Chess-1.21.0.apk` рядом с `from-source.sh`. Выполни `RUSTFISH_PREVIEW=1 bash from-source.sh` на Linux с JDK 21, Gradle 9.4.1 и Android SDK 37 с Build Tools 36.0.0. Скрипт проверит APK и возьмёт из него игровые данные и движки. Для подписи требуется исходное хранилище `~/.android/terraone-chess.p12` с файлом пароля `~/.android/terraone-chess.pass`. Скрипт сверяет сертификат с версией 1.21.0 и останавливается, если ключ отсутствует или не подходит.
+
+Для проверки сюжета и промптов нужны JDK 21 и Kotlin 2.4.
+
+```bash
+mkdir -p build/tests
+kotlinc app/src/main/java/games/afterbell/{sudo/Engine.kt,afterstory/Story.kt} tests/{SudoStoryTest,AfterStoryTest}.kt -d build/tests
+kotlin -classpath build/tests games.afterbell.sudo.SudoStoryTestKt
+kotlin -classpath build/tests games.afterbell.afterstory.AfterStoryTestKt
+javac -encoding UTF-8 -d build/tests app/src/main/java/dev/wintr/suite/Search.java tests/SearchTest.java
+java -cp build/tests dev.wintr.suite.SearchTest
+(cd tools/pc-delta && python3 -m unittest)
+```
+
+Двоичный патч для компьютера принимает только [исходный APK 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One/blob/downloads/TerraOne-Chess-1.21.0.apk), проверяет его SHA-256 и восстанавливает неподписанный APK. Сам APK не меняется. Инструкция находится в README.txt внутри ZIP. Для мобильного TerraOne Patcher требуется отдельно подписанный .tpatch.
+
+## TerraOne 1.21.0
 
 ## Rustfish · Шахматная школа
 

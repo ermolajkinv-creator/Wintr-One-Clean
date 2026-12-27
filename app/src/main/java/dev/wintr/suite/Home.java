@@ -50,6 +50,8 @@ public final class Home extends Activity {
         new Item(2,"Liquid Launcher","Стеклянный рабочий стол",0,"com.example.liquidlauncher.MainActivity"),
         new Item(2,"Windows Launcher","Рабочий стол с плитками",0,"com.windowslauncher.home.MainActivity"),
         new Item(1,"Rustfish","Уроки · Боты · Разбор партий",R.drawable.logo,"dev.rustfish.chess.MainActivity"),
+        new Item(1,"SUDO: After School","Хоррор-новелла · 20 финалов",R.drawable.sudo_icon,"games.afterbell.sudo.GameActivity"),
+        new Item(1,"SUDO: After Story","Новые истории с ИИ · TerraCode",R.drawable.afterstory_icon,"games.afterbell.afterstory.AfterStoryActivity"),
         new Item(1,"Север","Зимний мир · Игра с друзьями",R.drawable.sever,"dev.sever.polarnight.Game"),
         new Item(1,"Котики","50 питомцев · Ферма 2D и 3D",R.drawable.kuzya,"com.nachofarm.game.FarmActivity"),
         new Item(1,"Говорящий Юлик","Кот и музыкальная память",R.drawable.yulik,"com.yulik.game.MainActivity"),

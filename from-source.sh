@@ -5,8 +5,19 @@ cd "$(dirname "$0")"
 export W="$PWD" IN="$PWD/vendor" RF="$PWD/build/packaging"
 export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 mkdir -p "$W/offline/assets" "$RF"
+old="$PWD/Wintr-One-1.18.0.apk"
+expected=4f1582804cef041aa396a822e62a38b0bb9fbbaceea41166f1065008c29fe9ed
+if [[ -f "$PWD/TerraOne-Chess-1.21.0.apk" ]]; then
+    old="$PWD/TerraOne-Chess-1.21.0.apk"
+    expected=723044f372fc51b5c6d5288f5882fc0557f7663f14b1d6fbfe3c0bed964ba205
+fi
+reuse=0
+if [[ -f "$old" ]]; then
+    echo "$expected  $old" | sha256sum -c -
+    reuse=1
+fi
 if [[ ! -s offline/assets/photos.pack ]]; then
-    source_apk="$PWD/Wintr-One-1.18.0.apk"
+    source_apk="$old"
     if [[ ! -f "$source_apk" ]]; then
         source_apk="$RF/Signal-Winter-2.7.1.apk"
         curl -fL --retry 3 'https://github.com/ermolajkinv-creator/PhoneCaseSimulator/releases/download/signal-winter-2.7.1/Signal-Winter-2.7.1.apk' -o "$source_apk"
@@ -17,16 +28,12 @@ if [[ ! -s offline/assets/photos.pack ]]; then
 fi
 sha256sum -c photos.sha256
 # Reuse only the verified TerraOne predecessor's engine builds when available.
-old="$PWD/Wintr-One-1.18.0.apk"
-expected=4f1582804cef041aa396a822e62a38b0bb9fbbaceea41166f1065008c29fe9ed
-reuse=0
-if [[ -f "$old" ]] && [[ $(sha256sum "$old" | cut -d' ' -f1) == "$expected" ]]; then reuse=1; fi
 for engine in stockfish plentychess reckless berserk obsidian viridithas cinder lc0 koivisto ethereal weiss smallbrain; do
     lib=arm64-v8a/lib$engine.so
     if [[ ! -s app/src/main/jniLibs/$lib ]]; then
         if [[ $reuse == 1 ]]; then
             unzip -p "$old" "lib/$lib" > "$RF/engine.tmp"
-            install -m755 "$RF/engine.tmp" "app/src/main/jniLibs/$lib"
+            install -Dm755 "$RF/engine.tmp" "app/src/main/jniLibs/$lib"
         else
             bash tools/engines.sh
             break
@@ -41,5 +48,5 @@ if [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
 fi
 gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
 bash sign.sh
-python3 check.py "${APK_DIR:-$PWD}/$name-1.21.0.apk"
+python3 check.py "${APK_DIR:-$PWD}/$name-1.23.0.apk"
 

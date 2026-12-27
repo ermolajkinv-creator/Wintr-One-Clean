@@ -13,6 +13,10 @@ public final class SearchTest {
         match(true, "Google Street View", "WinterExplore");
         match(true, "свободная ходьба", "WinterExplore");
         match(true, "плеер", "Wintr Wave");
+        match(true, "судо после школы", "SUDO: After School");
+        match(true, "Мио TerraCode", "SUDO: After Story");
+        match(true, "судо афтер стори", "SUDO: After Story");
+        match(false, "After Story", "SUDO: After School");
         match(true, "chess", "Rustfish");
         match(true, "  ШаХмАтЫ   rust ", "Rustfish");
         match(true, "ЮТУБ", "Winter Tube");

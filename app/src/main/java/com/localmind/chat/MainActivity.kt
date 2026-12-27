@@ -157,6 +157,7 @@ class MainActivity : ComponentActivity() {
         val lightBars = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, 0xFFE5E5E7.toInt())
         enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
         updateMode()
+        if (savedInstanceState == null && intent.getBooleanExtra("showLibrary", false)) openLibrary()
         if (intent.getBooleanExtra("showE4B", false) && savedInstanceState == null) {
             discoverModel(GalleryCatalog.tasks.flatMap { it.models }.find { it.name=="Gemma-4-E4B-it" },null)
         }

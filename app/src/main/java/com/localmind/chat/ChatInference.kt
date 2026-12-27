@@ -49,6 +49,7 @@ internal class ChatInference private constructor(private val app: Context) {
     private var loadedPath: String? = null
     private var ggufHandle = 0L
     private var loadedGpuPreference = false
+    private var runningOnGpu = false
     private val currentBackend = MutableStateFlow<String?>(null)
     val backendStatus = currentBackend.asStateFlow()
 
@@ -164,16 +165,16 @@ internal class ChatInference private constructor(private val app: Context) {
     }
 
     suspend fun askLocal(previous: List<Turn>, prompt: String, instruction: String?, observer: ReplyObserver? = null,
-                         waitForEngine: Boolean = true): String =
+                         waitForEngine: Boolean = true, requireGpu: Boolean = false): String =
         withContext(inferenceDispatcher) {
             if (waitForEngine) modelLock.lock()
             else check(modelLock.tryLock()) { "Движок занят в LocalMind. Закройте смысловой поиск или дождитесь ответа." }
             try {
                 val file = checkNotNull(modelFile()) { "Импортируйте модель" }
-                val preferGpu = prefs.getBoolean("preferGpu", true)
-                if (loadedPath != file.path || loadedGpuPreference != preferGpu) {
+                val preferGpu = requireGpu || prefs.getBoolean("preferGpu", true)
+                if (loadedPath != file.path || loadedGpuPreference != preferGpu || (requireGpu && !runningOnGpu)) {
                     unload()
-                    loadModel(file, preferGpu)
+                    loadModel(file, preferGpu, requireGpu)
                     loadedPath = file.path
                     loadedGpuPreference = preferGpu
                 }
@@ -239,19 +240,22 @@ internal class ChatInference private constructor(private val app: Context) {
         }
     }
 
-    private fun loadModel(file: File, preferGpu: Boolean) {
+    private fun loadModel(file: File, preferGpu: Boolean, requireGpu: Boolean) {
         try {
             if (preferGpu) {
                 currentBackend.value = "Загружаем модель на GPU…"
                 try {
                     initializeModel(file, gpu = true)
+                    runningOnGpu = true
                     currentBackend.value = if (file.extension == "gguf") "GPU · Vulkan" else "GPU · LiteRT-LM"
                     return
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
+                    if (requireGpu) throw e
                     Log.w("LocalMind", "GPU initialization failed. Trying CPU.", e)
                 } catch (e: UnsatisfiedLinkError) {
+                    if (requireGpu) throw e
                     Log.w("LocalMind", "GPU library unavailable. Trying CPU.", e)
                 }
                 currentBackend.value = "GPU недоступен для этой модели. Загружаем на CPU…"
@@ -272,8 +276,11 @@ internal class ChatInference private constructor(private val app: Context) {
             check(handle != 0L) { "Не удалось загрузить GGUF. Проверьте архитектуру модели и свободную память." }
             ggufHandle = handle
         } else {
-            val backend = if (gpu) Backend.GPU() else Backend.CPU()
-            val config = EngineConfig(modelPath = file.path, backend = backend,
+            if (gpu) {
+                engine = TerraCodeGpu.load(file, app.cacheDir, liteConfiguredTokens(file))
+                return
+            }
+            val config = EngineConfig(modelPath = file.path, backend = Backend.CPU(),
                 maxNumTokens = liteConfiguredTokens(file), cacheDir = app.cacheDir.path)
             engine = Engine(config).apply { initialize() }
         }
@@ -285,6 +292,7 @@ internal class ChatInference private constructor(private val app: Context) {
         engine?.close()
         engine = null
         loadedPath = null
+        runningOnGpu = false
         currentBackend.value = null
     }
 

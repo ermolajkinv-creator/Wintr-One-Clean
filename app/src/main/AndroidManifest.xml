@@ -70,6 +70,14 @@
     <service android:name="dev.iamwinter.ServerService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local MCP HTTP listener for on-device AI clients, with an ongoing Stop control" />
     </service>
+    <activity android:name="games.afterbell.sudo.GameActivity" android:exported="false"
+        android:label="SUDO: After School" android:theme="@style/SudoTheme"
+        android:enableOnBackInvokedCallback="true" android:launchMode="singleTop"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density" />
+    <activity android:name="games.afterbell.afterstory.AfterStoryActivity" android:exported="false"
+        android:label="SUDO: After Story" android:theme="@style/SudoTheme"
+        android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
     <activity android:name="dev.sever.polarnight.Game" android:exported="false" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout" android:theme="@style/TerraFullscreen">
    </activity>
     <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize" android:exported="false" android:name="com.nachofarm.game.FarmActivity" android:resizeableActivity="true" android:screenOrientation="sensorLandscape" android:theme="@style/TerraLight">
