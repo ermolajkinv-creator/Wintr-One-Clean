@@ -4,6 +4,8 @@
 
 | Файл | Назначение |
 |---|---|
+| [Скачать TerraOne Chess 1.23.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.23.0/TerraOne-Chess-1.23.0.apk) | Android 9+ · 1,11 ГБ · SUDO: After School и After Story. Новый ключ подписи. Установка поверх версии 1.21.0 невозможна. Удаление прежней установки сотрёт её локальные данные. |
+| [Проверить APK](./TerraOne-Chess-1.23.0.sha256) · [Релиз и исходники](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.23.0) | Релиз TerraOne Chess 1.23.0 |
 | [Скачать TerraOne Chess 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.21.0/TerraOne-Chess-1.21.0.apk) | Android 9+ · 1,08 ГБ · 18 уроков Rustfish и тренировка окончаний. Устанавливается рядом с TerraOne. Прогресс хранится отдельно. |
 | [Проверить APK](./SHA256SUMS-Chess-1.21.0) · [Релиз и исходники](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.21.0) | Релиз TerraOne Chess 1.21.0 |
 | [Скачать Wintr One 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.18.0/Wintr-One-1.18.0.apk) | Android 9+ ARM64, 1 029 МиБ. 25 котиков в Rustfish и импорт из отдельного LocalMind |
