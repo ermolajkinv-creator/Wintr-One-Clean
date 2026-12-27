@@ -21,7 +21,8 @@ final class Session {
     private final ExecutorService input=Executors.newSingleThreadExecutor();
     private final File fw;
     private volatile Process process;
-    private volatile LocalSocket control,screen;
+    private volatile LocalSocket control,screen,touchSocket;
+    private volatile OutputStream touchOut;
     private volatile Rfb rfb;
     private volatile boolean stopping,connected;
     private volatile boolean paused,background;
@@ -51,7 +52,8 @@ final class Session {
         if(vm.kind==Machine.Kind.ANDROID){
             AndroidGuest guest=vm.androidGuest();
             guest.check(vm.root);
-            if(guest.desktop())asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
+            if(guest.pc())pcFirmware();
+            else if(guest.desktop())asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
         }else if(vm.kind==Machine.Kind.OH64){
             OpenHarmony.checkFiles(vm.root);
         }else if(vm.kind==Machine.Kind.SDK64){
@@ -61,11 +63,12 @@ final class Session {
                 }
             }
         }else if(vm.kind==Machine.Kind.ARM)asset("edk2-aarch64-code.fd",new File(fw,"edk2-aarch64-code.fd"));
-        else if(vm.kind!=Machine.Kind.OH){
-            for(String key:new String[]{"bios-256k.bin","bios.bin","vgabios-stdvga.bin","vgabios.bin","kvmvapic.bin","linuxboot.bin","linuxboot_dma.bin"})
-                asset(key,new File(fw,key));
-        }
+        else if(vm.kind!=Machine.Kind.OH)pcFirmware();
         if(vm.kind==Machine.Kind.DEMO)asset("check.img",vm.file("check.img"));
+    }
+    private void pcFirmware()throws IOException{
+            for(String key:new String[]{"bios-256k.bin","bios.bin","vgabios-stdvga.bin","vgabios-virtio.bin","vgabios.bin","kvmvapic.bin","linuxboot.bin","linuxboot_dma.bin"})
+                asset(key,new File(fw,key));
     }
     private synchronized void log(String s){
         last.append(s);
@@ -91,7 +94,7 @@ final class Session {
             LocalSocket s=connect("display",run);
             if(run!=epoch||stopping){close(s);return;}
             screen=s;Rfb r=new Rfb(s.getInputStream(),s.getOutputStream());
-            rfb=r;r.fps=30;r.run(cb);
+            rfb=r;r.fps=vm.androidDisplay()?60:30;r.run(cb);
         }catch(Exception e){if(!stopping&&run==epoch){log("\nЭкран • "+e+"\n");cb.state("Экран отключён · см. журнал");}}
     }
     private void monitor(int run,Process p){
@@ -103,9 +106,33 @@ final class Session {
             while(run==epoch&&s.getInputStream().read(data)!=-1){ /* drain HMP replies */ }
         }catch(Exception e){if(!stopping&&run==epoch){log("\nМонитор • "+e+"\n");p.destroy();}}
     }
+    private void connectTouch(int run){
+        try{
+            LocalSocket s=connect("touch",run);
+            if(run!=epoch||stopping){close(s);return;}
+            touchSocket=s;
+            BufferedReader replies=new BufferedReader(new InputStreamReader(s.getInputStream(),StandardCharsets.UTF_8));
+            String hello=replies.readLine();
+            if(hello==null||!hello.contains("\"QMP\""))throw new IOException("Нет ответа QMP");
+            OutputStream out=s.getOutputStream();
+            out.write("{\"execute\":\"qmp_capabilities\"}\n".getBytes(StandardCharsets.US_ASCII));
+            String reply;
+            boolean enabled=false,warned=false;
+            while(run==epoch&&(reply=replies.readLine())!=null){
+                if(reply.contains("\"error\"")){
+                    if(!enabled)throw new IOException("QMP отказал в подключении");
+                    if(!warned){log("\nСенсорный ввод: "+reply+"\n");warned=true;}
+                }else if(!enabled&&reply.contains("\"return\"")&&run==epoch){
+                    enabled=true;touchOut=out;
+                }
+            }
+        }catch(Exception e){if(!stopping&&run==epoch){
+            log("\nСенсорный ввод: "+e+"\n");cb.state("Нет связи с сенсором · выбери USB");
+        }}finally{if(run==epoch)touchOut=null;}
+    }
     private int execute(boolean accel)throws Exception{
         connected=false;
-        vm.file("control").delete();vm.file("display").delete();
+        vm.file("touch").delete();vm.file("control").delete();vm.file("display").delete();
         final int run=++epoch;
         String lib=app.getApplicationInfo().nativeLibraryDir;
         List<String> args=vm.command(lib,fw.getPath(),accel);
@@ -118,6 +145,7 @@ final class Session {
         if(stopping)p.destroy();
         mode=accel?"KVM":"TCG";
         new Thread(()->monitor(run,p),"vm-monitor").start();
+        if(vm.androidDisplay()&&vm.multiTouch)new Thread(()->connectTouch(run),"vm-touch").start();
         if(!vm.isConsole())new Thread(()->connectDisplay(run),"vm-display").start();
         try(Reader pipe=new InputStreamReader(p.getInputStream(),StandardCharsets.UTF_8)){
             char[] chars=new char[4096];int n;
@@ -126,7 +154,7 @@ final class Session {
             if(p.isAlive()&&stopping)p.destroy();
         }
         int exit=p.waitFor();epoch++;
-        close(control);close(screen);control=screen=null;rfb=null;process=null;
+        touchOut=null;close(touchSocket);close(control);close(screen);control=screen=null;rfb=null;process=null;
         return exit;
     }
     void start(){
@@ -144,7 +172,7 @@ final class Session {
             }catch(Exception e){if(!stopping)reason=e.getMessage()==null?e.toString():e.getMessage();}
             finally{
                 stopping=true;epoch++;Process p=process;if(p!=null&&p.isAlive())p.destroyForcibly();
-                close(control);close(screen);input.shutdownNow();cb.done(reason);
+                touchOut=null;close(touchSocket);close(control);close(screen);input.shutdownNow();cb.done(reason);
             }
         },"vm-host").start();
     }
@@ -169,6 +197,24 @@ final class Session {
     }
     void key(int code){
         submit(()->{Rfb r=rfb;if(r!=null){r.key(code,true);r.key(code,false);}});
+    }
+    void resize(int w,int h){
+        submit(()->{Rfb r=rfb;if(r!=null)r.resize(w,h);});
+    }
+    private static final class Motion { String command; }
+    private Motion move;
+    // Keep a single pending motion per gesture segment. Boundaries (up, down, cancel)
+    // are never dropped and a later gesture cannot overwrite an earlier move.
+    synchronized void contacts(String packet,boolean moving){
+        if(packet==null||stopping||paused||background)return;
+        OutputStream out=touchOut;if(out==null)return;
+        if(moving&&move!=null){move.command=packet;return;}
+        Motion m=new Motion();m.command=packet;move=moving?m:null;
+        submit(()->{
+            String cmd;
+            synchronized(Session.this){if(move==m)move=null;cmd=m.command;}
+            if(out==touchOut)out.write(cmd.getBytes(StandardCharsets.US_ASCII));
+        });
     }
     synchronized void touch(int x,int y,int action){
         if(action==2){

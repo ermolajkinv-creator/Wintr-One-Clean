@@ -27,6 +27,10 @@ public final class MainActivity extends Activity {
     private TextView liveStatus,journal;
     private ScrollView console;
     private Button toggle;
+    private Screen liveDisplay;
+    private boolean immersive,capturing;
+    private View tools,header;
+    private final Runnable adapt=this::adaptDisplay;
     private final StringBuilder logs=new StringBuilder();
     private final Handler ui=new Handler(Looper.getMainLooper());
     private File library;
@@ -88,12 +92,13 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putInt("androidVersion",choice.version);b.putBoolean("androidSdk",!choice.desktop());if(picking!=null)b.putString("picking",picking.name());}
     @Override protected void onStart(){super.onStart();visible=true;if(session!=null)session.background(false);}
-    @Override protected void onStop(){visible=false;if(session!=null)session.background(true);super.onStop();}
+    @Override protected void onStop(){cancelFingers();visible=false;if(session!=null)session.background(true);super.onStop();}
     @Override protected void onDestroy(){
         if(session!=null)session.stop();if(job!=null)job.interrupt();ui.removeCallbacksAndMessages(null);super.onDestroy();
     }
     @Override public void onConfigurationChanged(Configuration c){
         super.onConfigurationChanged(c);
+        if(session!=null){cancelFingers();queueDisplayUpdate();}
         if(session==null&&job==null){if(screen.equals("new"))choose();else if(screen.equals("details"))details(current);else if(screen.equals("harmony"))harmony();
             else if(screen.equals("android"))androidVersions();else if(screen.equals("release"))androidPage(choice);else home();}
     }
@@ -159,8 +164,8 @@ public final class MainActivity extends Activity {
         place(entry("Образы систем","Android ARM64, x86 и OpenHarmony",ICE,"ISO",this::images),9);
     }
     private void guide(){
-        new AlertDialog.Builder(this).setTitle("TerraEmu 0.4")
-        .setMessage("Для Android 10–17 открой «Создать» → «Android 10–17» и выбери версию. У Android 15–17 есть экран, у 10–14 только консоль. Для OpenHarmony выбери «Создать» → «Телефон ARM64» → «Установить и запустить». Для Android 6.0 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть доступна установщику. В гостевых системах сеть и общие папки отключены.")
+        new AlertDialog.Builder(this).setTitle("TerraEmu 0.5")
+        .setMessage("Для Android 10–17 открой «Создать» → «Android 10–17» и выбери версию. У всех версий есть графический профиль. В настройках машины можно выбрать форму экрана Fold и режим ввода. В полноэкранном режиме верни панели кнопкой «Назад». Для OpenHarmony выбери «Создать» → «Телефон ARM64» → «Установить и запустить». Для Android 6.0 открой «Создать» → «Android ARM64». Скачай ZIP и выбери его без распаковки. Для Android-x86 используй ISO.\n\nARM64 использует KVM только при доступе к /dev/kvm. На большинстве телефонов работает программный режим TCG. Игры с 3D и загрузка Android могут идти медленно.\n\nМашина ставится на паузу в фоне. Выключай гостевую систему перед выходом. Используй доверенные образы. Сеть доступна установщику. В гостевых системах сеть и общие папки отключены.")
         .setNeutralButton("Лицензии",(d,w)->licences()).setPositiveButton("OK",null).show();
     }
     private void licences(){
@@ -179,18 +184,18 @@ public final class MainActivity extends Activity {
     }
     private void androidVersions(){
         base("android","Версии Android");
-        place(title("С экраном"),21);
-        place(sub("Сборки LineageOS для ARM64"),5);
+        place(title("LineageOS · ARM64"),21);
+        place(sub("Рабочий стол · экспериментальные сборки"),5);
         for(AndroidGuest g:AndroidGuest.ALL){
             if(g.version==14){
-                place(title("Только консоль"),23);
-                place(sub("Образы Android SDK без рабочего стола"),5);
+                place(title("Android для ПК · x86-64"),23);
+                place(sub("С графикой · программная эмуляция, запуск медленнее"),5);
             }
             boolean installed=g.target(library).exists();
             long saved=g.cached(library);
             String state=installed?"Открыть":saved>0?"Продолжить":g.bytes/1048576+" МиБ";
-            String detail=g.desktop()?"LineageOS "+g.lineage:"SDK · API "+g.api();
-            LinearLayout item=entry(g.name(),detail+"  ·  "+state,g.desktop()?MINT:ICE,""+g.version,()->androidPage(g));
+            String detail=g.build().split(" · ")[0];
+            LinearLayout item=entry(g.name(),detail+"  ·  "+state,g.pc()?ICE:MINT,""+g.version,()->androidPage(g));
             item.setPadding(dp(13),dp(7),dp(13),dp(7));
             place(item,8);
         }
@@ -208,30 +213,35 @@ public final class MainActivity extends Activity {
             catch(Exception e){msg("Не удалось открыть "+g.name(),"Проверь данные машины. Файлы сохранены.");}
             return;
         }
-        base("release",g.name()+(g.suffix().isEmpty()?"":" · SDK"));
+        base("release",g.name()+(g.desktop()?"":" · SDK"));
         long stored=g.cached(library);
         LinearLayout banner=panel();
-        put(banner,txt(g.desktop()?"ЭКРАН   /   ARM64":"КОНСОЛЬ   /   ARM64",12,g.desktop()?MINT:ICE,700),0);
-        put(banner,txt(g.desktop()?"LineageOS "+g.lineage:"Android SDK · API "+g.api(),25,INK,720),8);
-        put(banner,sub(g.desktop()?"Сборка сообщества jqssun с GitHub. Экспериментальный запуск с сенсорным управлением.":"Образ Google для отладки. Доступна командная строка. Рабочий стол и приложения с графикой недоступны."),9);
+        put(banner,txt(g.desktop()?"ЭКРАН   /   "+g.architecture():"КОНСОЛЬ   /   ARM64",12,g.desktop()?MINT:ICE,700),0);
+        put(banner,txt(g.build(),25,INK,720),8);
+        put(banner,sub(g.pc()?(g.version==14?"Неофициальная сборка из Internet Archive. Авторство и безопасность не подтверждены. ":"Сборка с SourceForge. ")+
+            "Для телефонов ARM64 используется эмуляция ПК. Запуск с ISO и отдельным диском данных.":g.desktop()?"Сборка сообщества jqssun с GitHub. Экспериментальный запуск с сенсорным управлением.":"Образ Google для отладки. Доступна командная строка. Рабочий стол и приложения с графикой недоступны."),9);
         if(stored>0)put(banner,sub("Сохранено "+stored/1048576+" из "+g.bytes/1048576+" МиБ"),10);
         put(banner,primary(stored>0?"Продолжить установку":"Установить и запустить",()->{
-            if(g.desktop())installImage(null,g);
+            if(g.pc()&&g.version==14)new AlertDialog.Builder(this).setTitle("Неофициальный образ")
+                .setMessage("Это архивная сборка Bliss OS 17.2 от стороннего автора. Используй её только для тестов без личных данных.")
+                .setNegativeButton("Отмена",null).setNeutralButton("Источник",(d,i)->go(g.source))
+                .setPositiveButton("Скачать",(d,i)->installImage(null,g)).show();
+            else if(g.desktop())installImage(null,g);
             else new AlertDialog.Builder(this).setTitle("Условия Android SDK")
                 .setMessage("Перед загрузкой образа Google ознакомься с условиями Android SDK. Продолжай, если принимаешь их.")
                 .setNegativeButton("Отмена",null).setNeutralButton("Условия",(d,i)->go(g.source))
                 .setPositiveButton("Принимаю",(d,i)->installImage(null,g)).show();
         }),16);
         place(banner,20);
-        consoleOption(g);
         place(title("Перед установкой"),23);
         place(sub(String.format(Locale.getDefault(),"Загрузка %d МиБ. Для установки нужно %.1f ГиБ. Сейчас свободно %.1f ГиБ.",
             g.bytes/1048576,Math.ceil(10.0*(g.space-stored)/Machine.GIB)/10,library.getUsableSpace()/(double)Machine.GIB)),10);
         place(sub("TerraEmu проверит SHA-256, распакует образ и подберёт ресурсы. Данные каждой версии хранятся отдельно и могут занять дополнительное место."),11);
         place(sub("Первый запуск без KVM может занять больше 10 минут. У гостевой системы нет сети. Используй её для тестов без личных данных."),11);
-        place(secondary(g.desktop()?"О сборке на GitHub":"Условия Android SDK",()->go(g.source)),18);
-        place(secondary("Открыть готовый ZIP",()->browse(Kind.ANDROID)),9);
+        place(secondary(g.pc()?"Источник ISO":g.desktop()?"О сборке на GitHub":"Условия Android SDK",()->go(g.source)),18);
+        place(secondary(g.pc()?"Открыть готовый ISO":"Открыть готовый ZIP",()->browse(Kind.ANDROID)),9);
         TextView file=sub(g.filename);file.setTextIsSelectable(true);place(file,10);
+        consoleOption(g);
         if(stored>0)place(button("Удалить загрузку",PANEL,RED,()->{
             if(g.discard(library))androidPage(g);else toast("Не удалось удалить загрузку");
         }),11);
@@ -269,7 +279,7 @@ public final class MainActivity extends Activity {
         base("install","Установка");page.getChildAt(0).setVisibility(View.GONE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         LinearLayout box=panel();
-        put(box,txt(guest==null?"OpenHarmony · ARM64":guest.name()+" · ARM64",20,INK,700),0);
+        put(box,txt(guest==null?"OpenHarmony · ARM64":guest.name()+" · "+guest.architecture(),20,INK,700),0);
         TextView step=txt("Подготовка…",15,LILAC,600),amount=sub("Проверяю свободное место");
         put(box,step,20);
         ProgressBar bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -295,7 +305,7 @@ public final class MainActivity extends Activity {
                 });
             };
             try(InputStream s=local==null?null:getContentResolver().openInputStream(local);
-                InputStream template=guest!=null&&!guest.desktop()?getAssets().open("fw/userdata.blocks.gz"):null){
+                InputStream template=guest!=null&&(!guest.desktop()||guest.pc())?getAssets().open("fw/userdata.blocks.gz"):null){
                 if(local!=null&&s==null)throw new IOException("Не удалось прочитать файл");
                 int cores=Runtime.getRuntime().availableProcessors();
                 Machine ready=guest==null?new HarmonyInstaller(library,progress).install(s,info.totalMem,info.availMem,cores)
@@ -320,7 +330,7 @@ public final class MainActivity extends Activity {
     }
 
     private void images(){
-        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony Phone  ·  1,14 ГБ","Android 10–17  ·  ARM64"};
+        String[] options={"Android 6.0 ARM64  ·  242 МиБ","Android-x86 4.4-r5  ·  441 МиБ","Android-x86 9.0-r2  ·  921 МиБ","OpenHarmony Phone  ·  1,14 ГБ","Android 10–17  ·  ARM64 и x86-64"};
         new AlertDialog.Builder(this).setTitle("Образы систем")
             .setItems(options,(dialog,i)->{
                 if(i==4){androidVersions();return;}
@@ -337,7 +347,7 @@ public final class MainActivity extends Activity {
         base("new","Новая машина");
         place(sub("Файлы копируются в хранилище TerraEmu. Исходный образ остаётся без изменений."),21);
         place(title("Android"),23);
-        place(entry("Android 10–17","Выбор версии и автоустановка",MINT,"A64",this::androidVersions),12);
+        place(entry("Android 10–17","С экраном · автоустановка",MINT,"OS",this::androidVersions),12);
         place(entry("Android ARM64","Android 6.0 · ZIP из Android SDK",ICE,"A64",this::androidArm),12);
         place(entry("Android-x86","Загрузочный ISO · Live или установка",MINT,"ISO",()->pick(Kind.ISO)),12);
         place(entry("Диск x86-64","Raw IMG с загрузчиком BIOS",MINT,"x86",()->pick(Kind.X86)),10);
@@ -418,7 +428,7 @@ public final class MainActivity extends Activity {
     }
     private void number(Machine m,boolean ram){
         int[] values=m.kind==Kind.ANDROID?
-            (!ram?new int[]{2,3,4}:m.android==10?new int[]{2048}:new int[]{2048,2560,3072}):
+            (!ram?new int[]{2,3,4}:m.android==10&&m.androidSdk?new int[]{2048}:new int[]{2048,2560,3072}):
             m.kind==Kind.OH64?(ram?new int[]{2048,3072,4096}:new int[]{2,3,4}):ram?(m.kind==Kind.SDK64?new int[]{1024,1536,2048,3072}:Machine.RAM):new int[]{1,2,3,4};
         int selected=-1;String[] labels=new String[values.length];
         for(int i=0;i<values.length;i++){
@@ -445,6 +455,13 @@ public final class MainActivity extends Activity {
         put(banner,txt(m.type(),13,(m.kind==Kind.OH||m.kind==Kind.OH64)?LILAC:MINT,610),0);
         put(banner,txt(m.name,23,INK,720),8);
         put(banner,primary("▶   Запустить",()->startChecked(m)),18);place(banner,22);
+        if(m.kind==Kind.ANDROID&&m.androidSdk){
+            AndroidGuest desktop=AndroidGuest.get(m.android);
+            boolean installed=desktop.target(library).isDirectory();
+            place(entry(installed?"Открыть рабочий стол":"Установить с рабочим столом",
+                desktop.build()+" · отдельная машина, данные SDK сохранятся",
+                MINT,"▣",()->androidPage(desktop)),14);
+        }
         if(m.kind==Kind.OH)place(sub("Профиль ARMv7 · 4 vCPU · 1024 МБ. Для управления используй консоль."),18);
         else{
             place(title("Ресурсы"),22);
@@ -454,7 +471,8 @@ public final class MainActivity extends Activity {
             if(m.isArm64()){
                 boolean k=Session.hasKvm();
                 place(entry("Ускорение",m.accelerate?(k?"KVM с резервным TCG":"Авто · доступен только TCG"):"Только TCG",ICE,"A64",()->{m.accelerate=!m.accelerate;saveDetails(m);}),12);
-            }else place(sub("Программная эмуляция TCG. Начни с 2 ядер и 1536 МБ. Большее число ядер может усилить нагрев."),13);
+            }else if(m.androidDisplay())place(sub("Эмуляция x86-64 на ARM64 · без аппаратного ускорения."),13);
+            else place(sub("Программная эмуляция TCG. Начни с 2 ядер и 1536 МБ. Большее число ядер может усилить нагрев."),13);
         }
         if(m.kind==Kind.ISO){
             String[] options={"Быстрый старт Live","Меню ISO и установка","С виртуального диска"};
@@ -474,9 +492,17 @@ public final class MainActivity extends Activity {
         }
         if(m.kind==Kind.ANDROID){
             AndroidGuest g=m.androidGuest();
-            consoleOption(g);
-            if(g.desktop())place(entry(m.light?"Лёгкий · 720 × 1280":"Чёткий · 1080 × 1920",
-                "Экран Android · VirtIO",MINT,"LCD",()->{m.light=!m.light;saveDetails(m);}),15);
+            if(g.desktop()){
+                place(title("Экран и касания"),22);
+                m.autoForm=windowForm();
+                place(entry(GuestScreen.LABELS[m.form],"Телефон, Fold или альбомный формат",ICE,"▣",
+                    ()->pickForm(m,false)),12);
+                place(entry((m.light?"Лёгкий · ":"Чёткий · ")+GuestScreen.label(m.displayMode(),m.light),
+                    "Разрешение VirtIO при запуске",MINT,"LCD",()->{m.light=!m.light;saveDetails(m);}),10);
+                place(entry(m.multiTouch?"Мультитач":"USB-планшет",m.multiTouch?
+                    "До пяти пальцев · нажми для смены режима":"Один указатель · для старых ядер",ICE,"MT",
+                    ()->{m.multiTouch=!m.multiTouch;saveDetails(m);}),10);
+            }
             if(g.desktop())place(entry(m.slowClock?"TCG · совместимость":"TCG · быстрый режим",
                 m.slowClock?"Больше времени для служб Android. При KVM не используется.":"Если Android перезапускается, включи совместимость.",
                 ICE,"TCG",()->{m.slowClock=!m.slowClock;saveDetails(m);}),10);
@@ -486,6 +512,7 @@ public final class MainActivity extends Activity {
                 g.tune(m,info.totalMem,info.availMem,Runtime.getRuntime().availableProcessors());
                 m.accelerate=true;saveDetails(m);
             }),12);
+            consoleOption(g);
             place(sub(g.desktop()?"Первый запуск может занять больше 10 минут. Данные сохраняются на виртуальном диске.":
                 "Только консоль. После загрузки нажми «Версия» или отправь команду через «Ввести команду»."),14);
         }else if(m.kind==Kind.OH64){
@@ -532,7 +559,8 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Назад",null).show();
     }
     @Override public void onBackPressed(){
-        if(session!=null)exitVM();
+        if(session!=null&&immersive)full(false);
+        else if(session!=null)exitVM();
         else if(job!=null)cancelImport();
         else if(screen.equals("release"))androidVersions();
         else if(screen.equals("android"))choose();
@@ -571,29 +599,95 @@ public final class MainActivity extends Activity {
         return super.onKeyDown(code,e);
     }
     private void tool(LinearLayout bar,String label,Runnable task){add(bar,secondary(label,task),W,dp(48),6,0);}
+    private int windowForm(){
+        int width=window.getWidth(),height=window.getHeight();
+        Configuration config=getResources().getConfiguration();
+        return width>0&&height>0?GuestScreen.choose(width,height):
+            GuestScreen.choose(config.screenWidthDp,config.screenHeightDp);
+    }
+    private void cancelFingers(){if(liveDisplay!=null)liveDisplay.release();}
+    private void queueDisplayUpdate(){ui.removeCallbacks(adapt);ui.postDelayed(adapt,350);}
+    private void adaptDisplay(){
+        if(session==null||!session.vm.androidDisplay())return;
+        Machine vm=session.vm;
+        if(vm.form==GuestScreen.AUTO&&vm.autoForm!=windowForm()){
+            vm.autoForm=windowForm();resizeDisplay(vm);
+        }
+    }
+    private void resizeDisplay(Machine vm){
+        if(session==null||session.vm!=vm)return;
+        cancelFingers();
+        int[] resolution=GuestScreen.size(vm.displayMode(),vm.light);
+        session.resize(resolution[0],resolution[1]);
+    }
+    private void pickForm(Machine vm,boolean running){
+        String[] items=GuestScreen.LABELS.clone();
+        for(int i=1;i<items.length;i++)items[i]+="   ·   "+GuestScreen.label(i,vm.light);
+        new AlertDialog.Builder(this).setTitle("Форма экрана").setSingleChoiceItems(items,vm.form,(d,i)->{
+            d.dismiss();vm.form=i;vm.autoForm=windowForm();
+            if(!running){saveDetails(vm);return;}
+            if(session==null||vm!=session.vm)return;
+            resizeDisplay(vm);
+            try{vm.save();toast("Если размер не изменился, перезапусти гостевую систему");}
+            catch(IOException e){toast("Не удалось запомнить размер");}
+        }).setNegativeButton("Отмена",null).show();
+    }
+    private void full(boolean enable){
+        cancelFingers();immersive=enable;
+        if(header!=null)header.setVisibility(enable?View.GONE:View.VISIBLE);
+        if(tools!=null)tools.setVisibility(enable?View.GONE:View.VISIBLE);
+        if(Build.VERSION.SDK_INT>=30){
+            WindowInsetsController c=getWindow().getInsetsController();
+            if(c!=null){
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                if(enable)c.hide(WindowInsets.Type.systemBars());else c.show(WindowInsets.Type.systemBars());
+            }
+        }else getWindow().getDecorView().setSystemUiVisibility(enable?
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION:0);
+        if(enable)toast("Нажми «Назад», чтобы вернуть панели");
+    }
+    private void takeShot(){
+        if(capturing||liveDisplay==null)return;
+        Bitmap image=liveDisplay.snapshot();
+        if(image==null){toast("Ещё нет изображения");return;}
+        capturing=true;
+        String title=current.androidDisplay()?"Android-"+current.android:"TerraEmu";
+        new Thread(()->{
+            boolean ok=false;
+            try{GuestShot.write(getContentResolver(),image,title);ok=true;}
+            catch(IOException|RuntimeException ignored){}
+            finally{image.recycle();}
+            boolean saved=ok;
+            ui.post(()->{capturing=false;if(!isDestroyed())toast(saved?"Сохранено в Pictures/TerraEmu":"Не удалось записать снимок");});
+        },"guest-png").start();
+    }
     private void launch(Machine vm){
-        current=vm;screen="vm";window.removeAllViews();
+        vm.autoForm=windowForm();current=vm;screen="vm";window.removeAllViews();
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         boolean serial=vm.isConsole();
         LinearLayout body=box(false);window.addView(body,new FrameLayout.LayoutParams(F,F));
         LinearLayout top=row();top.setPadding(dp(12),dp(5),dp(6),dp(5));
         liveStatus=txt("Запуск…",13,MINT,650);stretch(top,liveStatus,0);
-        toggle=secondary("Пауза",()->{if(session!=null)toggle.setText(session.pause()?"Дальше":"Пауза");});
+        toggle=secondary("Пауза",()->{cancelFingers();if(session!=null)toggle.setText(session.pause()?"Дальше":"Пауза");});
         add(top,toggle,W,dp(44),4,0);
         add(top,button("Стоп",0xff412722,RED,this::exitVM),W,dp(44),6,0);put(body,top,0);
         FrameLayout viewport=new FrameLayout(this);viewport.setBackgroundColor(Color.BLACK);
         add(body,viewport,F,0,0,1);
-        Screen display=new Screen();viewport.addView(display,new FrameLayout.LayoutParams(F,F));
+        Screen display=new Screen();liveDisplay=display;viewport.addView(display,new FrameLayout.LayoutParams(F,F));
         console=new ScrollView(this);journal=txt("",12,MINT,450);journal.setTypeface(Typeface.MONOSPACE);
         journal.setPadding(dp(10),dp(10),dp(10),dp(10));journal.setTextIsSelectable(true);
         console.addView(journal);console.setBackgroundColor(BG);console.setVisibility(serial?View.VISIBLE:View.GONE);
         viewport.addView(console,new FrameLayout.LayoutParams(F,F));
         HorizontalScrollView strip=new HorizontalScrollView(this);strip.setHorizontalScrollBarEnabled(false);
         LinearLayout keys=row();keys.setPadding(0,dp(6),dp(6),dp(6));strip.addView(keys);put(body,strip,0);
+        header=top;tools=strip;
         if(!serial){
+            tool(keys,"На весь экран",()->full(true));
+            tool(keys,"Скриншот",this::takeShot);
+            if(vm.androidDisplay())tool(keys,"Формат",()->pickForm(vm,true));
             if(vm.kind==Kind.OH64||vm.kind==Kind.ANDROID){
                 tool(keys,"Журнал / экран",()->{
-                    console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
+                    cancelFingers();console.setVisibility(console.getVisibility()==View.VISIBLE?View.GONE:View.VISIBLE);refreshLog.run();
                 });
                 tool(keys,"Разбудить",()->{if(session!=null)session.key(0x20);});
             }
@@ -636,6 +730,8 @@ public final class MainActivity extends Activity {
             public void state(String label){ui.post(()->{if(current==vm&&session!=null)liveStatus.setText(label);});}
             public void done(String reason){ui.post(()->{
                 if(isDestroyed())return;
+                if(immersive)full(false);
+                ui.removeCallbacks(adapt);header=null;tools=null;liveDisplay=null;
                 session=null;ui.removeCallbacks(refreshLog);console=null;journal=null;
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 if(vm.kind==Kind.DEMO)home();else details(vm);
@@ -649,15 +745,24 @@ public final class MainActivity extends Activity {
         private final RectF area=new RectF();
         private Bitmap bitmap;
         private int finger=-1;
+        private final TouchStream contacts=new TouchStream();
+        private int drawnW,drawnH;
         private final long started=SystemClock.uptimeMillis();
         private volatile int bootStage;
         private volatile int packages;
         private final boolean androidBoot=current!=null&&current.kind==Kind.ANDROID&&!current.isConsole();
         private final String system=androidBoot?"Android "+current.android:"OpenHarmony";
+        private final boolean pcBoot=androidBoot&&current.androidGuest().pc();
         private volatile boolean waiting=androidBoot||(current!=null&&current.kind==Kind.OH64);
         private volatile boolean restarted;
         void bootLog(String line){
             if(!waiting)return;
+            if(pcBoot){
+                if(line.contains("found at")||line.contains("Bliss"))bootStage=3;
+                else if(line.contains("Detecting Android"))bootStage=Math.max(2,bootStage);
+                else bootStage=Math.max(1,bootStage);
+                return;
+            }
             if(androidBoot){
                 if(line.contains("zygote' (pid")&&line.contains("received SIG"))restarted=true;
                 if(line.contains("sys.boot_completed=1")||line.contains("service 'bootanim' (pid")&&line.contains("exited with status 0")){
@@ -692,8 +797,34 @@ public final class MainActivity extends Activity {
             postInvalidateDelayed(1000);
         }
         Screen(){super(MainActivity.this);setContentDescription("Экран виртуальной машины");}
+        synchronized Bitmap snapshot(){
+            return bitmap==null?null:bitmap.copy(Bitmap.Config.ARGB_8888,false);
+        }
+        @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){
+            release();area.setEmpty();queueDisplayUpdate();
+        }
+        @Override public void onWindowFocusChanged(boolean focused){
+            super.onWindowFocusChanged(focused);if(!focused)release();
+        }
+        void release(){
+            String cancel=contacts.cancel();
+            if(session!=null){
+                session.contacts(cancel,false);
+                if(finger>=0)session.touch(0,0,1);
+            }
+            finger=-1;
+        }
         synchronized void update(int w,int h,byte[] pixels){
-            if(waiting&&bootStage>=(androidBoot?4:1)){
+            if(waiting&&androidBoot&&h>=640&&(pcBoot||bootStage>=2)){
+                // BIOS and kernel text use two colours. Switch as soon as graphics appear.
+                int first=0;
+                for(int i=0;i<pixels.length;i+=34){
+                    int color=(pixels[i]&255)|((pixels[i+1]&255)<<8);
+                    if(color==0)continue;
+                    if(first==0)first=color;
+                    else if(first!=color){waiting=false;break;}
+                }
+            }else if(waiting&&!androidBoot&&bootStage>=1){
                 int bright=0;
                 for(int i=1;i<pixels.length;i+=154)
                     if(((pixels[i]&0xff)>32||(pixels[i-1]&31)>8)&&++bright>=40){waiting=false;break;}
@@ -708,23 +839,46 @@ public final class MainActivity extends Activity {
             bitmap.copyPixelsFromBuffer(buf);postInvalidateOnAnimation();
         }
         @Override protected synchronized void onDraw(Canvas c){
-            if(waiting&&(!androidBoot||bitmap==null||bootStage>=2)){bootStatus(c);return;}
+            if(waiting){bootStatus(c);return;}
             if(bitmap==null){
                 paint.setColor(DIM);paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(dp(14));
                 c.drawText("Подключаю экран…",getWidth()/2f,getHeight()/2f,paint);return;
             }
-            float w=bitmap.getWidth(),h=bitmap.getHeight(),k=Math.min(getWidth()/w,getHeight()/h);
+            if(drawnW!=bitmap.getWidth()||drawnH!=bitmap.getHeight()){
+                release();drawnW=bitmap.getWidth();drawnH=bitmap.getHeight();
+            }
+            float w=drawnW,h=drawnH,k=Math.min(getWidth()/w,getHeight()/h);
             float x=(getWidth()-w*k)*.5f,y=(getHeight()-h*k)*.5f;area.set(x,y,x+w*k,y+h*k);
             c.drawBitmap(bitmap,null,area,paint);
         }
         @Override public synchronized boolean onTouchEvent(MotionEvent e){
-            if(waiting&&(!androidBoot||bitmap==null||bootStage>=2)&&e.getActionMasked()==MotionEvent.ACTION_DOWN){
+            if(waiting&&e.getActionMasked()==MotionEvent.ACTION_DOWN){
                 waiting=false;invalidate();return true;
             }
             if(session==null||area.isEmpty()||bitmap==null)return false;
             int action=e.getActionMasked();
             if(action==MotionEvent.ACTION_DOWN){
                 if(!area.contains(e.getX(),e.getY()))return false;finger=e.getPointerId(0);
+            }
+            if(current.androidDisplay()&&current.multiTouch){
+                finger=-1;
+                if(action==MotionEvent.ACTION_CANCEL){release();return true;}
+                int index=e.getActionIndex(),id=e.getPointerId(index);
+                boolean moved=false;
+                for(int i=0;i<e.getPointerCount();i++){
+                    moved|=contacts.position(e.getPointerId(i),TouchStream.axis(e.getX(i),area.left,area.width()),
+                        TouchStream.axis(e.getY(i),area.top,area.height()));
+                }
+                if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_POINTER_DOWN){
+                    if(area.contains(e.getX(index),e.getY(index)))
+                        session.contacts(contacts.down(id,TouchStream.axis(e.getX(index),area.left,area.width()),
+                            TouchStream.axis(e.getY(index),area.top,area.height())),false);
+                }else if(action==MotionEvent.ACTION_MOVE)session.contacts(contacts.move(),true);
+                else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_POINTER_UP){
+                    if(moved)session.contacts(contacts.move(),true);
+                    session.contacts(contacts.up(id),false);
+                }
+                return true;
             }
             if(finger<0)return true;
             int idx=e.findPointerIndex(finger);

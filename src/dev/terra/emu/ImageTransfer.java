@@ -8,33 +8,42 @@ import static dev.terra.emu.OpenHarmony.*;
 final class ImageTransfer {
     private static final long BLOCK=32L<<20;
     private final String url,source;
-    private final boolean google;
+    private final int origin;
     private final File archive;
     private final Status status;
     private final long expected;
     ImageTransfer(String url,long bytes,File archive,Status status){
         this.url=url;expected=bytes;this.archive=archive;this.status=status;
-        google=url.startsWith("https://dl.google.com/");
-        source=google?"Загрузка с сервера Google":"Загрузка с GitHub";
+        origin=provider(URI.create(url).getHost());
+        source=origin==1?"Загрузка с сервера Google":origin==2?"Загрузка с SourceForge":
+            origin==3?"Загрузка с Internet Archive":"Загрузка с GitHub";
+    }
+    private static int provider(String host){
+        host=host.toLowerCase(Locale.ROOT);
+        if(host.equals("dl.google.com"))return 1;
+        if(host.equals("downloads.sourceforge.net")||host.endsWith(".dl.sourceforge.net"))return 2;
+        if(host.equals("archive.org")||host.endsWith(".archive.org"))return 3;
+        if(host.equals("github.com")||host.equals("release-assets.githubusercontent.com")||
+            host.equals("objects.githubusercontent.com")||host.equals("github-releases.githubusercontent.com"))return 4;
+        return 0;
     }
     static boolean allowed(URL url){
         String host=url.getHost().toLowerCase(Locale.ROOT);
         return "https".equals(url.getProtocol())&&url.getUserInfo()==null&&
             (url.getPort()==-1||url.getPort()==443)&&
-            (host.equals("dl.google.com")||host.equals("github.com")||host.equals("release-assets.githubusercontent.com")||
-            host.equals("objects.githubusercontent.com")||host.equals("github-releases.githubusercontent.com"));
+            provider(host)!=0;
     }
     private HttpURLConnection connect(long offset,long end)throws IOException{
         URL address=new URL(url);
         for(int i=0;i<5;i++){
             active();
-            if(!allowed(address)||google!=address.getHost().equalsIgnoreCase("dl.google.com"))throw new IOException("Недопустимый адрес загрузки");
+            if(!allowed(address)||origin!=provider(address.getHost()))throw new IOException("Недопустимый адрес загрузки");
             HttpURLConnection c=(HttpURLConnection)address.openConnection();
             c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(15000);c.setReadTimeout(25000);
+            c.setConnectTimeout(15000);c.setReadTimeout(60000);
             c.setUseCaches(false);
             c.setRequestProperty("Accept-Encoding","identity");
-            c.setRequestProperty("User-Agent","TerraEmu/0.4");
+            c.setRequestProperty("User-Agent","TerraEmu/0.5");
             c.setRequestProperty("Range","bytes="+offset+"-"+end);
             try{
                 int code=c.getResponseCode();

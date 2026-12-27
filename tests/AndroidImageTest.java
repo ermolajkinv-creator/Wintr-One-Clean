@@ -3,7 +3,7 @@ import java.io.*;
 /** Optional integration check for a local, original guest archive supplied by the tester. */
 public class AndroidImageTest {
     public static void main(String[] args)throws Exception{
-        if(args.length!=3)throw new IllegalArgumentException("VERSION ZIP NEW_DIRECTORY");
+        if(args.length!=3)throw new IllegalArgumentException("VERSION IMAGE NEW_DIRECTORY");
         AndroidGuest g=AndroidGuest.get(Integer.parseInt(args[0].replace("-sdk","")),args[0].endsWith("-sdk"));
         File root=new File(args[2]);
         if(!root.mkdir())throw new IOException("Choose a new directory");

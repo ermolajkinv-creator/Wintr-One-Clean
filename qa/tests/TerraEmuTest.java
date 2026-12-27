@@ -32,12 +32,15 @@ public class TerraEmuTest {
         return null;
     }
     void capture(Activity a,String name) throws Exception {
+        capture(a,name,784,1646);
+    }
+    void capture(Activity a,String name,int width,int height) throws Exception {
         View v=a.findViewById(android.R.id.content);
         shadowOf(Looper.getMainLooper()).idle();
-        v.measure(View.MeasureSpec.makeMeasureSpec(784,View.MeasureSpec.EXACTLY),
-                  View.MeasureSpec.makeMeasureSpec(1646,View.MeasureSpec.EXACTLY));
-        v.layout(0,0,784,1646);
-        Bitmap bmp=Bitmap.createBitmap(784,1646,Bitmap.Config.ARGB_8888);
+        v.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),
+                  View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY));
+        v.layout(0,0,width,height);
+        Bitmap bmp=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
         v.draw(new Canvas(bmp));
         File dir=new File(System.getProperty("shots"));dir.mkdirs();
         try(FileOutputStream file=new FileOutputStream(new File(dir,name+".png"))){
@@ -129,10 +132,16 @@ public class TerraEmuTest {
                     assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
                     a.onActivityResult(51,Activity.RESULT_CANCELED,null);
                 }
-                if(version==10){
+                if(version<=14){
+                    assertNotNull(find(root,"x86-64"));
+                    find(root,"Открыть готовый ISO").performClick();
+                    assertEquals(Intent.ACTION_OPEN_DOCUMENT,shadowOf(a).getNextStartedActivity().getAction());
+                    a.onActivityResult(51,Activity.RESULT_CANCELED,null);
+                }
+                if(version==14){
                     find(root,"Установить и запустить").performClick();
                     AlertDialog d=ShadowAlertDialog.getLatestAlertDialog();
-                    assertEquals("Принимаю",d.getButton(-1).getText().toString());
+                    assertEquals("Скачать",d.getButton(-1).getText().toString());
                     d.getButton(-2).performClick();
                 }
                 a.onBackPressed();
@@ -158,12 +167,112 @@ public class TerraEmuTest {
             g.tune(m,6*Machine.GIB,3*Machine.GIB,8);m.save();
             a.onBackPressed();clickRow(root,"Android 16");
             assertNotNull(find(root,"Запустить"));
-            clickRow(root,"720 × 1280");
-            assertNotNull(find(root,"1080 × 1920"));
+            clickRow(root,"Лёгкий · ");
+            assertNotNull(find(root,"Чёткий · "));
             assertFalse(Machine.load(folder).light);
             clickRow(root,"TCG · быстрый режим");
             assertNotNull(find(root,"TCG · совместимость"));
             assertTrue(Machine.load(folder).slowClock);
+            clickRow(root,"Мультитач");
+            assertFalse(Machine.load(folder).multiTouch);
+            clickRow(root,"Авто · по окну");
+            AlertDialog form=ShadowAlertDialog.getLatestAlertDialog();
+            form.getListView().performItemClick(null,GuestScreen.INNER,GuestScreen.INNER);
+            assertEquals(GuestScreen.INNER,Machine.load(folder).form);
+            assertNotNull(find(root,"1280 × 1440"));
+            clickRow(root,"USB-планшет");
+            assertTrue(Machine.load(folder).multiTouch);
+            capture(a,"fold");
+        }
+    }
+    @Test @Config(sdk=35) public void galleryPublishesOnlyCompletePng()throws Exception{
+        Context context=RuntimeEnvironment.getApplication();
+        File file=new File(context.getCacheDir(),"guest-frame.png");
+        class Gallery extends ContentProvider {
+            ContentValues inserted;
+            boolean published,deleted,reject;
+            public boolean onCreate(){return true;}
+            public String getType(Uri uri){return "image/png";}
+            public android.database.Cursor query(Uri u,String[] p,String w,String[] a,String o){return null;}
+            public Uri insert(Uri u,ContentValues v){
+                inserted=new ContentValues(v);return ContentUris.withAppendedId(u,43);
+            }
+            public ParcelFileDescriptor openFile(Uri u,String mode)throws FileNotFoundException{
+                return ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_CREATE|
+                    ParcelFileDescriptor.MODE_WRITE_ONLY|ParcelFileDescriptor.MODE_TRUNCATE);
+            }
+            public int update(Uri u,ContentValues v,String w,String[] a){
+                if(reject)return 0;
+                published=file.length()>0&&v.getAsInteger("is_pending")==0;
+                return 1;
+            }
+            public int delete(Uri u,String w,String[] a){deleted=true;return 1;}
+        }
+        Gallery provider=new Gallery();
+        ProviderInfo info=new ProviderInfo();info.authority="media";
+        provider.attachInfo(context,info);
+        ShadowContentResolver.registerProviderInternal("media",provider);
+        Bitmap frame=Bitmap.createBitmap(64,72,Bitmap.Config.ARGB_8888);
+        frame.eraseColor(Color.BLUE);
+        GuestShot.write(context.getContentResolver(),frame,"Android-17");
+        assertEquals("Pictures/TerraEmu",provider.inserted.getAsString("relative_path"));
+        assertEquals("image/png",provider.inserted.getAsString("mime_type"));
+        assertEquals(1,provider.inserted.getAsInteger("is_pending").intValue());
+        assertTrue(provider.published);assertFalse(provider.deleted);
+        assertEquals(Color.BLUE,BitmapFactory.decodeFile(file.getPath()).getPixel(0,0));
+        provider.reject=true;
+        try{GuestShot.write(context.getContentResolver(),frame,"Android-17");fail();}
+        catch(IOException expected){assertTrue(provider.deleted);}
+    }
+    @Test public void screenshotIsGuestFrame()throws Exception{
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            MainActivity.Screen v=a.new Screen();
+            assertNull(v.snapshot());
+            v.update(3,2,new byte[]{0,(byte)248,0,0,0,0,0,0,0,0,31,0});
+            Bitmap b=v.snapshot();
+            v.update(2,2,new byte[8]);
+            assertEquals(3,b.getWidth());
+            assertEquals(2,b.getHeight());
+            assertEquals(Color.RED,b.getPixel(0,0));
+            assertEquals(Color.BLUE,b.getPixel(2,1));
+            File file=new File(System.getProperty("shots"),"frame.png");
+            file.getParentFile().mkdirs();
+            try(FileOutputStream dst=new FileOutputStream(file)){assertTrue(b.compress(Bitmap.CompressFormat.PNG,100,dst));}
+            assertEquals(3,BitmapFactory.decodeFile(file.getPath()).getWidth());
+        }
+    }
+    @Test @Config(qualifiers="w742dp-h812dp-xhdpi")
+    public void unfoldedLibrary()throws Exception{
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            find(root,"Создать").performClick();clickRow(root,"Android 10–17");
+            assertNotNull(find(root,"Android 10"));
+            assertNull(find(root,"Только консоль"));
+            assertNotNull(find(root,"Android 17"));
+            assertNotNull(find(root,"Bliss OS 17.2"));
+            capture(a,"unfolded",1484,1624);
+        }
+    }
+    @Test public void oldConsoleKeepsItsDisk()throws Exception{
+        File lib=new File(RuntimeEnvironment.getApplication().getFilesDir(),"guests");
+        AndroidGuest old=AndroidGuest.get(12,true);
+        File folder=old.target(lib);
+        assertTrue(folder.mkdirs());
+        Machine vm=new Machine(folder,Machine.Kind.ANDROID,"Android 12");
+        old.tune(vm,6*Machine.GIB,3*Machine.GIB,8);vm.save();
+        File disk=vm.file("data.img");
+        try(FileOutputStream file=new FileOutputStream(disk)){file.write(23);}
+        try(var controller=Robolectric.buildActivity(MainActivity.class).setup()){
+            MainActivity a=controller.get();
+            View root=a.findViewById(android.R.id.content);
+            clickRow(root,"Android 12");
+            clickRow(root,"Установить с рабочим столом");
+            assertNotNull(find(root,"Bliss OS 15.9.2"));
+            assertNotNull(find(root,"Открыть готовый ISO"));
+            assertTrue(Machine.load(folder).isConsole());
+            assertEquals(1L,disk.length());
         }
     }
     @Test public void androidSdkFallback()throws Exception{
@@ -172,7 +281,7 @@ public class TerraEmuTest {
             View root=a.findViewById(android.R.id.content);
             find(root,"Создать").performClick();
             clickRow(root,"Android 10–17");
-            for(int version=15;version<=17;version++){
+            for(int version=10;version<=17;version++){
                 clickRow(root,"Android "+version);
                 clickRow(root,"Запуск без графики");
                 assertNotNull(find(root,"КОНСОЛЬ"));

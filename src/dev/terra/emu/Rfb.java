@@ -31,11 +31,19 @@ public final class Rfb {
         require(none);out.writeByte(1);out.flush();require(in.readInt()==0);out.writeByte(1);out.flush();
         size(in.readUnsignedShort(),in.readUnsignedShort());skip(16);skip(in.readInt());
         out.write(new byte[]{0,0,0,0,16,16,0,1,0,31,0,63,0,31,11,5,0,0,0,0});
-        out.writeInt(0x02000002);out.writeInt(0);out.writeInt(-223);
+        out.writeInt(0x02000003);out.writeInt(0);out.writeInt(-223);out.writeInt(-308);
         ready=true;
     }
     private synchronized void request(boolean delta)throws IOException{
         out.writeShort(0x300+(delta?1:0));out.writeInt(0);out.writeShort(w);out.writeShort(h);out.flush();
+    }
+    // ExtendedDesktopSize. The server may just forward the request to virtio-gpu.
+    // Change the frame buffer only after the actual guest mode has changed.
+    public synchronized void resize(int width,int height)throws IOException{
+        if(!ready||width<640||height<480||width>2560||height>2560)return;
+        out.writeShort(251<<8);out.writeShort(width);out.writeShort(height);
+        out.writeShort(1<<8);out.writeLong(0);out.writeShort(width);out.writeShort(height);
+        out.writeInt(0);out.flush();
     }
     public synchronized void key(int keysym,boolean down)throws IOException{
         if(!ready)return;
@@ -56,12 +64,18 @@ public final class Rfb {
             boolean resized=false,dirty=false;
             for(int i=0;i<count;i++){
                 int x=in.readUnsignedShort(),y=in.readUnsignedShort(),a=in.readUnsignedShort(),b=in.readUnsignedShort(),enc=in.readInt();
-                if(enc==-223){size(a,b);resized=true;continue;}
+                if(enc==-308){
+                    int screens=in.readUnsignedByte();skip(3+16*screens);
+                    if(y==0&&(w!=a||h!=b)){size(a,b);resized=true;dirty=false;}
+                    continue;
+                }
+                if(enc==-223){size(a,b);resized=true;dirty=false;continue;}
                 require(enc==0&&x+a<=w&&y+b<=h);
                 if(a==w)in.readFully(pixels,y*w*2,a*b*2);
                 else for(int j=y;j<y+b;j++)in.readFully(pixels,(j*w+x)*2,a*2);
                 dirty=true;
             }
+            if(!dirty&&!resized&&count>0)continue;
             if(dirty)display.frame(w,h,pixels);
             if(Thread.currentThread().isInterrupted())return;
             long now=System.nanoTime(),wait=1000000000L/Math.max(1,fps)-(now-previous);

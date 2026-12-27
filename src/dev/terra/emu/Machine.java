@@ -20,6 +20,11 @@ public final class Machine {
     public String name;
     public int android;
     public boolean androidSdk,slowClock;
+    public boolean multiTouch=true;
+    public int form=GuestScreen.AUTO;
+    int autoForm=GuestScreen.PHONE;
+    int displayMode(){return form==GuestScreen.AUTO?autoForm:form;}
+    boolean androidDisplay(){return kind==Kind.ANDROID&&!androidSdk;}
     public int memory=1536,cores=2;
     public boolean accelerate=true,live=true,diskBoot=false,light=true;
     public long created=System.currentTimeMillis();
@@ -32,7 +37,7 @@ public final class Machine {
     public File file(String key){return new File(root,key);}
     AndroidGuest androidGuest(){return AndroidGuest.get(android,androidSdk);}
     public boolean isConsole(){return kind==Kind.OH||(kind==Kind.ANDROID&&!androidGuest().desktop());}
-    public boolean isArm64(){return kind==Kind.ANDROID||kind==Kind.ARM||kind==Kind.SDK64||kind==Kind.OH64;}
+    public boolean isArm64(){return (kind==Kind.ANDROID&&!androidGuest().pc())||kind==Kind.ARM||kind==Kind.SDK64||kind==Kind.OH64;}
     public String type(){
         switch(kind){
             case ANDROID:return androidGuest().detail();
@@ -47,6 +52,7 @@ public final class Machine {
     }
     public void save() throws IOException{
         Properties p=new Properties();
+        p.setProperty("multiTouch",""+multiTouch);p.setProperty("form",""+form);
         p.setProperty("slowClock",""+slowClock);
         p.setProperty("android",""+android);p.setProperty("androidSdk",""+androidSdk);
         p.setProperty("light",""+light);p.setProperty("type",kind.name());p.setProperty("name",name);
@@ -64,9 +70,12 @@ public final class Machine {
         m.created=Long.parseLong(p.getProperty("created"));
         m.memory=Integer.parseInt(p.getProperty("memory"));m.cores=Integer.parseInt(p.getProperty("cores"));
         m.android=Integer.parseInt(p.getProperty("android","0"));
-        m.androidSdk=m.kind==Kind.ANDROID&&(m.android<15||Boolean.parseBoolean(p.getProperty("androidSdk")));
+        m.androidSdk=m.kind==Kind.ANDROID&&Boolean.parseBoolean(p.getProperty("androidSdk",""+(m.android<15)));
+        m.form=Integer.parseInt(p.getProperty("form","0"));
+        if(m.form<0||m.form>=GuestScreen.LABELS.length)m.form=GuestScreen.AUTO;
+        m.multiTouch=Boolean.parseBoolean(p.getProperty("multiTouch","true"));
         m.slowClock=m.kind==Kind.ANDROID&&!m.androidSdk&&Boolean.parseBoolean(p.getProperty("slowClock"));
-        if(m.kind==Kind.ANDROID&&(m.android<10||m.android>17||m.memory<2048||m.memory>(m.android==10?2048:3072)||m.cores<2))
+        if(m.kind==Kind.ANDROID&&(m.android<10||m.android>17||m.memory<2048||m.memory>(m.android==10&&m.androidSdk?2048:3072)||m.cores<2))
             throw new IOException("Некорректный профиль Android");
         if(m.kind==Kind.OH64&&(m.memory<2048||m.cores<2))throw new IOException("Недостаточно ресурсов для OpenHarmony");
         if(m.kind==Kind.SDK64&&(m.memory<1024||m.memory>3072))throw new IOException("Для ARM64 SDK нужно от 1024 до 3072 МБ");
@@ -101,7 +110,7 @@ public final class Machine {
             "-nodefaults","-no-user-config","-display","none","-monitor","unix:control,server=on,wait=off",
             "-serial","stdio","-nic","none","-m",""+memory,"-smp",""+cores,
             "-accel",fast?"kvm":paced?"tcg,thread=single,tb-size=256":"tcg,thread=multi,tb-size="+(memory<=512?32:128),
-            "-cpu",fast?"host":kind==Kind.ANDROID?(android<=13?"cortex-a57":android>=15&&!androidSdk?"max,pauth-impdef=on":"max"):
+            "-cpu",fast?"host":kind==Kind.ANDROID&&!arm?"max":kind==Kind.ANDROID?(android<=13?"cortex-a57":android>=15&&!androidSdk?"max,pauth-impdef=on":"max"):
             (kind==Kind.SDK64||kind==Kind.OH64)?"cortex-a57":oh?"cortex-a7":kind==Kind.DEMO?"qemu64":"max");
         if(paced)Collections.addAll(a,"-icount","shift=0,sleep=on");
         if(!isConsole())Collections.addAll(a,"-vnc","unix:display");
@@ -114,7 +123,7 @@ public final class Machine {
                     "-device","virtio-blk-device,drive="+id);
             }
         }else if(kind==Kind.ANDROID){
-            androidGuest().args(a,bios,light,fast);
+            androidGuest().args(a,bios,this,fast);
         }else if(kind==Kind.OH64){
             OpenHarmony.args(a,light);
         }else if(kind==Kind.SDK64){
