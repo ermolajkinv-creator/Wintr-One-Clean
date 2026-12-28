@@ -53,7 +53,7 @@ public final class Home extends Activity {
         new Item(1,"SUDO: Wait","Терминал · 4 финала",R.drawable.wait_icon,"games.afterbell.wait.WaitActivity"),
         new Item(1,"SUDO: Before","Летний приквел · 5 финалов",R.drawable.before_icon,"games.afterbell.before.BeforeActivity"),
         new Item(1,"SUDO: After School","Хоррор-новелла · 20 финалов",R.drawable.sudo_icon,"games.afterbell.sudo.GameActivity"),
-        new Item(1,"SUDO: After Story","У окна · Четыре истории и общий финал",R.drawable.afterstory_icon,"games.afterbell.afterstory.AfterStoryActivity"),
+        new Item(1,"SUDO: After Story","У окна · Истории и разговоры с ИИ",R.drawable.afterstory_icon,"games.afterbell.afterstory.AfterStoryActivity"),
         new Item(1,"Север","Зимний мир · Игра с друзьями",R.drawable.sever,"dev.sever.polarnight.Game"),
         new Item(1,"Котики","50 питомцев · Ферма 2D и 3D",R.drawable.kuzya,"com.nachofarm.game.FarmActivity"),
         new Item(1,"Говорящий Юлик","Кот и музыкальная память",R.drawable.yulik,"com.yulik.game.MainActivity"),

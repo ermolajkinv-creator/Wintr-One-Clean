@@ -7,6 +7,9 @@ import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.InputFilter
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -41,6 +44,11 @@ internal class WindowBook(context: Context) {
         return read(id) ?: WindowState(id)
     }
 
+    fun lastChoice(id: String) = book.getString("choice.$id", null)
+    fun choose(id: String, reply: String?) {
+        book.edit().putString("choice.$id", reply).apply()
+    }
+
     fun remember(s: WindowState) {
         val edit = book.edit().putString("last", s.id).putString(s.id, s.pack())
             .putInt("clues." + s.id, book.getInt("clues." + s.id, 0) or s.clues)
@@ -69,6 +77,11 @@ class WindowActivity : Activity() {
     private lateinit var state: WindowState
     private lateinit var root: LinearLayout
     private var sheet = ""
+    private var aiMode = false
+    private var edit: EditText? = null
+    private var live: TextView? = null
+    private val talk by lazy { WindowTalk(this, { render() }, { part -> live?.text = part }) }
+    private val actor get() = if (state.id == "all") talk.groupActor() else state.actor()
     private val config get() = resources.configuration
     private fun dp(i: Int) = (i * resources.displayMetrics.density).roundToInt()
     private fun column() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -108,67 +121,294 @@ class WindowActivity : Activity() {
         setContentView(root)
         state = book.resume(if (saved == null) intent.getStringExtra("id") else saved.getString("id"))
         sheet = saved?.getString("sheet").orEmpty()
+        aiMode = saved?.getBoolean("ai") ?: intent.getBooleanExtra("ai", false)
         show(state, sheet)
     }
     override fun onConfigurationChanged(c: Configuration) {
         super.onConfigurationChanged(c)
+        stash()
         render()
     }
     override fun onSaveInstanceState(out: Bundle) {
+        stash()
         out.putString("id", state.id)
         out.putString("sheet", sheet)
+        out.putBoolean("ai", aiMode)
         super.onSaveInstanceState(out)
     }
-    override fun onBackPressed() {
-        if (sheet.isNotEmpty()) show(state) else finish()
+    override fun onPause() {
+        stash()
+        super.onPause()
     }
-    private fun show(next: WindowState, overlay: String = "") {
+    override fun onResume() {
+        super.onResume()
+        if (aiMode && sheet.isEmpty() && !talk.busy) render()
+    }
+    override fun onDestroy() {
+        talk.close()
+        super.onDestroy()
+    }
+    override fun onBackPressed() {
+        when {
+            sheet.isNotEmpty() -> show(state)
+            aiMode -> show(state, ai = false)
+            else -> finish()
+        }
+    }
+
+    private fun stash() {
+        edit?.let { talk.remember(state.id, actor, it.text.toString()) }
+    }
+    private fun hideKeys() {
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
+    }
+    private fun show(next: WindowState, overlay: String = "", ai: Boolean = aiMode, speaker: Route? = null,
+                     prompt: String? = null) {
+        stash()
+        hideKeys()
+        talk.cancel()
         state = next
         sheet = overlay
+        aiMode = ai
+        if (speaker != null) talk.select(speaker)
+        if (prompt != null) talk.remember(next.id, actor, prompt)
         book.remember(next)
         render()
     }
 
     private fun render() {
+        edit = null
+        live = null
         root.removeAllViews()
-        if (sheet == "stories") {
-            stories()
-            return
-        }
+        if (sheet == "stories") return stories()
+        if (sheet == "log") return history()
         val count = state.clues.countOneBits()
         val bar = row().apply { setPadding(dp(6), dp(4), dp(6), dp(4)) }
-        bar.put(button("Назад", muted, NIGHT) { onBackPressed() }, 0, AUTO, .8f)
-        bar.put(button("Истории", white, NIGHT) { show(state, "stories") }, 0, AUTO, 1f)
-        bar.put(button("Улики $count/3", GOLD) { show(state, "notes") }, 0, AUTO, 1.15f)
+        fun tab(value: String, weight: Float, color: Int, fill: Int = NIGHT, run: () -> Unit) {
+            bar.put(button(value, color, fill, run).apply {
+                setPadding(dp(2), dp(4), dp(2), dp(4))
+                if (config.screenWidthDp < 390) textSize = 14f
+            }, 0, AUTO, weight)
+        }
+        tab("Назад", .8f, muted) { onBackPressed() }
+        tab("Истории", 1f, white) { show(state, "stories") }
+        tab(if (aiMode) "Сюжет" else "ИИ", .84f, mint, 0xff123039.toInt()) { show(state, ai = !aiMode) }
+        bar.space(5)
+        tab("Улики $count/3", 1.18f, GOLD, PANEL) { show(state, "notes") }
         root.put(bar)
 
         val wide = config.screenWidthDp >= 550 && config.screenWidthDp > config.screenHeightDp
         val body = if (wide) row() else column()
-        val scene = WindowScene(this, art, state) { i ->
+        val speaking = aiMode && sheet.isEmpty()
+        val lead = when {
+            aiMode -> actor
+            state.id == "all" -> routes.find { it.name == WindowStory.page(state).speaker } ?: state.actor()
+            else -> state.actor()
+        }
+        val scene = WindowScene(this, art, state, lead) { i ->
             show(WindowStory.inspect(state, i), i.toString())
         }
-        val text = column().apply { setPadding(dp(17), dp(10), dp(17), dp(16)) }
-        if (sheet.isEmpty()) dialogue(text) else clues(text)
+        val text = column().apply { setPadding(dp(16), dp(7), dp(16), dp(if (speaking) 8 else 16)) }
         val scroll = object : ScrollView(this) {
             override fun onMeasure(w: Int, h: Int) {
                 if (wide) return super.onMeasure(w, h)
                 val available = MeasureSpec.getSize(h)
                 val limit = min(available * .63f, available - dp(132).toFloat())
-                super.onMeasure(w, MeasureSpec.makeMeasureSpec(max(available / 2, limit.toInt()), MeasureSpec.AT_MOST))
+                val cap = if (speaking) min(dp(205), available * 53 / 100)
+                    else max(available / 2, limit.toInt())
+                super.onMeasure(w, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST))
             }
         }.apply {
             isVerticalFadingEdgeEnabled = true
             setFadingEdgeLength(dp(9))
             addView(text, FULL, AUTO)
         }
+        val panel = if (wide) column() else root
+        when {
+            speaking -> conversation(text)
+            sheet.isEmpty() -> dialogue(text)
+            else -> clues(text)
+        }
         if (wide) {
             body.put(scene, 0, FULL, .55f)
-            body.put(scroll, 0, FULL, .45f)
+            body.put(panel, 0, FULL, .45f)
+            panel.put(scroll, FULL, 0, 1f)
         } else {
             body.put(scene, FULL, 0, 1f)
             body.put(scroll)
         }
         root.put(body, FULL, 0, 1f)
+        if (speaking) compose(panel)
+    }
+
+    private fun conversation(box: LinearLayout) = with(box) {
+        val who = actor
+        val accent = hue(who.id)
+        val beat = WindowStory.page(state)
+        val last = talk.current(state.id).lastOrNull()?.takeIf { it.node == state.node && it.actor == who }
+        val title = row()
+        title.put(line(who.name, 21, accent, true), AUTO)
+        title.space(10)
+        title.put(line("ИИ · TerraCode", 13, muted), 0, AUTO, 1f)
+        if (!talk.busy) title.put(button("Диалог", muted, NIGHT) { show(state, "log") }.apply {
+            textSize = 14f
+        }, AUTO)
+        put(title)
+        val response = when {
+            talk.busy -> talk.partial.ifEmpty { "Думает…" }
+            last != null -> last.exchange.answer
+            beat.speaker == who.name -> beat.text
+            else -> "О чём хочешь поговорить?"
+        }
+        if (talk.busy || last != null) {
+            val question = if (talk.busy) talk.draft(state.id, who) else last!!.exchange.player
+            put(line("Ты  ·  $question", 14, muted))
+            space(5)
+        }
+        val answer = line(response, 17)
+        put(answer)
+        if (talk.busy) live = answer
+        if (talk.error.isNotEmpty()) {
+            space()
+            put(line(talk.error, 14, GOLD))
+        }
+    }
+
+    private fun compose(panel: LinearLayout) {
+        val who = actor
+        val ink = hue(who.id)
+        // The soft keyboard can leave only one row of space in landscape.
+        // Keep the text field reachable without rebuilding it or losing focus.
+        val controls = object : LinearLayout(this) {
+            init {
+                orientation = VERTICAL
+                setPadding(dp(12), 0, dp(12), dp(9))
+            }
+            override fun onMeasure(w: Int, h: Int) {
+                val room = MeasureSpec.getSize(h)
+                val short = MeasureSpec.getMode(h) != MeasureSpec.UNSPECIFIED &&
+                    room < dp(if (state.id == "all") 248 else 197)
+                for (i in 0 until childCount - 1) {
+                    getChildAt(i).visibility = if (short) GONE else VISIBLE
+                }
+                super.onMeasure(w, h)
+            }
+        }
+        panel.put(controls)
+        if (talk.busy) {
+            controls.put(button("Остановить", ink) { talk.cancel(); render() })
+            return
+        }
+        if (state.id == "all") {
+            val speakers = row()
+            routes.forEachIndexed { index, person ->
+                if (index > 0) speakers.space(4)
+                val selected = who == person
+                val color = hue(person.id)
+                speakers.put(button(person.name, if (selected) NIGHT else color, if (selected) color else PANEL) {
+                    if (!selected) show(state, speaker = person)
+                }.apply {
+                    isSelected = selected
+                    contentDescription = "Говорить с " + person.name
+                }, 0, AUTO, 1f)
+            }
+            controls.put(speakers)
+            controls.space(6)
+        }
+        if (!talk.ready() || talk.error.isNotEmpty()) {
+            controls.put(button("Выбрать модель", mint) { stash(); hideKeys(); talk.selectModel() })
+        } else {
+            val suggestions = row()
+            val n = talk.current(state.id).count { it.actor == who && it.node == state.node }
+            for (question in WindowDialogue.suggestions(state, who, n)) {
+                suggestions.put(button(question, ink) {
+                    edit?.apply { setText(question); setSelection(length()) }
+                }.apply {
+                    setPadding(dp(13), dp(7), dp(13), dp(7))
+                    textSize = 14f
+                }, AUTO)
+                suggestions.space(7)
+            }
+            controls.put(HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                isHorizontalFadingEdgeEnabled = true
+                setFadingEdgeLength(dp(14))
+                addView(suggestions, AUTO, AUTO)
+            })
+        }
+        controls.space(7)
+        val bar = row()
+        fun submit() {
+            val message = edit?.text?.toString()?.trim().orEmpty()
+            if (message.isEmpty()) return
+            hideKeys()
+            talk.send(state, who, message, book.lastChoice(state.id))
+        }
+        edit = EditText(this).apply {
+            setSingleLine(true)
+            imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+            filters = arrayOf(InputFilter.LengthFilter(420))
+            setText(talk.draft(state.id, who))
+            setSelection(length())
+            hint = "Твоя реплика"
+            setTextColor(white)
+            setHintTextColor(muted)
+            textSize = 16f
+            typeface = regular
+            setPadding(dp(14), dp(8), dp(12), dp(8))
+            minHeight = dp(50)
+            background = GradientDrawable().apply {
+                setColor(0xff0f1b30.toInt())
+                setStroke(dp(1), 0xff30445f.toInt())
+                cornerRadius = dp(14).toFloat()
+            }
+            setOnEditorActionListener { _, action, _ ->
+                if (action == EditorInfo.IME_ACTION_SEND) { submit(); true } else false
+            }
+        }
+        bar.put(edit!!, 0, AUTO, 1f)
+        bar.space()
+        bar.put(button("↑", NIGHT, ink, ::submit).apply {
+            contentDescription = "Отправить"
+            textSize = 22f
+        }, dp(52), dp(50))
+        controls.put(bar)
+    }
+
+    private fun history() {
+        val turns = talk.log(state.id)
+        val title = row().apply { setPadding(dp(16), dp(8), dp(12), dp(8)) }
+        title.put(line("Диалог", 24, hue(actor.id), true), 0, AUTO, 1f)
+        title.put(button("Закрыть", white) { show(state) }, AUTO)
+        root.put(title)
+        val list = column().apply { setPadding(dp(18), dp(12), dp(18), dp(16)) }
+        if (turns.isEmpty()) list.put(line("Здесь сохранятся последние 48 ответов и твои реплики.", 16, muted))
+        var previousRun = turns.firstOrNull()?.run
+        for (turn in turns) {
+            if (previousRun != turn.run) {
+                list.put(line("Новая встреча", 15, GOLD, true))
+                list.space(12)
+                previousRun = turn.run
+            }
+            list.put(line("Ты", 15, muted, true))
+            list.space(4)
+            list.put(line(turn.exchange.player, 16))
+            list.space()
+            list.put(line(turn.actor.name, 16, hue(turn.actor.id), true))
+            list.space(4)
+            list.put(line(turn.exchange.answer, 17))
+            list.space(22)
+        }
+        if (turns.isNotEmpty()) list.put(button("Очистить диалог", GOLD) {
+            android.app.AlertDialog.Builder(this).setTitle("Очистить диалог?")
+                .setMessage("Удалятся реплики и черновики только этой встречи. Сюжет и улики сохранятся.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Очистить") { _, _ -> talk.clear(state.id); show(state) }
+                .show()
+        })
+        val scroll = ScrollView(this).apply { addView(list, FULL, AUTO) }
+        root.put(scroll, FULL, 0, 1f)
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun dialogue(box: LinearLayout) = with(box) {
@@ -193,12 +433,17 @@ class WindowActivity : Activity() {
                 put(button("Дальше · " + WindowStory.title(next), NIGHT, GOLD) { show(book.resume(next)) })
             } else put(button("Все концовки", NIGHT, GOLD) { show(state, "stories") })
             space()
-            put(button("Пройти ещё раз") { show(WindowState(state.id)) })
+            put(button("Пройти ещё раз") {
+                book.choose(state.id, null)
+                talk.newRun(state.id)
+                show(WindowState(state.id))
+            })
         } else {
             beat.choices.forEachIndexed { index, reply ->
                 space(7)
                 val secret = state.clues == 7 && index > 0 && index == beat.choices.lastIndex
                 put(button(reply, if (secret) GOLD else white, if (secret) 0xff3d3027.toInt() else PANEL) {
+                    book.choose(state.id, reply)
                     show(WindowStory.choose(state, index))
                 })
             }
@@ -222,6 +467,12 @@ class WindowActivity : Activity() {
         if (WindowStory.page(state).ending == null && state.node != "secret") {
             put(line(if (state.clues == 7) "Скрытый ответ открыт." else "Три улики откроют скрытый ответ.", 14, mint))
             space(12)
+        }
+        if (spot != null) {
+            put(button("Спросить об этом", NIGHT, mint) {
+                show(state, ai = true, prompt = WindowDialogue.askAbout(state, spot))
+            })
+            space(7)
         }
         put(button("Закрыть", NIGHT, GOLD) { show(state) })
     }
@@ -259,7 +510,7 @@ class WindowActivity : Activity() {
             }
         }
         list.space(22)
-        list.put(line("В каждой истории три концовки. Переключайся между историями в любой момент. Прогресс сохранится.", 15, muted))
+        list.put(line("В каждой истории три концовки. Нажми «ИИ», чтобы поговорить, и «Сюжет», чтобы продолжить с той же реплики.", 15, muted))
         root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
     }
 }

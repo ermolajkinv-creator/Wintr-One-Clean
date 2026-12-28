@@ -24,6 +24,7 @@ class Gallery(private val ctx:Context){
     private val cache=LruCache<String,Bitmap>(4)
     private val sheets=mapOf(
         "school" to listOf("class","hall","library","radio"),
+        "windows" to listOf("window_mio","window_aki","window_rin","window_all"),
         "nightmare" to listOf("server","end","mioFear","akiFear"),
         "after" to listOf("photo","station","rinFear","phone"),
         "gate" to listOf("lockers","wagon","plan","lobby"),

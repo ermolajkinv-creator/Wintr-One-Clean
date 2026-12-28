@@ -176,10 +176,10 @@ class AfterStoryActivity : Activity() {
         if (route == null) showRoutes() else showChat(route)
     }
 
-    private fun openWindow(id: String? = null) {
+    private fun openWindow(id: String? = null, aiMode: Boolean = false) {
         rememberDraft()
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
-        startActivity(Intent(this, WindowActivity::class.java).putExtra("id", id))
+        startActivity(Intent(this, WindowActivity::class.java).putExtra("id", id).putExtra("ai", aiMode))
     }
 
     private fun showRoutes() {
@@ -208,15 +208,21 @@ class AfterStoryActivity : Activity() {
         intro.attach(label(WindowStory.title(state.id), if (compact) 21 else 25, white, true).apply {
             setPadding(0, dp(6), 0, dp(2))
         })
-        intro.attach(label("Без модели ИИ", 14))
-        intro.attach(Space(this), MATCH, dp(15))
-        intro.attach(action("У окна", BG) { openWindow() }.apply {
+        intro.attach(label("Сюжет и разговоры", 14))
+        intro.attach(Space(this), MATCH, dp(13))
+        val modes = row()
+        modes.attach(action("У окна", BG) { openWindow() }.apply {
             background = shape(gold)
             minHeight = dp(48)
-        }, dp(114))
+        }, dp(93))
+        modes.attach(Space(this), dp(7), 1)
+        modes.attach(action("С ИИ", mint) { openWindow(aiMode = true) }.apply {
+            minHeight = dp(48)
+        }, dp(75))
+        intro.attach(modes)
         banner.addView(intro, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
         body.attach(banner, MATCH, dp(if (wide) 232 else 182))
-        body.attach(label("Переписки", 21, white, true).apply { setPadding(0, dp(20), 0, dp(9)) })
+        body.attach(label("Героини", 21, white, true).apply { setPadding(0, dp(20), 0, dp(9)) })
         val grid = column()
         for (pair in routes.chunked(2)) {
             val cards = row()
@@ -237,7 +243,13 @@ class AfterStoryActivity : Activity() {
                 card.isFocusable = true
                 card.setOnClickListener { current = route; drawPage() }
                 if (i > 0) cards.attach(Space(this), dp(10), 1)
-                cards.attach(card, 0, dp(if (wide) 138 else 97), 1f)
+                val entry = column()
+                entry.attach(card, MATCH, dp(if (wide) 118 else 91))
+                entry.attach(Space(this), MATCH, dp(4))
+                entry.attach(action("У окна · ИИ", accent) { openWindow(route.id, true) }.apply {
+                    contentDescription = route.name + " · У окна с ИИ"
+                })
+                cards.attach(entry, 0, WRAP, 1f)
             }
             grid.attach(cards)
             grid.attach(Space(this), MATCH, dp(10))
@@ -246,7 +258,7 @@ class AfterStoryActivity : Activity() {
         val model = ai.modelName()
         body.attach(code("TERRACODE    /    GPU", mint).apply { setPadding(0, dp(11), 0, dp(7)) })
         body.attach(label(if (model == null)
-            "Для переписок выбери локальную модель LiteRT-LM или GGUF с поддержкой GPU."
+            "Для разговоров с ИИ выбери локальную модель LiteRT-LM или GGUF с поддержкой GPU."
             else "Модель на устройстве · $model", 14, muted))
         body.attach(Space(this), MATCH, dp(12))
         body.attach(action(if (model == null) "Выбрать модель" else "Сменить модель") { ai.openLibrary() })

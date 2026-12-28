@@ -1,95 +1,21 @@
 import static org.junit.Assert.*;
 import android.content.Intent;
-import android.graphics.Rect;
-import android.os.SystemClock;
-import android.view.MotionEvent;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.TextView;
 import com.localmind.chat.ChatInference;
 import games.afterbell.afterstory.*;
-import android.app.Activity;
-import java.io.*;
-import java.util.Objects;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
-import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-public class WindowTest extends UiTest {
-    ActivityController<? extends Activity> host;
-
+public class WindowTest extends WindowUi {
     @Before public void init() {
-        ChatInference.reset();
         host=Robolectric.buildActivity(AfterStoryActivity.class).setup();
         a=host.get();
         settle();
-    }
-    void settle(){ render(); idle(240); render(); }
-    @After public void close() {
-        if(host!=null)host.pause().stop().destroy();
-        ChatInference.reset();
-    }
-    void rotate(String spec) {
-        RuntimeEnvironment.setQualifiers(spec);
-        host.configurationChange();a=host.get();settle();
-    }
-    void recreate() {
-        host.recreate();a=host.get();settle();
-    }
-    static String label(View view) {
-        if(view instanceof TextView text && text.length()>0)return text.getText().toString();
-        return Objects.toString(view.getContentDescription(),"");
-    }
-    static boolean visible(View view) {
-        Rect box=new Rect();
-        return view.isShown() && view.getGlobalVisibleRect(box) && !box.isEmpty();
-    }
-    View lookup(String query) {
-        for(View v:views())if(visible(v) && v.isClickable() && query.equals(v.getContentDescription()))return v;
-        for(View v:views())if(visible(v) && query.equals(label(v)))return v;
-        for(View v:views())if(visible(v) && label(v).contains(query))return v;
-        return find(query);
-    }
-    void tap(String query) {
-        View view=lookup(query);
-        if(!visible(view)){
-            view.requestRectangleOnScreen(new Rect(0,0,view.getWidth(),view.getHeight()),true);
-            settle();
-        }
-        assertTrue("Offscreen: "+query,visible(view));
-        Rect target=new Rect();
-        assertTrue(view.getGlobalVisibleRect(target));
-        long start=SystemClock.uptimeMillis();
-        for(int action:new int[]{MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP}) {
-            MotionEvent event=MotionEvent.obtain(start,start+action*42,action,target.exactCenterX(),target.exactCenterY(),0);
-            try {assertTrue("Touch not handled: "+query,root().dispatchTouchEvent(event));}
-            finally {event.recycle();}
-        }
-        settle();
-    }
-    void snapshot(String name) throws Exception {
-        shot("window-"+name);
-        try(PrintWriter log=new PrintWriter(new File(System.getProperty("shots"),"window-"+name+".txt"),"UTF-8")) {
-            for(View view:views()) {
-                String label=label(view);
-                if(label.isEmpty())continue;
-                Rect box=new Rect();boolean vis=view.getGlobalVisibleRect(box);
-                boolean clipped=false;
-                if(view instanceof TextView t && t.getLayout()!=null) {
-                    for(int i=0;i<t.getLineCount();i++)clipped|=t.getLayout().getEllipsisCount(i)!=0;
-                }
-                log.println((vis?"":"OFFSCREEN ")+(clipped?"ELLIPSIS ":"")+(view.isClickable()?"* ":"  ")+box+" "+label);
-            }
-        }
-    }
-    private EditText entry(){
-        for(View v:views())if(v instanceof EditText e && visible(v))return e;
-        throw new AssertionError("Chat has no visible text field");
     }
     @Test @Config(qualifiers="w340dp-h650dp-port-xhdpi")
     public void yunaDraftAndChatAreIsolated() throws Exception {
@@ -113,12 +39,6 @@ public class WindowTest extends UiTest {
         a.onBackPressed();settle();
         tap("Юна");
         find(draft);find("Контрольный ответ");
-    }
-
-    private void enterWindow(Intent intent){
-        host.pause().stop().destroy();
-        host=Robolectric.buildActivity(WindowActivity.class,intent).setup();
-        a=host.get();settle();
     }
 
     @Test @Config(qualifiers="w390dp-h820dp-port-xhdpi")
@@ -151,9 +71,7 @@ public class WindowTest extends UiTest {
         assertFalse(ChatInference.prompts.get(1).contains(clue));
     }
 
-    private void launch(String id) {
-        enterWindow(new Intent(a,WindowActivity.class).putExtra("id",id));
-    }
+    private void launch(String id) { launch(id,false); }
     private void openFromMenu(){
         tap("У окна");
         Intent intent=Shadows.shadowOf(a).getNextStartedActivity();
@@ -161,33 +79,6 @@ public class WindowTest extends UiTest {
         assertEquals(WindowActivity.class.getName(),intent.getComponent().getClassName());
         enterWindow(intent);
     }
-    private WindowState state(String id){
-        var prefs=a.getSharedPreferences("sudo_window",0);
-        WindowState saved=WindowStory.INSTANCE.restore(prefs.getString(id,null));
-        assertNotNull("No save for "+id,saved);
-        assertEquals(id,saved.getId());
-        return saved;
-    }
-    private WindowState follow(String id,int index) {
-        WindowState prev=state(id);
-        var page=WindowStory.INSTANCE.page(prev);
-        tap(page.getChoices().get(index));
-        WindowState next=state(id);
-        assertEquals(WindowStory.INSTANCE.choose(prev,index),next);
-        return next;
-    }
-    private void finishStory(String id) {
-        for(int i=0;i<10;i++) {
-            var page=WindowStory.INSTANCE.page(state(id));
-            if(page.getEnding()!=null) {
-                find(page.getEnding());
-                return;
-            }
-            follow(id,0);
-        }
-        fail("No ending after ten choices for "+id);
-    }
-
     @Test @Config(qualifiers="w390dp-h820dp-port-xhdpi")
     public void menuIntoWindowOffline() throws Exception {
         snapshot("menu");

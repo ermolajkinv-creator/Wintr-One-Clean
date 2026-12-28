@@ -11,18 +11,27 @@ import games.afterbell.sudo.Gallery
 import kotlin.math.*
 
 internal fun WindowState.actor() = routes.first { it.id == if (id == "all") "yuna" else id }
-internal fun WindowState.spots() = listOf("Спираль", actor().name, WindowStory.item(id))
+internal fun WindowState.spots() = listOf("Спираль", if (id == "all") "Компостер Юны" else actor().name, WindowStory.item(id))
 
 /** Window, film and three inspectable areas. The hit targets follow the artwork on rotation. */
 internal class WindowScene(
     context: Context,
     private val art: Gallery,
     private val state: WindowState,
+    lead: Route = state.actor(),
     private val inspect: ((Int) -> Unit)? = null
 ) : FrameLayout(context) {
     private val density = resources.displayMetrics.density
     private val cover = inspect == null
-    private val actor = state.actor().id
+    private val actor = lead.id
+    private val room = if (state.id == "yuna") "window" else "window_" + state.id
+    private val light = when (state.id) {
+        "mio" -> 0x0052bdff
+        "aki" -> 0x00ff5797
+        "rin" -> 0x0010d8ad
+        "all" -> 0x00b073ff
+        else -> 0x00347dff
+    }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
@@ -119,7 +128,7 @@ internal class WindowScene(
             if (i == 0) loops.moveTo(x, y) else loops.lineTo(x, y)
         }
         measure.setPath(loops, false)
-        glow = RadialGradient(cx, cy, radius * 1.43f, 0x803061ff.toInt(), 0x000a50fe, Shader.TileMode.CLAMP)
+        glow = RadialGradient(cx, cy, radius * 1.43f, 0x80000000.toInt() or light, light, Shader.TileMode.CLAMP)
         fade = if (cover) LinearGradient(0f, 0f, w * .69f, 0f,
             intArrayOf(0xff081020.toInt(), 0xdd0a1429.toInt(), 0x00091221),
             floatArrayOf(0f, .43f, 1f), Shader.TileMode.CLAMP)
@@ -130,7 +139,7 @@ internal class WindowScene(
         if (radius <= 0f) return
         val time = if (moving) SystemClock.uptimeMillis() else 0L
         val phase = (time % 6200L) / 6200f
-        art.paint(canvas, "window", sky)
+        art.paint(canvas, room, sky)
         canvas.drawColor(0x28030c28)
         paint.color = Color.WHITE
         paint.shader = glow
@@ -138,13 +147,13 @@ internal class WindowScene(
         paint.shader = null
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = radius * .117f
-        paint.color = 0x553251fc
+        paint.color = 0x55000000 or light
         canvas.drawPath(loops, paint)
         paint.strokeWidth = radius * .046f
-        paint.color = 0xff347dff.toInt()
+        paint.color = Color.BLACK or light
         canvas.drawPath(loops, paint)
         paint.strokeWidth = radius * .014f
-        paint.color = 0xffa4edff.toInt()
+        paint.color = 0xffb7d6ef.toInt() or light
         canvas.drawPath(loops, paint)
         if (SystemClock.uptimeMillis() - lastTouch < 750) canvas.drawPath(trace, paint)
         paint.style = Paint.Style.FILL
