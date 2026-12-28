@@ -327,5 +327,6 @@ body.practicing>header,body.practicing>main{display:none}
 .face.mio,.face.aki{background-image:url("girls.png");background-size:420% auto;background-position:13% 2%;background-color:#b9c9f3}
 .face.aki{background-position:89% 3%;background-color:#ffc1be}
 .face.rin{background:#a7d6bd url("rin.png") 50% 1% / 192% auto}
+.face.yuna{background:#f8cc8c url("yuna.png") 56% 1% / 192% auto}
 .sudoMatch #bubble .snippet{-webkit-line-clamp:2}
 @media(max-width:390px){.sudoBoard #brand svg{display:none}}

@@ -7,7 +7,10 @@ export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 mkdir -p "$W/offline/assets" "$RF"
 old="$PWD/Wintr-One-1.18.0.apk"
 expected=4f1582804cef041aa396a822e62a38b0bb9fbbaceea41166f1065008c29fe9ed
-if [[ -f "$PWD/TerraOne-Chess-1.25.0.apk" ]]; then
+if [[ -f "$PWD/TerraOne-Chess-1.26.0.apk" ]]; then
+    old="$PWD/TerraOne-Chess-1.26.0.apk"
+    expected=06b9c8348f94114363d4f5e4ec1ff4a17b975b9d9c4fc4b232a9141c99cca77f
+elif [[ -f "$PWD/TerraOne-Chess-1.25.0.apk" ]]; then
     old="$PWD/TerraOne-Chess-1.25.0.apk"
     expected=b2a0ab7ab6efcdf3ed2a6fd1bec47154e5854f6b6964e2775f2be08a18277720
 elif [[ -f "$PWD/TerraOne-Chess-1.24.0.apk" ]]; then
@@ -51,11 +54,14 @@ for engine in stockfish plentychess reckless berserk obsidian viridithas cinder 
 done
 extra=()
 name=TerraOne
-if [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
+if [[ "${WINDOW_PREVIEW:-0}" == 1 ]]; then
+    extra+=(-PwindowPreview)
+    name=TerraOne-Chess-Preview
+elif [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
     extra+=(-PrustfishPreview)
     name=TerraOne-Chess
 fi
 gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
 bash sign.sh
-python3 check.py "${APK_DIR:-$PWD}/$name-1.25.0.apk"
+python3 check.py "${APK_DIR:-$PWD}/$name-1.27.0.apk"
 

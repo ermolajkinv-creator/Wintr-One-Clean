@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         String guest=getIntent().getStringExtra("sudo.opponent");
-        if(Arrays.asList("mio","aki","rin","bots").contains(guest))sudoOpponent=guest;
+        if(Arrays.asList("mio","aki","rin","yuna","bots").contains(guest))sudoOpponent=guest;
         prefs=getSharedPreferences("rustfish-v2",0);
         mind=new Mind(this,this::emit);
         voice=new BotVoice(this,()->emit("voiceError"));
@@ -86,7 +86,7 @@ public final class MainActivity extends Activity {
                 Uri u=r.getUrl();
                 String file=u.getPath();
                 boolean local="https".equals(u.getScheme())&&HOST.equals(u.getHost())&&file!=null;
-                if(local&&sudoOpponent!=null&&("/girls.png".equals(file)||"/rin.png".equals(file))){
+                if(local&&sudoOpponent!=null&&("/girls.png".equals(file)||"/rin.png".equals(file)||"/yuna.png".equals(file))){
                     try{return new WebResourceResponse("image/png",null,getAssets().open("sudo/art"+file));}
                     catch(IOException ignored){}
                 }

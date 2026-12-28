@@ -186,22 +186,24 @@ class DeskActivity: Activity() {
 
     private fun faces(availableHeight:Int):View {
         val bar=row()
-        val ids=listOf("mio","aki","rin","bots")
-        val names=listOf("Мио","Аки","Рин","Боты")
+        // The first three positions correspond to the existing Wait mask.
+        val players=linkedMapOf("mio" to "Мио","aki" to "Аки","rin" to "Рин")
+        if(episode=="afterstory" && hidden==0)players["yuna"]="Юна"
+        players["bots"]="Боты"
         val portraitHeight=((availableHeight-170)*.7f).toInt().coerceIn(0,104)
-        for(i in ids.indices) {
+        for((i,player) in players.entries.withIndex()) {
             if((hidden and (1 shl i))!=0)continue
-            val id=ids[i]
-            val color=if(i==3)gold else hue(id)
+            val (id,name)=player
+            val color=if(id=="bots")gold else hue(id)
             val card=col().apply{
                 gravity=Gravity.CENTER_HORIZONTAL
                 background=RippleDrawable(ColorStateList.valueOf(0x45ffffff),
                     shape(0xff172839.toInt(),color,12),null)
                 clipToOutline=true
                 action{launch(id)}
-                contentDescription=if(i==3)"Боты Rustfish" else "Играть с "+names[i]
+                contentDescription=if(id=="bots")"Боты Rustfish" else "Играть с "+name
                 if(portraitHeight>=38) {
-                    if(i==3)put(label("♞",min(48,portraitHeight*2/3),gold).apply{gravity=Gravity.CENTER},4,px(portraitHeight))
+                    if(id=="bots")put(label("♞",min(48,portraitHeight*2/3),gold).apply{gravity=Gravity.CENTER},4,px(portraitHeight))
                     else put(object:View(this@DeskActivity){
                         override fun onDraw(canvas:Canvas){
                             val offset=when(id){"mio"->.11f;"aki"->-.08f;else->-.03f}
@@ -209,7 +211,7 @@ class DeskActivity: Activity() {
                         }
                     },4,px(portraitHeight))
                 }
-                put(label(names[i],16,color,true).apply{
+                put(label(name,if(players.size==5)14 else 16,color,true).apply{
                     gravity=Gravity.CENTER
                     minHeight=px(if(portraitHeight>=38)36 else 48)
                 })

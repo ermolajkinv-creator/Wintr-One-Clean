@@ -16,6 +16,7 @@ cases=[
     ('mio','Мио',1,'e7e6','win','e2e4 e7e5 f1c4 b8c6 d1f3 b7b5 f3f7'),
     ('aki','Аки',3,'d7d5','loss','f2f3 e7e5 g2g4 d8h4'),
     ('rin','Рин',5,'g7g6','draw','g1f3 g8f6 f3g1 f6g8 g1f3 g8f6 f3g1 f6g8'),
+    ('yuna','Юна',4,'c7c5','win','e2e4 e7e5 f1c4 b8c6 d1f3 b7b5 f3f7'),
 ]
 
 with sync_playwright() as pw:
@@ -26,7 +27,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(str(e)))
     def asset(route):
         path=route.request.url.removeprefix(origin)
-        if path in ('girls.png','rin.png'): return route.fulfill(path=assets.parent/'sudo/art'/path)
+        if path in ('girls.png','rin.png','yuna.png'): return route.fulfill(path=assets.parent/'sudo/art'/path)
         if path=='terrafont.css': return route.fulfill(path=assets.parent/'typography/terra.css')
         route.fulfill(path=assets/path)
     page.route(origin+'**',asset)

@@ -66,7 +66,7 @@ internal enum class ObjectOnDesk(val label:String, val game:String, val target:S
 
     fun memory(result:String,opponent:String):String = when(this) {
         BOARD -> {
-            val name=when(opponent){"mio"->"Мио";"aki"->"Аки";"rin"->"Рин";else->"Бот"}
+            val name=when(opponent){"mio"->"Мио";"aki"->"Аки";"rin"->"Рин";"yuna"->"Юна";else->"Бот"}
             when(result) {
                 "win" -> "Я выиграл! На краю парты мелом выведено «Я — 1, $name — 0»."
                 "loss" -> "$name забирает партию. Я прячу в карман записку с ходом для реванша."
@@ -109,7 +109,7 @@ object Crossroads {
         // Do not lose a completed encounter by backing out on a later visit.
         val edit=prefs.edit()
         if(result.isNotEmpty() || !prefs.contains(item.name))edit.putString(item.name,note)
-        if(item==ObjectOnDesk.BOARD && opponent in listOf("mio","aki","rin") && result in listOf("win","draw","loss"))
+        if(item==ObjectOnDesk.BOARD && opponent in listOf("mio","aki","rin","yuna") && result in listOf("win","draw","loss"))
             edit.putString("match.$opponent",result)
         edit.apply()
         return note

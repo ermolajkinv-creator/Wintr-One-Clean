@@ -3,6 +3,7 @@ package games.afterbell.afterstory
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -31,6 +32,7 @@ private const val BG = 0xff080f1c.toInt()
 private const val CARD = 0xff152338.toInt()
 
 class AfterStoryActivity : Activity() {
+    private val book by lazy { WindowBook(this) }
     private val ai by lazy { StoryAi(this) }
     private val gallery by lazy { Gallery(this) }
     private val storage by lazy { getSharedPreferences("sudo.afterstory", MODE_PRIVATE) }
@@ -154,8 +156,9 @@ class AfterStoryActivity : Activity() {
             if (w == 0f || h == 0f) return
             gallery.paint(canvas, route.room, RectF(0f, 0f, w, h))
             canvas.drawColor(0x41031225)
-            gallery.actor(canvas, route.id, if (banner) w * .77f else w / 2f, h * .04f,
-                min(h * (if (banner) 2.45f else 1.68f), w * (if (banner) 1.3f else 2.6f)))
+            val height = min(h * (if (banner) 2.45f else 1.68f), w * (if (banner) 1.3f else 2.6f))
+            val center = (if (banner) w * .77f else w / 2f) - if (route.id == "aki") height * .089f else 0f
+            gallery.actor(canvas, route.id, center, h * .04f, height)
             paint.shader = if (banner) LinearGradient(0f, 0f, w * .72f, 0f,
                 intArrayOf(0xff091526.toInt(), 0xeb091526.toInt(), 0x00091526),
                 floatArrayOf(0f, .43f, 1f), Shader.TileMode.CLAMP)
@@ -173,43 +176,77 @@ class AfterStoryActivity : Activity() {
         if (route == null) showRoutes() else showChat(route)
     }
 
+    private fun openWindow(id: String? = null) {
+        rememberDraft()
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
+        startActivity(Intent(this, WindowActivity::class.java).putExtra("id", id))
+    }
+
     private fun showRoutes() {
         val body = column()
-        val margin = dp(if (wide) 32 else 18)
-        body.setPadding(margin, dp(22), margin, dp(24))
+        val widthDp = resources.configuration.screenWidthDp
+        val compact = widthDp < 375
+        val margin = dp(max(if (wide) 32 else 15, (widthDp - 920) / 2))
+        body.setPadding(margin, dp(18), margin, dp(24))
         body.attach(code("WORLD OS    /    23:47", mint))
-        body.attach(label("SUDO: After Story", 32, white, true).apply {
-            setPadding(0, dp(7), 0, dp(6))
+        body.attach(label("SUDO: After Story", if (compact) 29 else 33, white, true).apply {
+            setPadding(0, dp(6), 0, dp(14))
         })
-        body.attach(label("Пять лет спустя в старом чате появились три сообщения.", 16, muted).apply {
-            setPadding(0, 0, 0, dp(19))
-        })
-        val cards = if (wide) row() else column()
-        for ((i, route) in routes.withIndex()) {
-            val card = FrameLayout(this)
-            card.background = shape(CARD, 20)
-            card.clipToOutline = true
-            card.addView(Portrait(route, true), MATCH, MATCH)
-            val text = column()
-            text.gravity = Gravity.CENTER_VERTICAL
-            text.setPadding(dp(17), dp(12), dp(8), dp(12))
-            val accent = hue(route.id)
-            val state = if (history(route).isEmpty()) "НОВОЕ" else "ПРОДОЛЖИТЬ"
-            text.attach(code("0" + (i + 1) + "  /  " + state, accent))
-            text.attach(label(route.name, 28, white, true).apply { setPadding(0, dp(6), 0, dp(4)) })
-            text.attach(label(route.title, 15, accent))
-            card.addView(text, MATCH, MATCH)
-            card.isFocusable = true
-            card.setOnClickListener { current = route; drawPage() }
-            if (i > 0) cards.attach(Space(this), dp(10), dp(10))
-            if (wide) cards.attach(card, 0, dp(195), 1f)
-            else cards.attach(card, MATCH, dp(134))
+        val state = book.resume()
+        val gold = hue("yuna")
+        val banner = FrameLayout(this).apply {
+            background = shape(CARD, 20)
+            clipToOutline = true
+            addView(WindowScene(this@AfterStoryActivity, gallery, state), MATCH, MATCH)
+            setOnClickListener { openWindow() }
         }
-        body.attach(cards)
+        val intro = column().apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(12), dp(12), dp(12))
+        }
+        intro.attach(code(if (book.read(state.id) == null) "НОВАЯ ГЛАВА" else "КОНЦОВКИ  " + book.total + "/15", gold))
+        intro.attach(label(WindowStory.title(state.id), if (compact) 21 else 25, white, true).apply {
+            setPadding(0, dp(6), 0, dp(2))
+        })
+        intro.attach(label("Без модели ИИ", 14))
+        intro.attach(Space(this), MATCH, dp(15))
+        intro.attach(action("У окна", BG) { openWindow() }.apply {
+            background = shape(gold)
+            minHeight = dp(48)
+        }, dp(114))
+        banner.addView(intro, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
+        body.attach(banner, MATCH, dp(if (wide) 232 else 182))
+        body.attach(label("Переписки", 21, white, true).apply { setPadding(0, dp(20), 0, dp(9)) })
+        val grid = column()
+        for (pair in routes.chunked(2)) {
+            val cards = row()
+            for ((i, route) in pair.withIndex()) {
+                val card = FrameLayout(this)
+                card.background = shape(CARD, 16)
+                card.clipToOutline = true
+                card.addView(Portrait(route, true), MATCH, MATCH)
+                val text = column()
+                text.gravity = Gravity.CENTER_VERTICAL
+                text.setPadding(dp(12), dp(12), 0, dp(12))
+                val accent = hue(route.id)
+                val pinned = history(route).isNotEmpty()
+                text.attach(label(route.name, 23, white, true))
+                text.attach(label(if (pinned) "Продолжить" else "Написать", 13, accent))
+                if (wide) text.attach(label(route.title, 15, muted).apply { setPadding(0, dp(6), 0, 0) })
+                card.addView(text, MATCH, MATCH)
+                card.isFocusable = true
+                card.setOnClickListener { current = route; drawPage() }
+                if (i > 0) cards.attach(Space(this), dp(10), 1)
+                cards.attach(card, 0, dp(if (wide) 138 else 97), 1f)
+            }
+            grid.attach(cards)
+            grid.attach(Space(this), MATCH, dp(10))
+        }
+        body.attach(grid)
         val model = ai.modelName()
-        body.attach(code("TERRACODE    /    GPU", mint).apply { setPadding(0, dp(22), 0, dp(7)) })
+        body.attach(code("TERRACODE    /    GPU", mint).apply { setPadding(0, dp(11), 0, dp(7)) })
         body.attach(label(if (model == null)
-            "Для ответов героинь выбери локальную чат-модель в библиотеке TerraOne. Подойдут LiteRT-LM или GGUF с поддержкой GPU."
+            "Для переписок выбери локальную модель LiteRT-LM или GGUF с поддержкой GPU."
             else "Модель на устройстве · $model", 14, muted))
         body.attach(Space(this), MATCH, dp(12))
         body.attach(action(if (model == null) "Выбрать модель" else "Сменить модель") { ai.openLibrary() })
@@ -292,25 +329,30 @@ class AfterStoryActivity : Activity() {
         val panel = column().apply { setPadding(dp(12), dp(5), dp(12), dp(10)) }
         val model = ai.modelName()
         if (model == null || failure.isNotEmpty()) {
-            panel.attach(action("Выбрать модель", accent) { ai.openLibrary() })
+            val tools = row()
+            tools.attach(action("У окна", hue("yuna")) { openWindow(route.id) }, WRAP)
+            tools.attach(Space(this), dp(7), 1)
+            tools.attach(action("Выбрать модель", accent) { ai.openLibrary() }, 0, WRAP, 1f)
+            panel.attach(tools)
         } else if (!busy) {
             val scene = route.scenes.getOrNull(history.size)
             val suggestions = scene?.suggestions.orEmpty().toMutableList()
             if (Crossroads.match(this, route.id) != null) suggestions.add(0, "Помнишь нашу партию в шахматы?")
-            if (suggestions.isNotEmpty()) {
-                val choices = row()
-                for (choice in suggestions) {
-                    choices.attach(action(choice, accent) {
-                        input?.setText(choice)
-                        input?.setSelection(choice.length)
-                    }, WRAP)
-                    choices.attach(Space(this), dp(7), 1)
-                }
-                panel.attach(HorizontalScrollView(this).apply {
-                    isHorizontalScrollBarEnabled = false
-                    addView(choices)
-                })
+            if (book.memory(route.id).isNotEmpty()) suggestions.add(0, "Помнишь тот вечер у окна?")
+            val choices = row()
+            choices.attach(action("У окна", hue("yuna")) { openWindow(route.id) }, WRAP)
+            choices.attach(Space(this), dp(7), 1)
+            for (choice in suggestions) {
+                choices.attach(action(choice, accent) {
+                    input?.setText(choice)
+                    input?.setSelection(choice.length)
+                }, WRAP)
+                choices.attach(Space(this), dp(7), 1)
             }
+            panel.attach(HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(choices)
+            })
         }
         val compose = row().apply { setPadding(0, dp(7), 0, 0) }
         val edit = EditText(this).apply {
@@ -386,7 +428,7 @@ class AfterStoryActivity : Activity() {
                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
-                val result = ai.reply(recentTurns(previous), text, route.instruction(context, previous.size)) { chunk ->
+                val result = ai.reply(recentTurns(previous), text, route.instruction(context + book.memory(route.id), previous.size)) { chunk ->
                     root.post {
                         if (request === owner && current == route && !isDestroyed) {
                             partial = chunk

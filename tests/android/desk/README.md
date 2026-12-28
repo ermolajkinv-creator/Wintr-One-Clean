@@ -9,4 +9,12 @@ python3 tests/android/desk/prepare.py
 gradle -p tests/android/desk testDebugUnitTest
 ```
 
+Для проверки главы «У окна» и перехода к шахматам из переписки с Юной можно ограничить запуск
+
+```bash
+gradle -p tests/android/desk testDebugUnitTest --tests WindowTest --tests CrossTest.yunaIsExclusiveToAfterStory
+```
+
+WindowTest проверяет касания на рисунке, сохранение улик и развилок, поворот экрана, разблокировку общей истории и раздельную память чатов. Тестовые ответы выдаёт ChatInference из fixtures. Эти проверки не измеряют скорость модели на GPU.
+
 При изменении ресурсов или манифеста повтори подготовку перед запуском. Снимки экранов находятся в `tests/android/desk/build/screens`. Для автономного запуска с готовыми пакетами Android 15 и 16 можно передать Gradle параметр `-ProboSdkDir=/путь/к/robo-sdk`.

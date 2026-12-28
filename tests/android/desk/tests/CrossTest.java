@@ -140,6 +140,26 @@ public class CrossTest extends UiTest {
         }
     }
     @Test @Config(qualifiers="w340dp-h650dp-port-xhdpi")
+    public void yunaIsExclusiveToAfterStory() throws Exception {
+        com.localmind.chat.ChatInference.reset();
+        start(AfterStoryActivity.class);
+        click("Юна");
+        tap(Crossroads.INSTANCE.label("yuna"));
+        Intent deskIntent=outgoing(DESK);
+        assertEquals("afterstory",deskIntent.getStringExtra("episode"));
+        assertEquals("yuna",deskIntent.getStringExtra("place"));
+        start(DeskActivity.class,deskIntent);
+        hotspot("Шахматы");
+        snapshot("yuna-chess");
+        for(String name:NAMES)assertNotNull("Missing opponent "+name,exact(name));
+        tap("Юна");
+        assertEquals("yuna",outgoing(CHESS).getStringExtra("sudo.opponent"));
+        desk(0);
+        hotspot("Шахматы");
+        assertNull(exact("Юна"));
+    }
+
+    @Test @Config(qualifiers="w340dp-h650dp-port-xhdpi")
     public void deskSmallAndHiddenPlayers() throws Exception {
         for(int mask:new int[]{0,1,3,7}){
             desk(mask);

@@ -13,6 +13,7 @@ val muted=0xFFACBBD2.toInt()
 val red=0xFFFF889B.toInt()
 val navy=0xFF061024.toInt()
 fun hue(id:String)=when(id) {
+    "yuna" -> 0xFFFFCE80.toInt()
     "blue","mio" -> 0xFF94C9FF.toInt()
     "red","aki" -> red
     "green","rin" -> 0xFF8DFFCE.toInt()
@@ -35,7 +36,7 @@ class Gallery(private val ctx:Context){
     }
     fun paint(canvas:Canvas,room:String,box:RectF,focus:Float=.5f) {
         val key=sheets.entries.firstOrNull { room in it.value }?.key
-        val bmp=bitmap(key?:"cover")
+        val bmp=bitmap(key ?: if(room=="window") "window" else "cover")
         val n=if(key==null)0 else sheets.getValue(key).indexOf(room)
         val w=if(key==null)bmp.width else bmp.width/2
         val h=if(key==null)bmp.height else bmp.height/2
@@ -47,8 +48,9 @@ class Gallery(private val ctx:Context){
         canvas.drawBitmap(bmp,Rect(x,y,x+cw,y+ch),box,brush)
     }
     fun actor(canvas:Canvas,id:String,x:Float,top:Float,height:Float) {
-        val bmp=bitmap(if(id=="rin")"rin" else "girls")
-        val w=if(id=="rin")bmp.width else bmp.width/2
+        val solo=id=="rin" || id=="yuna"
+        val bmp=bitmap(if(solo) id else "girls")
+        val w=if(solo)bmp.width else bmp.width/2
         val start=if(id=="aki")w else 0
         val width=w*height/bmp.height
         canvas.drawBitmap(bmp,Rect(start,0,start+w,bmp.height),RectF(x-width/2,top,x+width/2,top+height),brush)
