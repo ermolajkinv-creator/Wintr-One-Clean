@@ -24,8 +24,15 @@ internal class WindowScene(
     private val density = resources.displayMetrics.density
     private val cover = inspect == null
     private val actor = lead.id
-    private val room = if (state.id == "yuna") "window" else "window_" + state.id
-    private val light = when (state.id) {
+    private val overwritten = state.originalTake != null
+    private val closeUp = overwritten && state.id in listOf("mio", "aki", "rin")
+    private val room = when {
+        closeUp -> state.id + "Fear"
+        overwritten -> "server"
+        state.id == "yuna" -> "window"
+        else -> "window_" + state.id
+    }
+    private val light = if (overwritten) 0x00ff253b else when (state.id) {
         "mio" -> 0x0052bdff
         "aki" -> 0x00ff5797
         "rin" -> 0x0010d8ad
@@ -102,7 +109,7 @@ internal class WindowScene(
         val cy = h * .37f
         val x0 = (cx - sw * .305f).coerceIn(w - sw, 0f)
         val y0 = (cy - sh * .355f).coerceIn(h - sh, 0f)
-        sky.set(x0, y0, x0 + sw, y0 + sh)
+        if (overwritten) sky.set(0f, 0f, w, h) else sky.set(x0, y0, x0 + sw, y0 + sh)
         centers[0].set(cx, cy)
         centers[1].set(w * if (cover) .795f else .735f, h * .64f)
         centers[2].set(w * .25f, min(h * .83f, y0 + sh * .825f))
@@ -170,7 +177,17 @@ internal class WindowScene(
             canvas.drawCircle(x, y, density * (.55f + i % 4 * .28f), paint)
         }
         val actorX = centers[1].x - if (actor == "aki") actorHeight * .074f else 0f
-        art.actor(canvas, actor, actorX, actorY, actorHeight)
+        if (!closeUp) art.actor(canvas, actor, actorX, actorY, actorHeight)
+        if (overwritten) {
+            canvas.drawColor(0x39810012)
+            paint.color = 0x5204091a
+            paint.strokeWidth = density
+            var y = 0f
+            while (y < height) {
+                canvas.drawLine(0f, y, width.toFloat(), y, paint)
+                y += 4 * density
+            }
+        }
         if (!cover) drawObject(canvas)
         paint.color = Color.WHITE
         paint.shader = fade

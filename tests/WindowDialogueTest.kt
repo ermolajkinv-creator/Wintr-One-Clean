@@ -19,6 +19,7 @@ fun main() {
             val match = if (s.id == "all") null else "Ничья на 36-м ходу."
             val prompt = WindowDialogue.instruction(s, actor, persona, match, choice)
             prompts++
+            check(WORLD_RULE in prompt)
             check(prompt.startsWith("Ты " + actor.name) && prompt.length <= 1500)
             check(persona.split("\n\n")[1].substringBefore('.') in prompt)
             check(personas.values.none { it.split("\n\n").last().trim() in prompt })

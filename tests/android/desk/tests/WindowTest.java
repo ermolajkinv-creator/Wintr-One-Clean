@@ -72,6 +72,27 @@ public class WindowTest extends WindowUi {
     }
 
     private void launch(String id) { launch(id,false); }
+    @Test @Config(qualifiers="w390dp-h820dp-port-xhdpi")
+    public void recoverOriginalRepliesInFiveEndings() throws Exception {
+        for(String id:new String[]{"mio","aki","rin","yuna","all"}) {
+            launch(id);
+            if(id.equals("all")) {
+                for(int i=0;i<3;i++)follow(id,0);
+                follow(id,1);
+            } else finishStory(id);
+            var ending=state(id);
+            String original=WindowStoryKt.getOriginalTake(ending);
+            assertNotNull(id,original);
+            if(id.equals("mio"))snapshot("overwritten");
+            tap("Прочитать исходный ответ");
+            find(original);
+            if(id.equals("mio"))snapshot("original");
+            tap("Закрыть");
+            assertEquals(ending,state(id));
+            find(WindowStory.INSTANCE.page(ending).getEnding());
+        }
+    }
+
     private void openFromMenu(){
         tap("У окна");
         Intent intent=Shadows.shadowOf(a).getNextStartedActivity();

@@ -2,7 +2,7 @@ package games.afterbell.afterstory
 
 import java.io.File
 
-/** Compile with Story.kt and WindowStory.kt. Run from the project's root directory. */
+/** Compile with Story.kt, WindowStory.kt and WindowDialogue.kt. Run from the project's root directory. */
 fun main() {
     val stories = listOf("mio", "aki", "rin", "yuna", "all")
     check(routes.map { it.id } == stories.dropLast(1))
@@ -27,6 +27,7 @@ fun main() {
             if (state.node == "bonus") check(state.clues == 7)
             return
         }
+        check(state.originalTake == null)
         check(page.choices.size in 1..3)
         check(page.choices.size == page.choices.toSet().size)
         for (i in 0..2) {
@@ -63,6 +64,10 @@ fun main() {
         val bonus = WindowStory.choose(WindowStory.choose(inspected, 2), 0)
         check(WindowStory.page(bonus).ending in found.getValue(id) - ordinary.toSet())
     }
+    val originals = visited.filter { it.originalTake != null }
+    check(originals.map { it.id }.toSet() == stories.toSet())
+    check(originals.map { it.originalTake }.toSet().size == 5)
+    check(originals.map { it.node }.toSet() == setOf("late", "home", "broadcast", "sleep", "show"))
     check(allClues.size == 15 && allFinals.size == 15)
     check(WindowStory.unlocked(setOf("aki", "yuna"), 0))
     check(!WindowStory.unlocked(setOf("all", "rin", "fake"), 5))

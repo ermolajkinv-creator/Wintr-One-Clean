@@ -14,7 +14,7 @@ internal class WindowTalk(
     private val render: () -> Unit,
     private val stream: (String) -> Unit
 ) {
-    private val local by lazy { StoryAi(context) }
+    val local by lazy { StoryAi(context) }
     private val memory = context.getSharedPreferences("sudo_window_talk", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var request: Job? = null
@@ -95,7 +95,7 @@ internal class WindowTalk(
         if (busy || message.isBlank()) return
         remember(s.id, actor, message)
         if (!ready()) {
-            error = "Выбери модель TerraCode. Реплика сохранена."
+            error = local.help + " Реплика сохранена."
             render()
             return
         }
@@ -110,7 +110,7 @@ internal class WindowTalk(
             try {
                 val persona = context.assets.open("afterstory/" + actor.id + ".txt").bufferedReader().use { it.readText() }
                 val match = if (s.id == "all") null else Crossroads.match(context, actor.id)
-                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice)
+                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice) + EveningPlay.memory(context, s.id)
                 val answer = local.reply(previous, message, instruction) { part ->
                     scope.launch {
                         if (request === owner) {
@@ -125,10 +125,10 @@ internal class WindowTalk(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: LinkageError) {
-                if (request === owner) error = "Не удалось запустить модель на GPU."
+                if (request === owner) error = local.help
             } catch (e: Exception) {
                 if (request === owner) error = "Реплика сохранена. " + (e.message?.take(160)
-                    ?: "Проверь модель и поддержку GPU.")
+                    ?: local.help)
             } finally {
                 if (request === owner) {
                     request = null

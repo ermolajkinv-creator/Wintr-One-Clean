@@ -4,7 +4,7 @@ package games.afterbell.afterstory
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
-import android.graphics.Typeface
+import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputFilter
@@ -28,14 +28,15 @@ private const val PANEL = 0xff17253d.toInt()
 private const val GOLD = 0xffffce80.toInt()
 
 /** Keep the current run and the lifetime discoveries separate. Replaying never relocks the group. */
-internal class WindowBook(context: Context) {
+internal class WindowBook(private val context: Context) {
     private val book = context.getSharedPreferences("sudo_window", Context.MODE_PRIVATE)
     val ids = listOf("yuna", "mio", "aki", "rin")
     fun read(id: String) = WindowStory.restore(book.getString(id, null))?.takeIf { it.id == id }
     fun endings(id: String) = book.getStringSet("seen.$id", emptySet()).orEmpty()
     val completed get() = ids.filter { endings(it).isNotEmpty() }.toSet()
     val found get() = ids.sumOf { (book.getInt("clues.$it", 0) and 7).countOneBits() }
-    val unlocked get() = WindowStory.unlocked(completed, found)
+    val unlocked get() = WindowStory.unlocked(completed, found) ||
+        ids.all { EveningPlay.memory(context, it).isNotBlank() }
     val total get() = (ids + "all").sumOf { endings(it).size }
 
     fun resume(requested: String? = null): WindowState {
@@ -81,6 +82,7 @@ class WindowActivity : Activity() {
     private var edit: EditText? = null
     private var live: TextView? = null
     private val talk by lazy { WindowTalk(this, { render() }, { part -> live?.text = part }) }
+    private val chooser by lazy { StoryModels(this, talk.local) { show(state) } }
     private val actor get() = if (state.id == "all") talk.groupActor() else state.actor()
     private val config get() = resources.configuration
     private fun dp(i: Int) = (i * resources.displayMetrics.density).roundToInt()
@@ -120,7 +122,7 @@ class WindowActivity : Activity() {
         root = column().apply { setBackgroundColor(NIGHT); fitsSystemWindows = true }
         setContentView(root)
         state = book.resume(if (saved == null) intent.getStringExtra("id") else saved.getString("id"))
-        sheet = saved?.getString("sheet").orEmpty()
+        sheet = saved?.getString("sheet") ?: if (intent.getBooleanExtra("evening", false)) "album" else ""
         aiMode = saved?.getBoolean("ai") ?: intent.getBooleanExtra("ai", false)
         show(state, sheet)
     }
@@ -142,14 +144,17 @@ class WindowActivity : Activity() {
     }
     override fun onResume() {
         super.onResume()
-        if (aiMode && sheet.isEmpty() && !talk.busy) render()
+        if ((aiMode && sheet.isEmpty() && !talk.busy) || sheet == "models") render()
     }
     override fun onDestroy() {
+        chooser.destroy()
         talk.close()
         super.onDestroy()
     }
     override fun onBackPressed() {
         when {
+            sheet == "album" && intent.getBooleanExtra("evening", false) -> finish()
+            sheet == "collection" -> show(state, "album")
             sheet.isNotEmpty() -> show(state)
             aiMode -> show(state, ai = false)
             else -> finish()
@@ -166,6 +171,7 @@ class WindowActivity : Activity() {
                      prompt: String? = null) {
         stash()
         hideKeys()
+        if (sheet == "models") chooser.close()
         talk.cancel()
         state = next
         sheet = overlay
@@ -180,6 +186,18 @@ class WindowActivity : Activity() {
         edit = null
         live = null
         root.removeAllViews()
+        if (sheet == "album") return album()
+        if (sheet == "models") {
+            root.put(chooser.view(), FULL, FULL)
+            return
+        }
+        if (sheet == "evening" || sheet == "collection") {
+            val game = EveningPlay(this, state.id, { onBackPressed() }) { question ->
+                show(state, ai = true, prompt = question)
+            }
+            root.put(game.view(), FULL, FULL)
+            return
+        }
         if (sheet == "stories") return stories()
         if (sheet == "log") return history()
         val count = state.clues.countOneBits()
@@ -227,6 +245,17 @@ class WindowActivity : Activity() {
         when {
             speaking -> conversation(text)
             sheet.isEmpty() -> dialogue(text)
+            sheet == "original" -> with(text) {
+                put(line("WORLD   /   ПОДМЕНА", 15, 0xffff8890.toInt(), true))
+                space(8)
+                put(line("Я люблю тебя.", 18, muted).apply {
+                    paintFlags = paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG
+                })
+                space(12)
+                put(line(state.originalTake.orEmpty(), 18, white))
+                space(14)
+                put(button("Закрыть", NIGHT, GOLD) { show(state) })
+            }
             else -> clues(text)
         }
         if (wide) {
@@ -249,7 +278,11 @@ class WindowActivity : Activity() {
         val title = row()
         title.put(line(who.name, 21, accent, true), AUTO)
         title.space(10)
-        title.put(line("ИИ · TerraCode", 13, muted), 0, AUTO, 1f)
+        title.put(button(talk.local.label + "  ▾", mint, NIGHT) { show(state, "models") }.apply {
+            textSize = 14f
+            contentDescription = "Выбор ИИ"
+            isEnabled = !talk.busy
+        }, 0, AUTO, 1f)
         if (!talk.busy) title.put(button("Диалог", muted, NIGHT) { show(state, "log") }.apply {
             textSize = 14f
         }, AUTO)
@@ -316,11 +349,22 @@ class WindowActivity : Activity() {
             controls.space(6)
         }
         if (!talk.ready() || talk.error.isNotEmpty()) {
-            controls.put(button("Выбрать модель", mint) { stash(); hideKeys(); talk.selectModel() })
+            val tools = row()
+            tools.put(button("AICore", mint) { show(state, "models") }, 0, AUTO, .8f)
+            tools.space(7)
+            tools.put(button("Выбрать модель", white) {
+                if (talk.local.nano) show(state, "models")
+                else { stash(); hideKeys(); talk.selectModel() }
+            }, 0, AUTO, 1.4f)
+            controls.put(tools)
         } else {
             val suggestions = row()
             val n = talk.current(state.id).count { it.actor == who && it.node == state.node }
-            for (question in WindowDialogue.suggestions(state, who, n)) {
+            val prompts = WindowDialogue.suggestions(state, who, n).toMutableList()
+            if (EveningPlay.memory(this, state.id).isNotBlank()) {
+                prompts.add(1, Evening.get(state.id).question)
+            }
+            for (question in prompts) {
                 suggestions.put(button(question, ink) {
                     edit?.apply { setText(question); setSelection(length()) }
                 }.apply {
@@ -419,6 +463,11 @@ class WindowActivity : Activity() {
         tag.space(12)
         tag.put(line(beat.ending ?: WindowStory.title(state.id), 14,
             if (beat.ending == null) muted else GOLD).apply { gravity = Gravity.END }, 0, AUTO, 1f)
+        tag.space(7)
+        tag.put(button("Занятия", mint) { show(state, "evening") }.apply {
+            textSize = 14f
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+        }, AUTO)
         put(tag)
         space()
         put(line(beat.text, 17))
@@ -427,6 +476,12 @@ class WindowActivity : Activity() {
             space()
             put(line("Открыто концовок  ·  " + book.total + " из 15", 14, GOLD, true))
             space(12)
+            if (state.originalTake != null) {
+                put(button("Прочитать исходный ответ", 0xffffacaf.toInt(), 0xff401e2c.toInt()) {
+                    show(state, "original")
+                })
+                space()
+            }
             val next = if (book.unlocked && book.endings("all").isEmpty()) "all"
                 else book.ids.firstOrNull { it !in book.completed }
             if (next != null) {
@@ -477,6 +532,80 @@ class WindowActivity : Activity() {
         put(button("Закрыть", NIGHT, GOLD) { show(state) })
     }
 
+    private fun album() {
+        val list = column().apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
+        val head = row()
+        head.put(line("Занятия", 26, white, true), 0, AUTO, 1f)
+        head.put(button("Закрыть", muted) { onBackPressed() }, AUTO)
+        list.put(head)
+        val count = book.ids.count { EveningPlay.memory(this, it).isNotBlank() }
+        list.space(10)
+        list.put(line("Воспоминания  $count/4", 17, GOLD, true))
+        list.space(6)
+        list.put(line(when {
+            EveningPlay.memory(this, "all").isNotBlank() -> "Нас в кадре пятеро. Кто тогда держал камеру? Коснись сувенира, чтобы вспомнить."
+            count == 4 -> "В зале остался последний конверт. Вскроем вместе?"
+            else -> "Сыграй с каждой героиней, чтобы открыть пятый конверт. Игры работают без ИИ."
+        }, 15, muted))
+        for (id in book.ids + "all") {
+            list.space(14)
+            val item = Evening.get(id)
+            val name = if (id == "all") "Все вместе" else WindowState(id).actor().name
+            val progress = EveningPlay.progress(this, id)
+            val locked = id == "all" && count < 4
+            val card = FrameLayout(this).apply {
+                background = GradientDrawable().apply {
+                    setColor(PANEL)
+                    cornerRadius = dp(18).toFloat()
+                }
+                clipToOutline = true
+            }
+            card.addView(object : View(this) {
+                override fun onDraw(canvas: Canvas) {
+                    val w = width.toFloat()
+                    val h = height.toFloat()
+                    if (w < 2 || h < 2) return
+                    val room = if (id == "yuna") "window" else "window_" + id
+                    art.paint(canvas, room, RectF(0f, 0f, w, h))
+                    if (id != "all") {
+                        val scale = min(h * 2.5f, w * .81f)
+                        art.actor(canvas, id, w * .835f - if (id == "aki") scale * .075f else 0f, 0f, scale)
+                    }
+                    val shade = Paint().apply {
+                        shader = LinearGradient(0f, 0f, w, 0f,
+                            intArrayOf(PANEL, 0xf017253d.toInt(), 0x1017253d),
+                            floatArrayOf(0f, .50f, .85f), Shader.TileMode.CLAMP)
+                    }
+                    canvas.drawRect(0f, 0f, w, h, shade)
+                    if (locked) canvas.drawColor(0x70080f1c)
+                }
+            }, FULL, FULL)
+            val labels = column().apply {
+                setPadding(dp(15), dp(14), dp(min(160, config.screenWidthDp / 3)), dp(14))
+            }
+            card.addView(labels, FULL, AUTO)
+            val top = row()
+            top.put(line(name, 16, if (locked) muted else hue(id), true), 0, AUTO, 1f)
+            top.put(line(progress.ifBlank { "Начать" }, 14, muted), AUTO)
+            labels.put(top)
+            labels.space(5)
+            labels.put(line(item.title, 20, if (locked) muted else white, true))
+            val won = EveningPlay.memory(this, id).isNotBlank()
+            if (won) {
+                labels.space(6)
+                labels.put(line(item.prize, 15, GOLD))
+            }
+            card.isFocusable = !locked
+            card.contentDescription = item.title
+            if (android.os.Build.VERSION.SDK_INT >= 30) card.stateDescription =
+                if (locked) "Нужно четыре сувенира" else "$name · $progress"
+            card.setOnClickListener { if (!locked) show(book.resume(id), "collection") }
+            card.isEnabled = !locked
+            list.put(card)
+        }
+        root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
+    }
+
     private fun stories() {
         val list = column().apply { setPadding(dp(18), dp(12), dp(18), dp(24)) }
         val head = row()
@@ -509,7 +638,9 @@ class WindowActivity : Activity() {
                 list.put(line(seen.sorted().joinToString("  ·  "), 14, GOLD))
             }
         }
-        list.space(22)
+        list.space(17)
+        list.put(button("Занятия", mint) { show(state, "album") })
+        list.space(14)
         list.put(line("В каждой истории три концовки. Нажми «ИИ», чтобы поговорить, и «Сюжет», чтобы продолжить с той же реплики.", 15, muted))
         root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
     }

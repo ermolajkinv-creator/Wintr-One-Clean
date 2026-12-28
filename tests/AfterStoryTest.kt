@@ -9,6 +9,7 @@ fun main() {
         check(route.name in personas[index] && route.scenes.size == 3)
         for (step in 0..4) {
             val instruction = route.instruction(personas[index], step)
+            check(WORLD_RULE in instruction)
             check(route.opening in instruction)
             check(personas.count { it in instruction } == 1)
             route.scenes.forEachIndexed { i, scene ->

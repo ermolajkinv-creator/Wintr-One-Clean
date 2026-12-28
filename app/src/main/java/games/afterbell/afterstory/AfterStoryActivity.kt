@@ -34,6 +34,13 @@ private const val CARD = 0xff152338.toInt()
 class AfterStoryActivity : Activity() {
     private val book by lazy { WindowBook(this) }
     private val ai by lazy { StoryAi(this) }
+    private var selecting = false
+    private val models by lazy {
+        StoryModels(this, ai) {
+            selecting = false
+            modelsClosed()
+        }
+    }
     private val gallery by lazy { Gallery(this) }
     private val storage by lazy { getSharedPreferences("sudo.afterstory", MODE_PRIVATE) }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -91,6 +98,7 @@ class AfterStoryActivity : Activity() {
             fitsSystemWindows = true
         }
         setContentView(root)
+        selecting = state?.getBoolean("selecting") == true
         current = routes.find { it.id == state?.getString("route") }
     }
 
@@ -103,6 +111,7 @@ class AfterStoryActivity : Activity() {
         super.onPause()
     }
     override fun onSaveInstanceState(out: Bundle) {
+        out.putBoolean("selecting", selecting)
         out.putString("route", current?.id)
         rememberDraft()
         super.onSaveInstanceState(out)
@@ -113,12 +122,17 @@ class AfterStoryActivity : Activity() {
         drawPage()
     }
     override fun onDestroy() {
+        models.destroy()
         scope.cancel()
         ai.release()
         super.onDestroy()
     }
     override fun onBackPressed() {
-        if (current == null) finish() else leaveChat()
+        when {
+            selecting -> { selecting = false; modelsClosed() }
+            current == null -> finish()
+            else -> leaveChat()
+        }
     }
     private fun rememberDraft() {
         val route = current ?: return
@@ -167,19 +181,35 @@ class AfterStoryActivity : Activity() {
         }
     }
 
+    private fun chooseAi() {
+        if (request != null) return
+        rememberDraft()
+        getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
+        selecting = true
+        drawPage()
+    }
+    private fun modelsClosed() {
+        models.close()
+        failure = ""
+        drawPage()
+    }
     private fun drawPage() {
         root.removeAllViews()
         input = null
         live = null
         thread = null
+        if (selecting) {
+            root.attach(models.view(), MATCH, MATCH)
+            return
+        }
         val route = current
         if (route == null) showRoutes() else showChat(route)
     }
 
-    private fun openWindow(id: String? = null, aiMode: Boolean = false) {
+    private fun openWindow(id: String? = null, aiMode: Boolean = false, evening: Boolean = false) {
         rememberDraft()
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
-        startActivity(Intent(this, WindowActivity::class.java).putExtra("id", id).putExtra("ai", aiMode))
+        startActivity(Intent(this, WindowActivity::class.java).putExtra("id", id).putExtra("ai", aiMode).putExtra("evening", evening))
     }
 
     private fun showRoutes() {
@@ -188,7 +218,15 @@ class AfterStoryActivity : Activity() {
         val compact = widthDp < 375
         val margin = dp(max(if (wide) 32 else 15, (widthDp - 920) / 2))
         body.setPadding(margin, dp(18), margin, dp(24))
-        body.attach(code("WORLD OS    /    23:47", mint))
+        val header = row()
+        header.attach(code("WORLD OS   /   23:47", mint), 0, WRAP, 1f)
+        header.attach(action("AICore", mint, ::chooseAi).apply {
+            if (ai.nano && ai.enabled) {
+                background = shape(mint)
+                setTextColor(BG)
+            }
+        }, WRAP)
+        body.attach(header)
         body.attach(label("SUDO: After Story", if (compact) 29 else 33, white, true).apply {
             setPadding(0, dp(6), 0, dp(14))
         })
@@ -208,7 +246,7 @@ class AfterStoryActivity : Activity() {
         intro.attach(label(WindowStory.title(state.id), if (compact) 21 else 25, white, true).apply {
             setPadding(0, dp(6), 0, dp(2))
         })
-        intro.attach(label("Сюжет и разговоры", 14))
+        intro.attach(label("Кто за тебя ответил?", 14))
         intro.attach(Space(this), MATCH, dp(13))
         val modes = row()
         modes.attach(action("У окна", BG) { openWindow() }.apply {
@@ -222,7 +260,10 @@ class AfterStoryActivity : Activity() {
         intro.attach(modes)
         banner.addView(intro, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
         body.attach(banner, MATCH, dp(if (wide) 232 else 182))
-        body.attach(label("Героини", 21, white, true).apply { setPadding(0, dp(20), 0, dp(9)) })
+        val people = row().apply { setPadding(0, dp(10), 0, dp(9)) }
+        people.attach(label("Героини", 21, white, true), 0, WRAP, 1f)
+        people.attach(action("Занятия", gold) { openWindow(evening = true) }, WRAP)
+        body.attach(people)
         val grid = column()
         for (pair in routes.chunked(2)) {
             val cards = row()
@@ -256,12 +297,11 @@ class AfterStoryActivity : Activity() {
         }
         body.attach(grid)
         val model = ai.modelName()
-        body.attach(code("TERRACODE    /    GPU", mint).apply { setPadding(0, dp(11), 0, dp(7)) })
-        body.attach(label(if (model == null)
-            "Для разговоров с ИИ выбери локальную модель LiteRT-LM или GGUF с поддержкой GPU."
-            else "Модель на устройстве · $model", 14, muted))
+        body.attach(code(if (ai.nano) "AICORE    /    GEMINI NANO" else "TERRACODE    /    GPU", mint)
+            .apply { setPadding(0, dp(11), 0, dp(7)) })
+        body.attach(label(if (model == null) ai.help else "Модель на устройстве · $model", 14, muted))
         body.attach(Space(this), MATCH, dp(12))
-        body.attach(action(if (model == null) "Выбрать модель" else "Сменить модель") { ai.openLibrary() })
+        body.attach(action("Выбор ИИ", mint, ::chooseAi))
         root.attach(ScrollView(this).apply { addView(body, MATCH, WRAP) }, MATCH, MATCH)
     }
 
@@ -278,10 +318,16 @@ class AfterStoryActivity : Activity() {
         }, dp(47))
         val caption = column().apply { setPadding(dp(12), 0, dp(8), 0) }
         caption.attach(label(route.name, 20, white, true))
-        caption.attach(label(route.title, 13, accent).apply {
+        caption.attach(label(ai.label + "  ▾", 14, accent).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
         })
+        caption.contentDescription = "Выбор ИИ"
+        caption.isFocusable = true
+        caption.minimumHeight = dp(48)
+        caption.gravity = Gravity.CENTER_VERTICAL
+        caption.setOnClickListener { chooseAi() }
+        caption.isEnabled = !busy
         bar.attach(caption, 0, WRAP, 1f)
         bar.attach(action(Crossroads.label(route.id), BG) {
             getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
@@ -332,7 +378,7 @@ class AfterStoryActivity : Activity() {
         }
         if (busy) {
             bubble(true, draft)
-            live = bubble(false, partial.ifEmpty { "TerraCode · жду ответа…" })
+            live = bubble(false, partial.ifEmpty { ai.label + " · жду ответа…" })
         }
         if (failure.isNotBlank()) messages.attach(label(failure, 14, 0xffffacb0.toInt()).apply {
             setPadding(0,dp(9),0,0)
@@ -344,13 +390,14 @@ class AfterStoryActivity : Activity() {
             val tools = row()
             tools.attach(action("У окна", hue("yuna")) { openWindow(route.id) }, WRAP)
             tools.attach(Space(this), dp(7), 1)
-            tools.attach(action("Выбрать модель", accent) { ai.openLibrary() }, 0, WRAP, 1f)
+            tools.attach(action("Выбор ИИ", accent, ::chooseAi), 0, WRAP, 1f)
             panel.attach(tools)
         } else if (!busy) {
             val scene = route.scenes.getOrNull(history.size)
             val suggestions = scene?.suggestions.orEmpty().toMutableList()
             if (Crossroads.match(this, route.id) != null) suggestions.add(0, "Помнишь нашу партию в шахматы?")
             if (book.memory(route.id).isNotEmpty()) suggestions.add(0, "Помнишь тот вечер у окна?")
+            if (EveningPlay.memory(this, route.id).isNotBlank()) suggestions.add(0, "Что тебе запомнилось в нашей игре?")
             val choices = row()
             choices.attach(action("У окна", hue("yuna")) { openWindow(route.id) }, WRAP)
             choices.attach(Space(this), dp(7), 1)
@@ -400,9 +447,9 @@ class AfterStoryActivity : Activity() {
     }
 
     private fun options(route: Route) {
-        AlertDialog.Builder(this).setTitle("TerraCode · GPU")
-            .setItems(arrayOf("Выбрать модель", "Начать заново")) { _, which ->
-                if (which == 0) ai.openLibrary()
+        AlertDialog.Builder(this).setTitle(ai.label)
+            .setItems(arrayOf("Выбор ИИ", "Начать заново")) { _, which ->
+                if (which == 0) chooseAi()
                 else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
                     .setPositiveButton("Удалить") { _, _ ->
                         save(route, emptyList())
@@ -428,7 +475,7 @@ class AfterStoryActivity : Activity() {
         if (text.isEmpty()) return
         rememberDraft()
         if (ai.modelName() == null) {
-            failure = "Выбери чат-модель для ответа. Реплика сохранена."
+            failure = ai.help + " Реплика сохранена."
             drawPage()
             return
         }
@@ -440,7 +487,7 @@ class AfterStoryActivity : Activity() {
                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
-                val result = ai.reply(recentTurns(previous), text, route.instruction(context + book.memory(route.id), previous.size)) { chunk ->
+                val result = ai.reply(recentTurns(previous), text, route.instruction(context + book.memory(route.id) + EveningPlay.memory(this@AfterStoryActivity, route.id), previous.size)) { chunk ->
                     root.post {
                         if (request === owner && current == route && !isDestroyed) {
                             partial = chunk
@@ -456,9 +503,9 @@ class AfterStoryActivity : Activity() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: LinkageError) {
-                failure = "Драйвер GPU недоступен. Проверь устройство и выбери совместимую модель."
+                failure = ai.help
             } catch (error: Exception) {
-                failure = "Ответ не получен. " + (error.message?.take(170) ?: "Проверь модель и поддержку GPU.")
+                failure = "Ответ не получен. " + (error.message?.take(170) ?: ai.help)
             } finally {
                 if (request === owner && !isDestroyed) {
                     request = null

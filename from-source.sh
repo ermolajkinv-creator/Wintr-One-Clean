@@ -63,5 +63,5 @@ elif [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
 fi
 gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
 bash sign.sh
-python3 check.py "${APK_DIR:-$PWD}/$name-1.28.0.apk"
+python3 check.py "${APK_DIR:-$PWD}/$name-1.29.0.apk"
 
