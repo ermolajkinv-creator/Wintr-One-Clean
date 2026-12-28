@@ -5,6 +5,7 @@
 | Файл | Назначение |
 |---|---|
 | [TerraOne Chess 1.28.0 · Сборка патча, 27,2 МБ](./TerraOne-Local-1.28.0.apk?raw=true) | Для владельца ключа. Создаёт на телефоне `.tpatch` с 1.26.0 или 1.27.0 до 1.28.0. [Инструкция и скриншоты четырёх героинь](./After-Story-1.28.0/) · [SHA-256](./TerraOne-1.28.0.sha256) |
+| [TerraOne Chess 1.28.0 · Тест, 1,13 ГБ](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.28.0/TerraOne-Chess-Preview-1.28.0.apk) | Отдельный APK для тестовой версии. Обновляет «Тест» 1.27.0. [Исходники игры](https://github.com/ermolajkinv-creator/Wintr-One-Clean/tree/9a5eb8d2d225e19c2e7541f498cc8e9d9db986df) |
 | [TerraOne Chess 1.26.0 · полный APK](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.26.0/TerraOne-Chess-1.26.0.apk) | Android 9+ · 1,12 ГБ · SUDO: Wait и шесть игр внутри SUDO. |
 | [С 1.23.0](./TerraOne-Chess-1.23.0-to-1.26.0.tpatch?raw=true) · [С 1.24.0](./TerraOne-Chess-1.24.0-to-1.26.0.tpatch?raw=true) · [С 1.25.0](./TerraOne-Chess-1.25.0-to-1.26.0.tpatch?raw=true) | Прямые обновления до 1.26.0. Скачайте один файл для своей версии и откройте в [TerraOne Patcher 2](./TerraOne-Patcher-2.0.0.apk?raw=true). |
 | [Контрольные суммы](./TerraOne-Chess-1.26.0.sha256) · [Релиз и исходники](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.26.0) | TerraOne Chess 1.26.0 |
