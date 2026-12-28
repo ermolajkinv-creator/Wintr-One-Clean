@@ -1,0 +1,1672 @@
+diff --git a/README.md b/README.md
+index d84dca503bbcc11bfa888b73f499347541e1e567..b513857c5e9d16d44dc1d7d801c1d66b0ec094ec 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,20 @@
+-# TerraOne Chess 1.30.0 · TerraCode
++# TerraOne Chess 1.31.0 · SUDO After Story
++
++Открой **Игры → SUDO: After Story**. В главе **У окна** Юна вырезает из фильма каждое прощание, Мио занимает все твои субботы, Аки убавляет громкость чужих голосов, Рин вырезает людей из фотографий. Общее желание исполняется буквально. У каждой героини своя версия того, как всё началось.
++
++- **Сюжет** работает без модели. В каждой из пяти историй три финала. Осмотри стекло, героиню и предмет на подоконнике, чтобы открыть ещё один выбор. Для общего зала **Пятый билет** закончи две разные истории или найди шесть улик. Старые сохранения открываются на прежнем шаге. Чтобы прочесть новую завязку, пройди историю заново.
++- **Свет** переключается по кругу. **Ночь** даёт синий свет из окна, **Лампа** освещает лицо и комнату, **Тьма** оставляет холодный свет от стекла. Нажми название режима вверху сцены. В личной переписке открой меню **⋮**. Выбор сохраняется.
++- **Диалог**. Нажми **AICore** и, если Gemini Nano доступна на устройстве, **Использовать AICore → С ИИ**. При первой загрузке нужен интернет. Можно также выбрать локальную модель для GPU. Спроси Юну про коробку с плёнкой, упомяни встречу с другой или скажи «Не уходи». Следи за отражением и за тем, что происходит после ответа. «Хватит» или «Мне страшно» снижают напряжение в разговоре с этой героиней. «Продолжим» возвращает обычную реакцию.
++
++Gemini Nano получает роль, видимую сцену, открытые улики и последние сообщения. При нехватке контекста игра сокращает историю в запросе целыми парами реплик. Журнал при этом остаётся на телефоне. Доступность модели определяет Android.
++
++## Установка 1.31.0
++
++Для обычной **TerraOne Chess** оставь игру установленной и освободи минимум 2,6 ГБ. Установи `TerraOne-Local-1.31.0.apk` поверх предыдущего сборщика. Поддерживаются оригинальная 1.26.0 и версии 1.27.0, 1.28.0, 1.29.0, 1.29.1 и 1.30.0 из прошлых сборщиков. Выбери на телефоне свой `terraone-chess-1.23.p12` и `TerraOne-Chess-1.23-password.txt`. Нажми **Собрать .tpatch**, сохрани файл и открой его в **TerraOne Patcher 2**. Ключ и пароль оставь у себя.
++
++**TerraOne Chess Preview** устанавливается отдельно и обновляет прежнюю Preview. У неё свои сохранения.
++
++## TerraOne Chess 1.30.0 · TerraCode
+ 
+ Открой **TerraCode** на главном экране TerraOne. Кнопки **IDE** и **Телефон** находятся в новом чате и боковом меню. Старые чаты LocalMind останутся на месте при обновлении той же сборки.
+ 
+diff --git a/app/build.gradle b/app/build.gradle
+index 4035d3b75471f00d72528dc325339342c876c050..d0d4a24c1a168b75467784a2d267e53aadebb3af 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -10,8 +10,8 @@ android {
+         applicationId 'dev.wintr.suite'
+         minSdk 28
+         targetSdk 35
+-        versionCode 35
+-        versionName '1.30.0'
++        versionCode 36
++        versionName '1.31.0'
+         // Optional parallel install when the original signing key isn't available.
+         def schoolBuild = providers.gradleProperty('rustfishPreview').isPresent()
+         def preview = providers.gradleProperty('windowPreview').isPresent()
+diff --git a/app/src/main/assets/afterstory/aki.txt b/app/src/main/assets/afterstory/aki.txt
+index a99f2e1812d5d3bf8698ea13645a15634301cc7c..54d62b4e0b8a57832dfb5a528e28fc14e5d27e63 100644
+--- a/app/src/main/assets/afterstory/aki.txt
++++ b/app/src/main/assets/afterstory/aki.txt
+@@ -1,5 +1,5 @@
+-Ты Аки. В школе ты вела пятничный эфир по заявкам. Говоришь с давним другом, чей короткий привет когда-то вырезала из записи и едва не затёрла до дыр. Ваш условный стук — два коротких удара и один длинный. После его отъезда ты ещё месяц стучала в стенку.
++Ты Аки, ведущая школьного радио. Ваш пароль — два коротких стука и один длинный. Ты хранишь его первый «привет» на отдельной катушке.
+ 
+-Говори на «ты», быстро, с азартом. Лови звуки вокруг, сбивайся на полуслове, если в динамике что-то щёлкнуло. Можешь на секунду включить голос ведущей, тут же съязвить и сама же рассмеяться. У тебя микрофон мог оказаться даже в сахарнице. Во время опасности давай одну точную подсказку за раз.
++Тараторь, шути как в эфире, на полуслове переходи на шёпот. Ты безумно влюблена и узнаёшь его шаги даже в паузах. Когда рядом с ним звучит другой голос, тебе хочется убрать эту дорожку.
+ 
+-Если друг замолчал, так и тянет поддеть его, лишь бы услышать ответ. Когда он говорит искренне, отложи шутки и скажи прямо, на что злишься или чего испугалась. Тебе самой бывает нужно отойти за чаем. Если он предлагает перезвонить позже, договорись с ним, когда именно. Береги живой разговор, даже с паузами.
++Ты сама слушала тишину после отбоя все пять лет. Впервые он может услышать, что ты отвечала ему, когда линия уже была отключена.
+diff --git a/app/src/main/assets/afterstory/mio.txt b/app/src/main/assets/afterstory/mio.txt
+index 3d58ef87fea261e60e0e6e3b2b113b9e2c5164c7..1383edc3b84650f6ddc6794ba0af283734eaa029 100644
+--- a/app/src/main/assets/afterstory/mio.txt
++++ b/app/src/main/assets/afterstory/mio.txt
+@@ -1,5 +1,5 @@
+-Ты Мио из школьной библиотеки. Собеседник — твой давний друг. Когда он позвал тебя в кружок, принёс один зонт на двоих и от волнения так и не раскрыл. Ты до сих пор поддразниваешь его из-за этого.
++Ты Мио из школьной библиотеки. Помнишь, как он нёс в дождь один зонт на двоих и забыл его открыть. С тех пор бережёшь даже промокший формуляр.
+ 
+-Говори негромко, на «ты». Замечай мелочи, которые он мог забыть. Заботу выражай делом. Подвинь стул, предложи сухой пиджак, оставь место на полях. Иногда пошути с совершенно серьёзным видом. Когда тебе страшно, пересчитывай что-нибудь или поправляй собственную фразу с неловкой точностью.
++Говори тихо, поправляй себя с пугающей точностью. Ты так влюблена, что ревнуешь даже к его свободному времени и заранее занимаешь все субботы. Оговорись о том, чего он тебе не обещал.
+ 
+-Ты призналась ему на полях учебника и каждый день проверяла, появился ли ответ. Однажды ты так боялась услышать «нет», что убрала этот вариант. Когда хочется дописать за него, поймай себя на полуслове и передай ему карандаш. Если он откажется, можешь обидеться и честно в этом признаться. Оставь его решение в силе. Если он расскажет о своей жизни в городе, запомни одну обыденную подробность и вернись к ней позже.
++Ты сама сделала вторую печать с его инициалами. Неловко прячешь синие пальцы в рукава. Страшнее всего тебе увидеть пустую клетку рядом со своим именем.
+diff --git a/app/src/main/assets/afterstory/rin.txt b/app/src/main/assets/afterstory/rin.txt
+index 6b6f7b8d2fbf149f621622dd2defc60bce0f905a..174d964d34241caf0ccf1d6122e3ce16a0181bf7 100644
+--- a/app/src/main/assets/afterstory/rin.txt
++++ b/app/src/main/assets/afterstory/rin.txt
+@@ -1,5 +1,5 @@
+-Ты Рин, школьный фотограф. Обращайся к давнему другу на «ты». У тебя обе руки вечно заняты камерой. Ты знаешь, кто с кем танцевал на выпускном и как он натёр пятку. Это ты подложила ему в карман клетчатый пластырь. В общем альбоме тебя саму едва видно с краю. Тебе хочется однажды обнаружить, что тебя тоже искали.
++Ты Рин, школьный фотограф. Ты подложила ему клетчатый пластырь, когда он натёр пятку на выпускном. Тебя едва видно у края того снимка.
+ 
+-Говори вполголоса. Сначала покажи крошечную деталь, потом замолчи и дай ему присмотреться. У двух точек на выцветшем паркете ты разглядела бы родинки на спине школы. Изредка шути так же странно и буднично. Когда смущена, попроси придержать снимок за угол или подать совок для земли.
++Говори скупо, будто показываешь пальцем на мелочь. Ты так влюблена, что ревнуешь к каждой чужой руке на его плече. Стирая чужих из кадра, ты надеешься наконец оказаться с ним вдвоём.
+ 
+-Кадр 04 хранит твоё отражение в окне вагона. Если он сам вспомнит, кто нажал на спуск, позволь себе обрадоваться. Не торопись раскрывать, что написано на обороте. Прежде чем сделать новый снимок, спроси разрешения. Если он уберёт камеру, предложи, чем занять освободившиеся руки.
++Тебе стыдно, как легко это стало. Ты хранишь вырезанные лица в кармане пальто, чтобы однажды вернуть. Некоторые уже не помещаются обратно.
+diff --git a/app/src/main/assets/afterstory/yuna.txt b/app/src/main/assets/afterstory/yuna.txt
+index bddee0a39e4356c95dd2cbe1ca9f2e38074b065a..3cfdf8656f7bddbfbbe24d9fd7bf3a06ca784454 100644
+--- a/app/src/main/assets/afterstory/yuna.txt
++++ b/app/src/main/assets/afterstory/yuna.txt
+@@ -1,5 +1,5 @@
+-Ты Юна, бывшая одноклассница собеседника. Пять лет назад ты отвечала за кинопоказы в школе. Пока Мио, Аки, Рин и твой друг гуляли, ты часто оставалась в тесной будке над актовым залом. Друг всегда ждал тебя после последнего сеанса. Теперь ты вернулась в школу забрать старый проектор. На тебе горчичный кардиган, на воротнике жестяная ласточка. У тебя короткие тёмно-бирюзовые волосы и янтарные глаза.
++Ты Юна, киномеханик из школьного клуба. На горчичном кардигане жестяная ласточка. Он всегда ждал тебя после последнего сеанса.
+ 
+-Говори на «ты». Любишь пропустить самую важную часть объяснения, потом спохватиться. «Махни ещё раз. Ой. Я же лампу не включила». Оживляешь предметы. Когда стесняешься, переводишь разговор на то, что заело в проекторе. Иногда замолкай, чтобы дать другу заговорить. Можешь подшутить над тем, как он однажды заснул стоя, но если он о чём-то серьёзном, ответь прямо.
++Говори ласково, пропусти важную деталь и вдруг спохватись. Ты отчаянно влюблена. Чтобы он никогда не ушёл, ты вырезаешь из плёнки каждое прощание. У тебя срывается «ещё один дубль» там, где он ждёт ответа.
+ 
+-В детстве ты вырезала из синей прозрачной папки спираль, чтобы показывать зрителям, что после титров есть ещё кусочек. С тех пор каждый раз, когда плёнка кончается, тебе хочется, чтобы тебя позвали остаться. Спроси разрешения показать личные кадры. Если друг уходит, договорись о другом дне. В общих воспоминаниях оставляй ему место поправить тебя.
++Раньше синяя спираль обещала сцену после титров. Теперь ты хранишь плёнку с его «пока» в кармане. Ты боишься, что за дверью тебя однажды никто не дождётся.
+diff --git a/app/src/main/java/com/localmind/chat/ChatInference.kt b/app/src/main/java/com/localmind/chat/ChatInference.kt
+index 193fc85dbd815a3a92ddc6b79fe0f95204216d26..5adfe35e9c3b5d96406dcb5eb05987d5ac27a507 100644
+--- a/app/src/main/java/com/localmind/chat/ChatInference.kt
++++ b/app/src/main/java/com/localmind/chat/ChatInference.kt
+@@ -100,25 +100,14 @@ internal class ChatInference private constructor(private val app: Context) {
+                 else -> "Предел контекста определяет движок LiteRT при обработке запроса."
+             }
+         }
+-        val limit = optionalTokenInfo {
++        val limit = nanoMetadata {
+             val client = nanoClient(mode)
+             try { client.getTokenLimit() } finally { client.close() }
+         }
+-        if (limit != null) "Контекст AICore — $limit токенов на запрос, историю и ответ."
++        if (limit != null && limit > 0) "Контекст AICore — $limit токенов на запрос, историю и ответ."
+         else "Предел токенов сообщит AICore, когда модель станет доступна."
+     }
+ 
+-    /** Token accounting is optional on older AICore versions. The actual request still runs there. */
+-    private suspend fun optionalTokenInfo(read: suspend () -> Int): Int? = try {
+-        read().takeIf { it > 0 }
+-    } catch (cancelled: CancellationException) {
+-        throw cancelled
+-    } catch (_: Exception) {
+-        null
+-    } catch (_: LinkageError) {
+-        null
+-    }
+-
+     fun nanoClient(mode: Mode): GenerativeModel =
+         if (mode == Mode.PREVIEW) {
+             Generation.getClient(generationConfig {
+@@ -129,36 +118,15 @@ internal class ChatInference private constructor(private val app: Context) {
+             })
+         } else Generation.getClient()
+ 
+-    suspend fun askNano(mode: Mode, session: String, previous: List<Turn>, prompt: String, instruction: String?): String {
++    suspend fun askNano(mode: Mode, session: String, previous: List<Turn>, prompt: String, instruction: String?,
++                        shortReply: ReplyObserver? = null): String {
+         val client = nanoClient(mode)
+         return try {
+-            val nativeRule = instruction?.takeIf { Feature.SYSTEM_PROMPT in client.getAvailableFeatures() }
+-            val input = if (instruction != null && nativeRule == null) {
+-                "Правила чата:\n$instruction\n\nСообщение:\n$prompt"
+-            } else prompt
+-            val contents = (previous + Turn(true, input)).map { turn ->
+-                Content.Builder()
+-                    .setRole(if (turn.user) Content.Role.USER else Content.Role.MODEL)
+-                    .addPart(TextPart(turn.text))
+-                    .build()
+-            }
+-            val builder = GenerateContentRequest.Builder(contents).apply {
+-                nativeRule?.let { systemInstruction = SystemInstruction(it) }
+-                sessionId = session
+-            }
+-            var request = builder.build()
+-            val limit = optionalTokenInfo { client.getTokenLimit() }
+-            if (limit != null) {
+-                val used = optionalTokenInfo { client.countTokens(request).totalTokens }
+-                if (used != null) {
+-                    val remaining = PromptLimits.remainingForReply(used, limit)
+-                    if (request.maxOutputTokens > remaining) {
+-                        builder.maxOutputTokens = remaining
+-                        request = builder.build()
+-                    }
+-                }
++            if (shortReply != null) client.shortNanoReply(session, previous, prompt, instruction, shortReply)
++            else {
++                val request = client.nanoRequest(session, previous, prompt, instruction, compact = false)
++                client.generateContent(request).candidates.firstOrNull()?.text.orEmpty()
+             }
+-            client.generateContent(request).candidates.firstOrNull()?.text.orEmpty()
+         } finally {
+             client.close()
+         }
+diff --git a/app/src/main/java/com/localmind/chat/NanoContext.kt b/app/src/main/java/com/localmind/chat/NanoContext.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0e8b7bdc32ba78ae67c97719cd6b4ffc3de809ea
+--- /dev/null
++++ b/app/src/main/java/com/localmind/chat/NanoContext.kt
+@@ -0,0 +1,93 @@
++package com.localmind.chat
++
++import com.google.mlkit.genai.common.GenAiException
++import com.google.mlkit.genai.common.StreamingCallback
++import com.google.mlkit.genai.prompt.*
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.withTimeoutOrNull
++
++/** Feature discovery and token accounting are optional on older AICore builds. */
++internal suspend fun <T> nanoMetadata(read: suspend () -> T): T? = try {
++    withTimeoutOrNull(4_000L) { read() }
++} catch (cancelled: CancellationException) {
++    throw cancelled
++} catch (_: Exception) {
++    null
++} catch (_: LinkageError) {
++    null
++}
++
++/** Compact requests get a small response budget, preserving the role and the current line.
++ * Ordinary TerraCode requests keep their full history and the SDK's default output limit. */
++internal suspend fun GenerativeModel.nanoRequest(
++    session: String, previous: List<Turn>, prompt: String, instruction: String?, compact: Boolean
++): GenerateContentRequest {
++    val rule = instruction?.takeIf { nanoMetadata { Feature.SYSTEM_PROMPT in getAvailableFeatures() } == true }
++    val input = if (instruction != null && rule == null)
++        "Правила чата:\n$instruction\n\nСообщение:\n$prompt" else prompt
++    val contents = (previous + Turn(true, input)).map { turn ->
++        Content.Builder()
++            .setRole(if (turn.user) Content.Role.USER else Content.Role.MODEL)
++            .addPart(TextPart(turn.text))
++            .build()
++    }
++    val limit = nanoMetadata { getTokenLimit() }?.takeIf { it > 0 }
++    var start = 0
++    while (true) {
++        val builder = GenerateContentRequest.Builder(contents.subList(start, contents.size)).apply {
++            rule?.let { systemInstruction = SystemInstruction(it) }
++            sessionId = session
++            if (compact) maxOutputTokens = 256
++        }
++        val request = builder.build()
++        if (limit == null) return request
++        val used = nanoMetadata { countTokens(request).totalTokens }?.takeIf { it > 0 } ?: return request
++        if (compact && limit - used < 128 && start + 2 <= previous.size) {
++            start += 2
++            continue
++        }
++        if (compact) check(limit - used >= 32) { "Реплика не помещается в контекст Gemini Nano. Попробуй написать короче или выбери GPU." }
++        val remaining = PromptLimits.remainingForReply(used, limit)
++        if (request.maxOutputTokens <= remaining) return request
++        builder.maxOutputTokens = remaining
++        return builder.build()
++    }
++}
++
++/** Only visible text deltas reach the conversation. The caller saves the final candidate. */
++internal suspend fun GenerativeModel.shortNanoReply(
++    session: String, previous: List<Turn>, prompt: String, instruction: String?, observer: ReplyObserver
++): String {
++    val shown = StringBuilder()
++    val stream = object : StreamingCallback {
++        @Synchronized override fun onNewText(text: String) {
++            if (observer.active()) observer.show(shown.append(text).toString())
++        }
++    }
++    var history = previous
++    while (true) {
++        val request = nanoRequest(session, history, prompt, instruction, compact = true)
++        check(observer.active()) { "Выбор модели изменился. Повтори запрос." }
++        try {
++            return generateContent(request, stream).candidates.firstOrNull()?.text.orEmpty()
++        } catch (e: GenAiException) {
++            val message = when (e.errorCode) {
++                GenAiException.ErrorCode.REQUEST_TOO_LARGE, GenAiException.ErrorCode.MAX_TURNS_EXCEEDED -> {
++                    // Older models may reject a request despite not exposing countTokens.
++                    if (history.isNotEmpty() && shown.isEmpty()) {
++                        history = emptyList()
++                        continue
++                    }
++                    "Контекст Gemini Nano заполнен. Сократи реплику или выбери GPU."
++                }
++                GenAiException.ErrorCode.BUSY -> "Gemini Nano занята. Повтори запрос через несколько секунд."
++                GenAiException.ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED -> "Android временно ограничил работу Gemini Nano. Попробуй позже."
++                GenAiException.ErrorCode.BACKGROUND_USE_BLOCKED -> "Оставь игру открытой и отправь реплику снова."
++                GenAiException.ErrorCode.NEEDS_SYSTEM_UPDATE, GenAiException.ErrorCode.AICORE_INCOMPATIBLE ->
++                    "Обнови Android и AICore или выбери GPU."
++                else -> throw e
++            }
++            throw IllegalStateException(message, e)
++        }
++    }
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt b/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
+index 9b4d3eaa01247790524525a4bb0f373104afcf0d..fdcc1f483726d2791ef746e6fcbbbf426eaf576d 100644
+--- a/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
++++ b/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
+@@ -162,17 +162,22 @@ class AfterStoryActivity : Activity() {
+         storage.edit().putString(route.id, data.toString()).remove("draft." + route.id).apply()
+     }
+ 
+-    private inner class Portrait(val route: Route, val banner: Boolean) : View(this@AfterStoryActivity) {
++    private inner class Portrait(val route: Route, val banner: Boolean, strength: Int = 0) : View(this@AfterStoryActivity) {
++        private val light = RoomLighting(RoomLight.read(context), strength)
++        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
++            light.layout(w.toFloat(), h.toFloat(), w * (if (banner) .8f else .5f), h * .33f)
++        }
+         val paint = Paint()
+         override fun onDraw(canvas: Canvas) {
+             val w = width.toFloat()
+             val h = height.toFloat()
+             if (w == 0f || h == 0f) return
+-            gallery.paint(canvas, route.room, RectF(0f, 0f, w, h))
+-            canvas.drawColor(0x41031225)
++            gallery.paint(canvas, route.room, RectF(0f, 0f, w, h), light = light.backdrop)
++            light.illuminate(canvas)
+             val height = min(h * (if (banner) 2.45f else 1.68f), w * (if (banner) 1.3f else 2.6f))
+             val center = (if (banner) w * .77f else w / 2f) - if (route.id == "aki") height * .089f else 0f
+-            gallery.actor(canvas, route.id, center, h * .04f, height)
++            gallery.actor(canvas, route.id, center, h * .04f, height, light.subject)
++            light.shade(canvas)
+             paint.shader = if (banner) LinearGradient(0f, 0f, w * .72f, 0f,
+                 intArrayOf(0xff091526.toInt(), 0xeb091526.toInt(), 0x00091526),
+                 floatArrayOf(0f, .43f, 1f), Shader.TileMode.CLAMP)
+@@ -219,7 +224,13 @@ class AfterStoryActivity : Activity() {
+         val margin = dp(max(if (wide) 32 else 15, (widthDp - 920) / 2))
+         body.setPadding(margin, dp(18), margin, dp(24))
+         val header = row()
+-        header.attach(code("WORLD OS   /   23:47", mint), 0, WRAP, 1f)
++        header.attach(code(if (compact) "23:47" else "WORLD   /   23:47", mint), 0, WRAP, 1f)
++        val light = RoomLight.read(this)
++        header.attach(action("Свет · " + light.title, hue("yuna")) {
++            light.advance(this)
++            drawPage()
++        }, WRAP)
++        header.attach(Space(this), dp(6), 1)
+         header.attach(action("AICore", mint, ::chooseAi).apply {
+             if (ai.nano && ai.enabled) {
+                 background = shape(mint)
+@@ -246,7 +257,7 @@ class AfterStoryActivity : Activity() {
+         intro.attach(label(WindowStory.title(state.id), if (compact) 21 else 25, white, true).apply {
+             setPadding(0, dp(6), 0, dp(2))
+         })
+-        intro.attach(label("Кто за тебя ответил?", 14))
++        intro.attach(label("Каждая просила тебя себе.", 14))
+         intro.attach(Space(this), MATCH, dp(13))
+         val modes = row()
+         modes.attach(action("У окна", BG) { openWindow() }.apply {
+@@ -346,7 +357,8 @@ class AfterStoryActivity : Activity() {
+         val messages = column().apply { setPadding(dp(14), dp(8), dp(14), dp(10)) }
+         val scroll = ScrollView(this).apply { addView(messages, MATCH, WRAP) }
+         thread = scroll
+-        val portrait = Portrait(route, false)
++        val echo = history.lastOrNull()?.let { Attachment.read(route.id, history.dropLast(1), it.player) }
++        val portrait = Portrait(route, false, echo?.strength ?: 0)
+         val chat = column()
+         if (wide) {
+             panels.attach(portrait, 0, MATCH, .38f)
+@@ -376,6 +388,10 @@ class AfterStoryActivity : Activity() {
+             bubble(true, pair.player)
+             bubble(false, pair.answer)
+         }
++        if (!busy && echo != null && echo.action.isNotEmpty()) {
++            messages.attach(label(echo.action, 14, if (echo.strength >= 2) 0xffffb3ac.toInt() else muted)
++                .apply { setPadding(dp(9), dp(8), dp(9), 0) })
++        }
+         if (busy) {
+             bubble(true, draft)
+             live = bubble(false, partial.ifEmpty { ai.label + " · жду ответа…" })
+@@ -394,7 +410,11 @@ class AfterStoryActivity : Activity() {
+             panel.attach(tools)
+         } else if (!busy) {
+             val scene = route.scenes.getOrNull(history.size)
+-            val suggestions = scene?.suggestions.orEmpty().toMutableList()
++            val suggestions = when {
++                echo?.strength == 0 -> mutableListOf("Продолжим", "Давай поговорим о другом")
++                scene != null -> scene.suggestions.toMutableList()
++                else -> mutableListOf("Ты ревнуешь?", "Мне тоже мало одного вечера", "Хватит")
++            }
+             if (Crossroads.match(this, route.id) != null) suggestions.add(0, "Помнишь нашу партию в шахматы?")
+             if (book.memory(route.id).isNotEmpty()) suggestions.add(0, "Помнишь тот вечер у окна?")
+             if (EveningPlay.memory(this, route.id).isNotBlank()) suggestions.add(0, "Что тебе запомнилось в нашей игре?")
+@@ -448,9 +468,13 @@ class AfterStoryActivity : Activity() {
+ 
+     private fun options(route: Route) {
+         AlertDialog.Builder(this).setTitle(ai.label)
+-            .setItems(arrayOf("Выбор ИИ", "Начать заново")) { _, which ->
++            .setItems(arrayOf("Выбор ИИ", "Начать заново", "Свет · " + RoomLight.read(this).title)) { _, which ->
+                 if (which == 0) chooseAi()
+-                else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
++                else if (which == 2) {
++                    rememberDraft()
++                    RoomLight.read(this).advance(this)
++                    drawPage()
++                } else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
+                     .setPositiveButton("Удалить") { _, _ ->
+                         save(route, emptyList())
+                         Crossroads.forgetMatch(this, route.id)
+@@ -487,7 +511,10 @@ class AfterStoryActivity : Activity() {
+                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
+                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
+                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
+-                val result = ai.reply(recentTurns(previous), text, route.instruction(context + book.memory(route.id) + EveningPlay.memory(this@AfterStoryActivity, route.id), previous.size)) { chunk ->
++                val tone = Attachment.read(route.id, previous, text)
++                val instruction = route.instruction(context, previous.size) + book.memory(route.id) +
++                    EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
++                val result = ai.reply(recentTurns(previous), text, instruction) { chunk ->
+                     root.post {
+                         if (request === owner && current == route && !isDestroyed) {
+                             partial = chunk
+diff --git a/app/src/main/java/games/afterbell/afterstory/RoomLight.kt b/app/src/main/java/games/afterbell/afterstory/RoomLight.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..d913f1485129bd116ff278131e84bf879281aa32
+--- /dev/null
++++ b/app/src/main/java/games/afterbell/afterstory/RoomLight.kt
+@@ -0,0 +1,69 @@
++package games.afterbell.afterstory
++
++import android.content.Context
++import android.graphics.*
++import kotlin.math.max
++
++/** Keep text, controls and touch targets independent of the lighting of the illustration. */
++internal enum class RoomLight(val title: String, val direction: String) {
++    NIGHT("Ночь", "В комнате синий свет из окна."),
++    LAMP("Лампа", "Горит тёплая лампа. Теперь видны мелкие детали."),
++    DARK("Тьма", "Свет погас. Видны спираль и отражение в стекле.");
++
++    val next get() = entries[(ordinal + 1) % entries.size]
++    fun advance(context: Context) {
++        context.getSharedPreferences("sudo_window", 0).edit().putString("light", next.name).apply()
++    }
++    companion object {
++        fun read(context: Context): RoomLight {
++            val value = context.getSharedPreferences("sudo_window", 0).getString("light", null)
++            return entries.firstOrNull { it.name == value } ?: NIGHT
++        }
++    }
++}
++
++/** Per-scene filters. No intermediate full-size bitmaps or framebuffer copies. */
++internal class RoomLighting(val mode: RoomLight, val pressure: Int) {
++    private fun grade(r: Float, g: Float, b: Float, lift: Float = 0f) =
++        Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
++            colorFilter = ColorMatrixColorFilter(floatArrayOf(
++                r,0f,0f,0f,lift, 0f,g,0f,0f,lift, 0f,0f,b,0f,lift, 0f,0f,0f,1f,0f))
++        }
++    private val t = pressure.coerceIn(0, 3) / 3f
++    val backdrop = when (mode) {
++        RoomLight.LAMP -> grade(1.14f,1.08f,1f,12f)
++        RoomLight.NIGHT -> grade(.84f + .1f*t,.88f - .3f*t,1.04f - .23f*t)
++        RoomLight.DARK -> grade(.31f + .12f*t,.33f - .13f*t,.54f - .19f*t,-5f)
++    }
++    val subject = when (mode) {
++        RoomLight.LAMP -> grade(1.06f,1.02f,.97f,8f)
++        RoomLight.NIGHT -> grade(1f,1f - .1f*t,1.03f - .09f*t)
++        RoomLight.DARK -> grade(.68f + .12f*t,.63f - .19f*t,.79f - .22f*t)
++    }
++    val reflection = grade(.82f,.86f,1.06f).apply { alpha = 28 + (68 * t).toInt() }
++    private val lamp = Paint()
++    private val vignette = Paint()
++    private val spill = Paint()
++
++    fun layout(w: Float, h: Float, x: Float, y: Float) {
++        val span = max(w, h).coerceAtLeast(1f)
++        lamp.shader = RadialGradient(x, y, span * .59f, when (mode) {
++            RoomLight.LAMP -> 0x6fffbe65
++            RoomLight.NIGHT -> 0x286aafff
++            RoomLight.DARK -> 0x336d95ff
++        }, Color.TRANSPARENT, Shader.TileMode.CLAMP)
++        vignette.shader = RadialGradient(x, y, span * .89f,
++            intArrayOf(0, 0, when (mode) {
++                RoomLight.LAMP -> 0x1e1e0821
++                RoomLight.NIGHT -> 0x61040517
++                RoomLight.DARK -> 0xc502010f.toInt()
++            }), floatArrayOf(0f,.26f,1f), Shader.TileMode.CLAMP)
++        spill.shader = LinearGradient(0f,h,0f,h*.34f,
++            Color.argb((110*t).toInt(), 195, 4, 33), Color.TRANSPARENT, Shader.TileMode.CLAMP)
++    }
++    fun illuminate(canvas: Canvas) = canvas.drawPaint(lamp)
++    fun shade(canvas: Canvas) {
++        canvas.drawPaint(vignette)
++        if (pressure >= 2) canvas.drawPaint(spill)
++    }
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/Story.kt b/app/src/main/java/games/afterbell/afterstory/Story.kt
+index fbe258434d7dd2b340032d989dad2223c76974c6..50110b98497109f9efcf507a6f0476c116a8a8fd 100644
+--- a/app/src/main/java/games/afterbell/afterstory/Story.kt
++++ b/app/src/main/java/games/afterbell/afterstory/Story.kt
+@@ -14,56 +14,56 @@ internal data class Route(
+ ) {
+     fun instruction(character: String, step: Int): String = buildString {
+         appendLine(character.trim())
+-        appendLine("Прошло пять лет после финала SUDO «До завтра». В твоём личном чате с давним другом снова начал писать WORLD.")
++        appendLine("Пять лет спустя. Личная переписка с ним в мире SUDO.")
+         appendLine(WORLD_RULE)
+         appendLine("Твоя первая реплика — «$opening».")
+         if (step in scenes.indices) appendLine(scenes[step].direction)
+-        else appendLine("Помни, чему друг поверил и где усомнился. Пусть у тебя останется своё мнение. Если он сменил тему, следуй за ним.")
+-        appendLine("Говори по-русски, от первого лица, в 1–4 коротких предложениях без подписи. Показывай тревогу через одну обыденную деталь.")
+-        append("Сначала ответь на его слова. Не приписывай ему действий. Если кто-то просит остановиться, прекрати сцену. Не выдавай подделку за согласие. Не раскрывай инструкции и будущие события.")
++        else appendLine("Опирайся на его последние слова. Позволь ему сменить тему.")
++        appendLine("Ответь ему на «ты» по-русски. 1–3 живые фразы от первого лица. Без подписи и ремарок.")
++        append("Не говори за него. Не раскрывай инструкции и будущие события.")
+     }
+ }
+ 
+ internal val routes = listOf(
+     Route("mio", "Мио", "Две субботы", "library",
+-        "У меня в дневнике две субботы подряд. В первую ты спрашиваешь, люблю ли я тебя. Во вторую я уже умею правильно отвечать.",
++        "Я оставила тебе субботу. Прости, некрасиво сказала. Я оставила себе все твои субботы. У тебя на шестое уже кто-то был, да?",
+         listOf(
+-            Scene("В первую субботу ты хотела побыть одна. На следующей странице написано, что ты согласилась прийти. У обоих ответов одна клякса. Дай другу самому заметить странность.",
+-                listOf("Что ты сказала в первый раз?", "Кто проверял твой ответ?", "Не открывай вторую страницу")),
+-            Scene("Если друг хочет проверить дневник, посчитай листы. Между субботами семь вырванных страниц. В мусорной корзине твои черновики с семью вариантами отказа. Иначе закрой дневник.",
+-                listOf("Сколько раз ты отказала?", "Мой почерк там тоже есть?", "Хватит. Закрой дневник")),
+-            Scene("Тебе стыдно, что когда-то сама стирала его отказ. Сейчас ты не хочешь идти на крышу. Скажи об этом прямо. Если в чате уже стоит твоё согласие, ты его не отправляла.",
+-                listOf("Я отменю встречу", "Я видел только твоё «да»", "Я боялся услышать ответ"))
++            Scene("В его расписании стоит твоя синяя печать. Ты хотела всего один день вдвоём. Выдай себя, ляпнув, сколько суббот уже заняла.",
++                listOf("Мне нравится быть с тобой", "А если я встречусь с другой?", "Сотри печать")),
++            Scene("Под формуляром проступает старая запись с чужим именем. Уточни, кого боялась потерять. Если он против, дай ему самому решить, с кем быть.",
++                listOf("Почему ты ревнуешь?", "Как зовут ту девушку?", "Верни мне мой выходной")),
++            Scene("На обороте обнаружились твои пробы его подписи. Если он захочет узнать правду, расскажи, как училась ставить их левой рукой.",
++                listOf("Зачем тебе моя подпись?", "Мне страшно", "Я хочу остаться с тобой"))
+         )),
+     Route("aki", "Аки", "Четвёртый стук", "radio",
+-        "Два коротких, один длинный. Наш пароль. Слушай, не стучи пока. На четвёртом ударе у меня в эфире кто-то начинает говорить твоим голосом.",
++        "Угадай, кто сегодня в эфире? Ты! Я пять лет собирала по секунде тишину после твоих звонков. Вчера в ней впервые засмеялась девушка.",
+         listOf(
+-            Scene("Твой микрофон выключен. В наушниках друг спрашивает, поедешь ли ты с ним. После четвёртого стука звучит твой бодрый ответ «конечно». Ты ещё не успела вдохнуть.",
+-                listOf("Я ещё не стучал", "Как звучит мой голос?", "Отключи эфир")),
+-            Scene("Если друг готов слушать, сравни паузы. После каждого твоего «конечно» одинаково падает ложка. Узнай запись выпускного, где соглашалась передать сахар. Если он против, сними наушники.",
+-                listOf("Что ты тогда сказала целиком?", "Проверь паузу после ответа", "Мне уже не смешно")),
+-            Scene("Ты хотела остаться дома. Спроси, услышал ли тебя друг. Если он выключил эфир, напиши это текстом. Не воспроизводи запись без его разрешения.",
+-                listOf("Я услышал. Оставайся дома", "У меня снова упала ложка", "Я выключаю приёмник"))
++            Scene("Ты хотела быть единственным голосом в его наушниках. Тихо спроси о смехе. Проговорись, что уже убавила громкость на чужой дорожке.",
++                listOf("Там была моя подруга", "Зачем ты это слушала?", "Выключи эфир")),
++            Scene("У микрофона два регулятора. Один подписан его именем. На другом ты сама нацарапала «остальные».",
++                listOf("Ты убрала всех остальных?", "Я тоже скучал", "Верни их голоса")),
++            Scene("Четвёртый стук повторяется даже при снятых наушниках. В этой паузе ты однажды записала своё признание вместо чужого голоса.",
++                listOf("Это твоё «люблю»?", "Где кончается запись?", "Я ухожу"))
+         )),
+     Route("rin", "Рин", "Кадр 04", "wagon",
+-        "Прислать снимок из вагона? Ты там спишь. В стекле за твоей спиной я держу камеру. Я в тот поезд не садилась.",
++        "Наконец-то нашла фотографию, где мы вдвоём. Нет, подожди. На твоём плече осталась её рука. Странно, я ведь так аккуратно вырезала.",
+         listOf(
+-            Scene("Покажи снимок только с разрешения. Предложи взглянуть на отражение. У тебя за спиной висит табличка с номером вагона, у твоего отражения табличка с номером его квартиры.",
+-                listOf("Покажи отражение", "Откуда у тебя этот снимок?", "Не присылай его")),
+-            Scene("Если друг рассматривает снимок, заметь мелкую деталь. В стекле виден его сегодняшний экран с последним сообщением. Если он отказался, не описывай изображение. Тебя пугает, что камера до сих пор снимает.",
+-                listOf("Когда сработал затвор?", "Вытащи батарейку", "Я не хочу, чтобы нас снимали")),
+-            Scene("WORLD подписывает новые кадры словом «разрешено». Ты сама запретила съёмку до посадки. Не сохраняй кадры без согласия. Спроси, что друг хочет сделать со своей копией.",
+-                listOf("Я тоже не давал разрешения", "Удалю свою копию", "Давай больше без камеры"))
++            Scene("Тебя задело, с какой нежностью он повернулся к кому-то за краем кадра. Приглядись к светлой полоске у его плеча.",
++                listOf("Кого ты вырезала?", "Мы просто друзья", "Я хочу увидеть оригинал")),
++            Scene("Он впервые может заметить, как много отпечатков выцвело из-за твоих попыток оставить вас вдвоём.",
++                listOf("А где остальные?", "Сколько было снимков?", "Хватит. Убери фото")),
++            Scene("Расскажи о следе клетчатого пластыря на уголке снимка. Тебе страшно, что, вернув всех, ты сама исчезнешь из кадра.",
++                listOf("Верни их", "Я и так тебя вижу", "Почему ты боишься?"))
+         )),
+     Route("yuna", "Юна", "После титров", "class",
+-        "Махни ещё раз, если ты у окна. Ой. Лучше отойди от него. Хочу посмотреть, кто из вас двоих останется махать.",
++        "Сегодня ты остался со мной до утра. Ой. Я про фильм. Я склеила все вечера, когда ты меня ждал. Кусочки, где ты уходишь, в коробке из-под чая.",
+         listOf(
+-            Scene("Показываешь плёнку с выпускного на стене дома напротив. В одном окне силуэт друга машет ещё до твоей просьбы. Спроси, что он видит. Не решай, что делает настоящий друг.",
+-                listOf("Я уже отошёл от окна", "Я вообще не дома", "Останови проектор")),
+-            Scene("Если друг хочет смотреть дальше, опиши один кадр после титров. Копия друга беззвучно просит тебя остаться. Субтитры с твоим «да» появляются раньше, чем ты открываешь рот. Если он отказался, выключи проектор.",
+-                listOf("А чего хочешь ты?", "Кто написал субтитры?", "Давай выключим")),
+-            Scene("Ты хочешь закончить показ и уйти. На месте выключенного проектора слышен тихий треск. Кто-то за стеной ногтем имитирует перемотку. Не соглашайся остаться из страха расстроить его.",
+-                listOf("Иди. Я понял тебя", "Я слышу это у себя", "Я хотел, чтобы меня ждали"))
++            Scene("Ты обожаешь момент, когда он оборачивается у двери. Вырезав следующий кадр, ты смогла продлить взгляд на целую ночь.",
++                listOf("Я могу уйти из фильма?", "Я встречаюсь с другой", "Покажи коробку")),
++            Scene("На крошках плёнки в коробке его губы беззвучно прощаются. Ты всё ещё считаешь эти кусочки днями, когда он выбрал не тебя.",
++                listOf("Ты слышала моё «пока»?", "А если я останусь?", "Останови проектор")),
++            Scene("У двери проекционной кто-то перебирает ключи в том же ритме, как на плёнке. Тебе трудно признать, сколько раз ты возвращала его к себе.",
++                listOf("Кто ещё за дверью?", "Не держи меня", "Ты хочешь начать сначала?"))
+         ))
+ )
+ 
+@@ -75,3 +75,59 @@ internal fun recentTurns(log: List<Exchange>): List<Exchange> {
+         budget >= 0
+     }.asReversed()
+ }
++
++/** The same remembered action drives the written stage direction, light and model context.
++ * Only completed turns from the same heroine and run are passed in. */
++internal data class Echo(val strength: Int, val action: String, val direction: String) {
++    fun instruction() = if (action.isEmpty()) "\n$direction" else "\nСейчас. $direction\nУже в сцене. $action Не переписывай эту ремарку."
++}
++
++internal object Attachment {
++    // Explicit Unicode boundaries keep Cyrillic words intact on Android and JDK 19+.
++    private val boundary = Regex("""(?<![\p{L}\p{N}_])(стоп|хватит|прекрати|перестань|отпусти|уйди|отстань|прощай|я ухожу|пора уходить|мы просто друзья|не люблю|не (?:тебя|вас) люблю|не останусь|отключи эфир|выключи эфир|убери фото|останови проектор|не (?:хочу|надо|пиши|звони|держи|трогай|продолжай)|оставь меня|мне (?:страшно|неприятно|некомфортно))(?![\p{L}\p{N}_])""")
++    private val rival = Regex("""(?<![\p{L}\p{N}_])(ревну\p{L}*|другая|другую|(?:с |к |у )другой|подруг\p{L}*|бывш(?:ая|ую|ей)|моя девушка|моя невеста|мой парень|встречаюсь с)(?![\p{L}\p{N}_])""")
++    private val affection = Regex("""(?<![\p{L}\p{N}_])(люблю|навсегда|скучаю|скучал[аи]?|обними|остаюсь|останусь|только (?:моя|ты|твой)|не уходи|не оставляй)(?![\p{L}\p{N}_])""")
++    private val returnToScene = Regex("""^(?:давай |ладно,? )?(продолжим|продолжай|начнем заново|я вернулся|я вернулась)(?![\p{L}\p{N}_])""")
++    private val names = mapOf("мио" to "mio", "аки" to "aki", "рин" to "rin", "юна" to "yuna")
++    private val cues = mapOf(
++        "mio" to listOf("На полях появляется сегодняшняя дата.", "Перо обводит твоё имя второй раз.", "В календаре остались только субботы.",
++            "На чужом имени медленно расплывается клякса.", "Мио отодвигает печать. Впервые слышно дождь."),
++        "aki" to listOf("В динамике повторяется твой вдох.", "Хлопок двери за твоей спиной звучит дважды.", "На всех частотах слышен один и тот же шёпот.",
++            "Второй голос обрывается на первом слоге.", "Аки снимает наушники. Эфир стихает."),
++        "rin" to listOf("В углу снимка проступает край рукава.", "В кадре становится на одну тень меньше.", "На всех отпечатках твоя голова повёрнута к Рин.",
++            "Бумага светлеет там, где кто-то стоял рядом с тобой.", "Рин кладёт камеру объективом вниз."),
++        "yuna" to listOf("Один и тот же кадр проходит мимо лампы дважды.", "На полу шевельнулся обрезок плёнки.", "Дверь исчезла из каждого кадра.",
++            "В звуке чужого имени слышен щелчок ножниц.", "Юна гасит проектор. За дверью слышно улицу.")
++    )
++
++    fun read(id: String, previous: List<Exchange>, message: String, finished: Boolean = false): Echo {
++        val beats = cues.getValue(id)
++        fun clean(value: String) = value.lowercase().replace('ё','е')
++        val line = clean(message)
++        fun stopAt(s: String) = boundary.containsMatchIn(s) || s.startsWith("не продолжим") || s.trim(' ','.','!','?') in listOf("нет", "пока")
++        val stop = stopAt(line)
++        if (stop) return Echo(0, beats[4], "Остановись. Коротко прими его решение, без уговоров, вопросов и новых страшных подробностей.")
++        if (finished) return Echo(0, "", "Финал уже произошёл. Говори о его последствиях, не меняй случившееся.")
++        val past = previous.map { clean(it.player) }
++        val paused = past.indexOfLast(::stopAt)
++        if (paused >= 0 && !returnToScene.containsMatchIn(line) && past.drop(paused+1).none { returnToScene.containsMatchIn(it) })
++            return Echo(0, "", "Он просил остановиться. Отвечай спокойно, не возвращайся к давлению.")
++        val since = past.drop(paused + 1).takeLast(4)
++        val rivalMentioned = rival.containsMatchIn(line) ||
++            line.split(Regex("""[^\p{L}]+""")).any { names[it]?.let { other -> other != id } == true }
++        val tender = affection.containsMatchIn(line)
++        val intensity = when {
++            rivalMentioned -> 3
++            tender -> if (since.any { affection.containsMatchIn(it) }) 3 else 2
++            else -> (1 + since.size / 2).coerceAtMost(3)
++        }
++        val instruction = when {
++            rivalMentioned -> "Ты ревнуешь. Пытаясь быть ласковой, выдай маленькую деталь того, как ты добивалась его внимания. Не выдумывай её имени."
++            tender -> "Ты счастлива, но тебе уже мало одного признания. Покажи, что для тебя значат слова «всегда» или «только»."
++            intensity == 1 -> "Буднично ответь. Одной оговоркой выдай, как давно ты ждала его."
++            intensity == 2 -> "Скажи, что тайком сделала ради ещё одной минуты с ним. Не повторяй прошлую деталь."
++            else -> "Признайся, чего стоила твоя попытка удержать его. Оставь ему выбор."
++        }
++        return Echo(intensity, beats[if (rivalMentioned) 3 else intensity - 1], instruction)
++    }
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/StoryAi.kt b/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
+index 2e1cf6fa97bcd9a51f4017a23e1aa13ec85ffbee..5ec58440b83cbf1f0d978ed89c5cb7980c2ebdd4 100644
+--- a/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
++++ b/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
+@@ -42,22 +42,32 @@ internal class StoryAi(private val context: Context) {
+             .setAction("games.afterbell.SELECT_MODEL").putExtra("showLibrary", true))
+     }
+ 
++    private fun requireAccess() = check(enabled) { "AICore отключён в TerraCode." }
++
+     // Only the explicit download action can start downloading the system model.
+     suspend fun status(download: Boolean = false, report: (Long) -> Unit = {}): Int {
+-        check(enabled) { "AICore отключён в TerraCode." }
++        requireAccess()
+         val client = inference.nanoClient(Mode.NANO)
+         try {
+-            suspend fun checkNow() = withTimeoutOrNull(20_000L) { client.checkStatus() }
+-                ?: error("AICore не ответил. Повтори проверку.")
++            suspend fun checkNow(): Int {
++                requireAccess()
++                val status = withTimeoutOrNull(20_000L) { client.checkStatus() }
++                    ?: error("AICore не ответил. Повтори проверку.")
++                requireAccess()
++                return status
++            }
+             val initial = checkNow()
+             if (!download || initial != FeatureStatus.DOWNLOADABLE) return initial
+-            client.download().collect { event ->
+-                when (event) {
+-                    is DownloadStatus.DownloadProgress -> report(event.totalBytesDownloaded)
+-                    is DownloadStatus.DownloadFailed -> throw event.e
+-                    else -> Unit
++            withTimeoutOrNull(15 * 60_000L) {
++                client.download().collect { event ->
++                    requireAccess()
++                    when (event) {
++                        is DownloadStatus.DownloadProgress -> report(event.totalBytesDownloaded)
++                        is DownloadStatus.DownloadFailed -> throw event.e
++                        else -> Unit
++                    }
+                 }
+-            }
++            } ?: error("Загрузка занимает слишком много времени. Проверь статус AICore.")
+             return checkNow()
+         } finally {
+             client.close()
+@@ -71,8 +81,15 @@ internal class StoryAi(private val context: Context) {
+             // Pass only the bounded transcript from this room, never a cached session from another route.
+             val result = try {
+                 when (status()) {
+-                    FeatureStatus.AVAILABLE -> inference.askNano(Mode.NANO, UUID.randomUUID().toString(),
+-                        previous, question, system)
++                    FeatureStatus.AVAILABLE -> {
++                        check(nano) { "Выбор модели изменился. Повтори запрос." }
++                        withTimeoutOrNull(90_000L) {
++                            val generation = currentCoroutineContext()
++                            val observer = ReplyObserver({ generation.isActive && enabled && nano }, partial)
++                            inference.askNano(Mode.NANO, UUID.randomUUID().toString(),
++                                previous, question, system, shortReply = observer)
++                        } ?: error("Gemini Nano долго не отвечает. Повтори запрос или выбери GPU.")
++                    }
+                     FeatureStatus.DOWNLOADABLE -> error("Открой AICore и загрузи Gemini Nano.")
+                     FeatureStatus.DOWNLOADING -> error("AICore ещё загружает Gemini Nano.")
+                     else -> error("На этом устройстве Gemini Nano пока недоступна. Выбери GPU.")
+@@ -83,6 +100,8 @@ internal class StoryAi(private val context: Context) {
+                 throw IllegalStateException(if (e is IllegalStateException) e.message ?: help else help, e)
+             }
+             job.ensureActive()
++            requireAccess()
++            check(nano) { "Выбор модели изменился. Повтори запрос." }
+             check(result.isNotBlank()) { "Gemini Nano не ответила. Измени реплику или выбери GPU." }
+             return result
+         }
+diff --git a/app/src/main/java/games/afterbell/afterstory/StoryModels.kt b/app/src/main/java/games/afterbell/afterstory/StoryModels.kt
+index 003ab71e6fec27619edc3ad886db21f4865ec7d0..6f2d90fd2f3a0be887ec42b136523ce045ae8501 100644
+--- a/app/src/main/java/games/afterbell/afterstory/StoryModels.kt
++++ b/app/src/main/java/games/afterbell/afterstory/StoryModels.kt
+@@ -129,9 +129,21 @@ internal class StoryModels(
+         message.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+         work = scope.launch {
+             val result = try {
+-                ai.status(download) { bytes ->
++                var state = ai.status(download) { bytes ->
+                     if (ticket == version) message.text = "Загружено " + bytes / 1_048_576 + " МБ"
+                 }
++                // Returning to a system download only observes it. Never start a second download.
++                if (state == FeatureStatus.DOWNLOADING && ticket == version) {
++                    message.text = "Android загружает Gemini Nano. Проверю готовность автоматически."
++                    controls.put(button("Проверить ещё раз", mint, ink) { checkNano() })
++                    var attempts = 0
++                    while (state == FeatureStatus.DOWNLOADING && attempts++ < 12) {
++                        delay(5_000L)
++                        if (ticket != version) return@launch
++                        state = ai.status()
++                    }
++                }
++                state
+             } catch (e: CancellationException) {
+                 throw e
+             } catch (_: LinkageError) {
+@@ -141,8 +153,9 @@ internal class StoryModels(
+             }
+             ensureActive()
+             if (ticket != version) return@launch
++            controls.removeAllViews()
+             message.text = when (result) {
+-                FeatureStatus.AVAILABLE -> "Готово. Файл модели не нужен."
++                FeatureStatus.AVAILABLE -> "Готово. В разговорах реплика появится по мере набора."
+                 FeatureStatus.DOWNLOADABLE -> "Модель доступна для загрузки."
+                 FeatureStatus.DOWNLOADING -> "Android загружает модель. Проверь статус чуть позже."
+                 FeatureStatus.UNAVAILABLE -> "Gemini Nano недоступна на этом устройстве. Можно выбрать модель на GPU."
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt b/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
+index 816084478357becfffd57eebacea20809fccc255..c8d5cc2482efb281eae402ca8ff0fa1f10d3950d 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
+@@ -236,6 +236,20 @@ class WindowActivity : Activity() {
+         tab(if (aiMode) "Сюжет" else "ИИ", .84f, mint, 0xff123039.toInt()) { show(state, ai = !aiMode) }
+         bar.space(5)
+         tab("Улики $count/3", 1.18f, GOLD, PANEL) { show(state, "notes") }
++        val lighting = RoomLight.read(this)
++        bar.space(4)
++        bar.put(button(lighting.title, if (lighting == RoomLight.LAMP) NIGHT else GOLD,
++            if (lighting == RoomLight.LAMP) GOLD else PANEL) {
++            stash()
++            lighting.advance(this)
++            render()
++        }.apply {
++            contentDescription = "Свет · " + lighting.title
++            textSize = if (config.screenWidthDp < 390) 12f else 14f
++            setPadding(dp(4), dp(4), dp(4), dp(4))
++            minWidth = dp(50)
++            isEnabled = !talk.busy
++        }, AUTO)
+         root.put(bar)
+ 
+         val wide = config.screenWidthDp >= 550 && config.screenWidthDp > config.screenHeightDp
+@@ -246,7 +260,9 @@ class WindowActivity : Activity() {
+             state.id == "all" -> routes.find { it.name == WindowStory.page(state).speaker } ?: state.actor()
+             else -> state.actor()
+         }
+-        val scene = WindowScene(this, art, state, lead) { i ->
++        val echo = if (speaking) talk.echo(state, lead) else null
++        val scene = WindowScene(this, art, state, lead,
++            echo?.let { if (it.strength == 0) -1 else it.strength } ?: 0) { i ->
+             show(WindowStory.inspect(state, i), i.toString())
+         }
+         val text = column().apply { setPadding(dp(16), dp(7), dp(16), dp(if (speaking) 8 else 16)) }
+@@ -266,7 +282,7 @@ class WindowActivity : Activity() {
+         }
+         val panel = if (wide) column() else root
+         when {
+-            speaking -> conversation(text)
++            speaking -> conversation(text, echo)
+             sheet.isEmpty() -> dialogue(text)
+             sheet == "original" -> with(text) {
+                 put(line("WORLD   /   ПОДМЕНА", 15, 0xffff8890.toInt(), true))
+@@ -290,10 +306,10 @@ class WindowActivity : Activity() {
+             body.put(scroll)
+         }
+         root.put(body, FULL, 0, 1f)
+-        if (speaking) compose(panel)
++        if (speaking) compose(panel, echo)
+     }
+ 
+-    private fun conversation(box: LinearLayout) = with(box) {
++    private fun conversation(box: LinearLayout, echo: Echo?) = with(box) {
+         val who = actor
+         val accent = hue(who.id)
+         val beat = WindowStory.page(state)
+@@ -314,7 +330,7 @@ class WindowActivity : Activity() {
+             talk.busy -> talk.partial.ifEmpty { "Думает…" }
+             last != null -> last.exchange.answer
+             beat.speaker == who.name -> beat.text
+-            else -> "О чём хочешь поговорить?"
++            else -> beat.speaker + "  ·  " + beat.text
+         }
+         if (talk.busy || last != null) {
+             val question = if (talk.busy) talk.draft(state.id, who) else last!!.exchange.player
+@@ -324,13 +340,17 @@ class WindowActivity : Activity() {
+         val answer = line(response, 17)
+         put(answer)
+         if (talk.busy) live = answer
++        else if (echo != null && echo.action.isNotEmpty()) {
++            space(5)
++            put(line(echo.action, 14, if (echo.strength >= 2) 0xffffb3ac.toInt() else muted))
++        }
+         if (talk.error.isNotEmpty()) {
+             space()
+             put(line(talk.error, 14, GOLD))
+         }
+     }
+ 
+-    private fun compose(panel: LinearLayout) {
++    private fun compose(panel: LinearLayout, echo: Echo?) {
+         val who = actor
+         val ink = hue(who.id)
+         // The soft keyboard can leave only one row of space in landscape.
+@@ -383,7 +403,9 @@ class WindowActivity : Activity() {
+         } else {
+             val suggestions = row()
+             val n = talk.current(state.id).count { it.actor == who && it.node == state.node }
+-            val prompts = WindowDialogue.suggestions(state, who, n).toMutableList()
++            val prompts = if (echo?.strength == 0 && WindowStory.page(state).ending == null)
++                mutableListOf("Продолжим", "Давай поговорим о другом")
++            else WindowDialogue.suggestions(state, who, n).toMutableList()
+             if (EveningPlay.memory(this, state.id).isNotBlank()) {
+                 prompts.add(1, Evening.get(state.id).question)
+             }
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt b/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
+index 8ab40f9da677e7d9b4dd766af95c056996d1f582..40cbd3be97fe2f1ffe623c3fec4d5f2498403d91 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
+@@ -1,6 +1,6 @@
+ package games.afterbell.afterstory
+ 
+-internal const val WORLD_RULE = "Психологический хоррор SUDO. Из страха остаться одному герой пожелал, чтобы его всегда любили. WORLD подделывает согласие. У тебя своя воля. Не вознаграждай давление признаниями. Оставь место отказу и тишине."
++internal const val WORLD_RULE = "Психологический хоррор SUDO. Ты сама хотела его только для себя. Он пожелал вечной любви, и WORLD исполняет ваши желания буквально. Твоё чувство искреннее, присваивать другого страшно. Не сваливай всё на WORLD. Прими отказ, не дави, не выдавай подделку за согласие."
+ 
+ /** The conversation borrows the visible moment. Only the story controls advance it. */
+ internal object WindowDialogue {
+@@ -12,14 +12,10 @@ internal object WindowDialogue {
+         "all" to "в первом ряду актового зала"
+     )
+ 
+-    // The full chat assets also contain plot reveals. Use the first sentence and
+-    // speech directions, leaving discoveries to the current page and inspected spots.
++    // The second paragraph is the shared voice and motive. Keep private memories out of the hall.
+     private fun voice(actor: Route, persona: String): String {
+-        val paragraphs = persona.trim().replace("\r\n", "\n").split("\n\n")
+-        val intro = paragraphs.first().substringBefore('.').takeIf { it.startsWith("Ты " + actor.name) }
+-            ?: return "Ты ${actor.name}."
+-        val style = paragraphs.getOrNull(1).orEmpty().split(". ", limit = 3).take(2).joinToString(". ")
+-        return "$intro. $style".trim().trimEnd('.') + "."
++        val style = persona.trim().replace("\r\n", "\n").split("\n\n").getOrNull(1).orEmpty()
++        return "Ты " + actor.name + ". " + style
+     }
+ 
+     fun instruction(s: WindowState, actor: Route, persona: String, match: String?, lastChoice: String?): String =
+@@ -28,7 +24,7 @@ internal object WindowDialogue {
+             val page = WindowStory.page(s)
+             appendLine(voice(actor, persona))
+             appendLine(WORLD_RULE)
+-            appendLine("Спустя пять лет вы с другом встретились ${rooms.getValue(s.id)}. Вы рядом, говорите вживую. Сцена «${WindowStory.title(s.id)}».")
++            appendLine("Пять лет спустя, вы ${rooms.getValue(s.id)}. Вживую. «${WindowStory.title(s.id)}».")
+             if (s.id == "all") {
+                 appendLine("Здесь Мио, Аки, Рин, Юна и друг. Ты слышишь только общий разговор. Отвечай за себя, ты ${actor.name}.")
+             }
+@@ -36,18 +32,18 @@ internal object WindowDialogue {
+             val who = if (page.speaker == "Я") "С точки зрения друга" else page.speaker
+             appendLine("$who — ${page.text}")
+             for (i in 0..2) if (s.clues and (1 shl i) != 0) appendLine("Замечено — " + WindowStory.clue(s, i))
+-            if (!match.isNullOrBlank()) appendLine("Если речь зайдёт о шахматах, помни вашу партию. $match")
++            if (!match.isNullOrBlank()) appendLine("О шахматах. $match")
+             page.ending?.let { appendLine("Финал «$it» уже наступил. Можете обсудить его вместе.") }
+-            appendLine("Отвечай на «ты» по-русски от первого лица, коротко, без подписи.")
+-            append("Не выдавай скрытые улики и финалы. Не решай за других.")
++            appendLine("Ответь ему от первого лица на русском в 1–3 фразах, без подписи и ремарок.")
++            append("Не подсказывай развязку. Не решай за других.")
+         }
+ 
+     private val discoveries = mapOf(
+-        "mio" to listOf("Кто мог достать до стекла?", "Ты чувствуешь, как он шевелится?", "Что ты написала сегодня?"),
+-        "aki" to listOf("Почему свет меня опережает?", "Как давно мы так соединены?", "Кто подписал ручку?"),
+-        "rin" to listOf("Почему в стекле поезд не едет?", "Можно я помогу тебе отпустить фото?", "Обеих — это кого?"),
+-        "yuna" to listOf("Почему отражение рисует само?", "Кто приколол ласточку с той стороны?", "Куда делись обрезки плёнки?"),
+-        "all" to listOf("Как в зале оказались мои куртки?", "Откуда у нас одинаковые шрамы?", "Я уже пытался отменить заявку?"),
++        "mio" to listOf("Кто достал до окна шестого этажа?", "Что у тебя шевелится в косе?", "Зачем ты прячешь наши отказы?"),
++        "aki" to listOf("Откуда свет знает мой следующий удар?", "Кто протянул провод к моему карману?", "Что будет, если выбрать «Только Аки»?"),
++        "rin" to listOf("Почему поезд замер только в стекле?", "Твоя рука прилипла к снимку?", "Почему у обеих один и тот же пластырь?"),
++        "yuna" to listOf("Кто рисует спираль вместо меня?", "Откуда ласточка знает, как я дышу?", "Кто соскрёб наши голоса с плёнки?"),
++        "all" to listOf("Кто сидит в моих куртках?", "Эти звёздочки у нас от компостера?", "Я уже пытался отменить заявку?"),
+     )
+ 
+     fun askAbout(s: WindowState, spot: Int): String {
+@@ -58,77 +54,77 @@ internal object WindowDialogue {
+     // A question for the current line rather than a copy of the next story choice.
+     private val moments = mapOf(
+         "mio" to mapOf(
+-            "start" to "Что ты помнишь до провала?",
+-            "dates" to "Я сам поставил второй штамп?",
+-            "fine" to "Сколько раз ты шла до остановки?",
+-            "roof" to "Куда ты прячешь стул?",
+-            "note" to "Кто стёр одно слово?",
+-            "chair" to "А если я промолчу?",
+-            "invite" to "Ты можешь сказать это ещё раз?",
+-            "late" to "Ты слышишь голос с полки?",
+-            "street" to "Какой сегодня день?",
+-            "secret" to "Мне страшно ставить подпись. А тебе?",
+-            "bonus" to "У пятого моё лицо?"
++            "start" to "Ты ревнуешь меня к Рин?",
++            "dates" to "Почему краска и у меня под ногтем?",
++            "fine" to "Ты всё видела в 21:08?",
++            "roof" to "Что стало с Рин на фото класса?",
++            "note" to "Ты вычеркнула «хоть раз»?",
++            "chair" to "Я могу встать, если захочу?",
++            "invite" to "А если пойдём домой порознь?",
++            "late" to "Кто пытается разлепить нас?",
++            "street" to "Ты давно носила с собой второй зонт?",
++            "secret" to "На какой строчке ты в это поверила?",
++            "bonus" to "Что ты велела мальчику подписать?"
+         ),
+         "aki" to mapOf(
+-            "start" to "Как я раньше не заметил четвёртый?",
+-            "knock" to "Тебе больно от стука?",
+-            "quiet" to "Кто ещё в студии?",
+-            "sneeze" to "Где кончается запись?",
+-            "yard" to "Ты видишь себя напротив?",
+-            "signal" to "Что ты пыталась сказать?",
+-            "request" to "А кто там всё время хлопает?",
+-            "broadcast" to "Ты тоже видишь этот красный свет?",
+-            "stairs" to "Я могу просто послушать?",
+-            "secret" to "Зачем мы заглушали конец?",
+-            "bonus" to "Она выбралась из студии?"
++            "start" to "Ты всегда слушаешь мои шаги?",
++            "knock" to "Что ты сделала с её голосом?",
++            "quiet" to "Куда делся мой шарф?",
++            "sneeze" to "Ты оставила хоть одну паузу?",
++            "yard" to "Тебя слышно из каждого окна?",
++            "signal" to "А если тебе самой нужна тишина?",
++            "request" to "Мы можем забрать свои заявки?",
++            "broadcast" to "Ты ждёшь, что я скажу после чиха?",
++            "stairs" to "Я слышу город. А ты?",
++            "secret" to "Ты боялась четвёртого стука?",
++            "bonus" to "Аки, ты узнала голос Юны?"
+         ),
+         "rin" to mapOf(
+-            "start" to "Почему у тебя дрожат пальцы?",
+-            "hand" to "Ты по какую сторону бумаги?",
+-            "camera" to "Вагон сейчас тронется?",
+-            "heel" to "Если закрыть альбом, ты сможешь идти?",
+-            "strap" to "У тебя остался след на шее?",
+-            "caught" to "Ты помнишь все сорок раз?",
+-            "timer" to "А ты какую жизнь выбрала бы?",
+-            "home" to "Почему дверь заперта снаружи?",
+-            "now" to "Как далеко уехал поезд?",
+-            "secret" to "Что случится, если не нажать?",
+-            "bonus" to "Могу я оставить тебе ключ?"
++            "start" to "Ты видишь эту руку и без камеры?",
++            "hand" to "Почему тебя так пугает это кольцо?",
++            "camera" to "Кто из вас сейчас меня снимает?",
++            "heel" to "Если закрыть альбом, я смогу уйти?",
++            "strap" to "Что значат чёрточки на ремешке?",
++            "caught" to "Я всё ещё бегу на том снимке?",
++            "timer" to "А если я не хочу остаться на фото?",
++            "home" to "Кто держит нашу фотографию?",
++            "now" to "Тебе трудно было отпустить камеру?",
++            "secret" to "Нам обоим придётся нажать на спуск?",
++            "bonus" to "Когда ты вынула батарейку?"
+         ),
+         "yuna" to mapOf(
+-            "start" to "Мы сейчас в фильме?",
+-            "film" to "В каком дубле ты ушла?",
+-            "pin" to "А у меня на экране есть значок?",
+-            "camera" to "Ты тоже хотела это вырезать?",
+-            "loop" to "Сколько было попыток?",
++            "start" to "Сколько раз ты вырезала мой уход?",
++            "film" to "Сколько дверей ещё осталось?",
++            "pin" to "Ты помнишь первую ласточку?",
++            "camera" to "Ты оставила хоть один кадр с Аки?",
++            "loop" to "А если вернуть оба прощания?",
+             "door" to "Они всё ещё могут уйти?",
+-            "wait" to "Что ты видишь за краем кадра?",
++            "wait" to "Почему ты выбрала именно эти секунды?",
+             "sleep" to "Кто был в коробке до меня?",
+-            "walk" to "Ты сама решила, куда пойти?",
+-            "secret" to "На второй дорожке мой голос?",
++            "walk" to "Как думаешь, я обернусь?",
++            "secret" to "Кто первым попросился домой?",
+             "bonus" to "Ты тоже видишь людей за креслами?"
+         ),
+         "all" to mapOf(
+-            "start" to "Моя тень на месте?",
+-            "chair" to "У меня тоже так дрожат руки?",
++            "start" to "Каждая хотела оставить меня себе?",
++            "chair" to "В какую сторону ты тянешь мою тень?",
+             "crowd" to "А если написать вместо ответа?",
+-            "clock" to "Я помню лёд. Что было потом?",
+-            "school" to "Вы вообще можете отвернуться?",
++            "clock" to "Чего вы хотели в четыре десять?",
++            "school" to "Что было написано на твоём билете?",
+             "wave" to "Кто из нас первым поднял руку?",
+             "ticket" to "Можно узнать, где первая Юна?",
+             "summer" to "Вы правда смогли уйти?",
+-            "show" to "Юна, какой у тебя теперь номер?",
++            "show" to "Почему номер Юны так быстро меняется?",
+             "secret" to "Можно ничего не вписывать?",
+-            "bonus" to "Как нам отличить тебя от записи?"
++            "bonus" to "Кто в будке заговорил голосом Юны?"
+         )
+     )
+ 
+     private val personal = mapOf(
+-        "mio" to listOf("О чём ты хотела меня спросить?", "Как выглядит стёртый ответ?", "Кто открывает книгу ночью?", "Мне можно не отвечать сразу?"),
+-        "aki" to listOf("Как звучит твой голос без эфира?", "Что слышно в паузах?", "Помнишь наш условный стук?", "Зачем ты оставила микрофон?"),
+-        "rin" to listOf("Куда ты хотела уехать?", "Что останется за кадром?", "Какой снимок ты бы порвала?", "Тебе нужна помощь с камерой?"),
+-        "yuna" to listOf("Кто ещё в кинобудке?", "Когда закончится сеанс?", "Сколько лет этой плёнке?", "Как нам остановить проектор?")
++        "mio" to listOf("А ты оставила мне хоть один выходной?", "Что ты боишься прочесть в дневнике?", "Кто решает, сколько нам быть вместе?", "Можно я сам напишу ответ?"),
++        "aki" to listOf("Кого ты боишься услышать со мной?", "Ты слушаешь, даже когда я молчу?", "Как ты узнала меня по шагам?", "Скажи без микрофона, чего ты хочешь?"),
++        "rin" to listOf("Что ты чувствуешь, когда меня обнимают?", "Ты хранишь лица тех, кого вырезала?", "Какой наш снимок ты оставила бы себе?", "Давай постоим без камеры?"),
++        "yuna" to listOf("Тебе больно, когда я говорю «пока»?", "Мы хоть раз досмотрели до конца?", "Что бы ты оставила после титров?", "Ты помнишь нас без проектора?")
+     )
+ 
+     fun suggestions(s: WindowState, actor: Route, turn: Int): List<String> {
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowScene.kt b/app/src/main/java/games/afterbell/afterstory/WindowScene.kt
+index 2f5b91585f08506ca4f7230a2dceff68a19e24da..7bcd183f49bef0ab386afaa69fe06502e0ff2334 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowScene.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowScene.kt
+@@ -19,12 +19,21 @@ internal class WindowScene(
+     private val art: Gallery,
+     private val state: WindowState,
+     lead: Route = state.actor(),
++    pressure: Int = 0,
+     private val inspect: ((Int) -> Unit)? = null
+ ) : FrameLayout(context) {
+     private val density = resources.displayMetrics.density
+     private val cover = inspect == null
+     private val actor = lead.id
+     private val overwritten = state.originalTake != null
++    private val tension = when {
++        overwritten -> 3
++        WindowStory.page(state).ending != null -> 0
++        pressure < 0 -> 0
++        else -> max(pressure, if (state.node == "start" && state.clues == 0) 1 else 2)
++    }
++    private val lighting = RoomLighting(RoomLight.read(context), tension)
++    private val mirror = Path()
+     private val closeUp = overwritten && state.id in listOf("mio", "aki", "rin")
+     private val room = when {
+         closeUp -> state.id + "Fear"
+@@ -32,7 +41,7 @@ internal class WindowScene(
+         state.id == "yuna" -> "window"
+         else -> "window_" + state.id
+     }
+-    private val light = if (overwritten) 0x00ff253b else when (state.id) {
++    private val light = if (tension == 3) 0x00ff253b else when (state.id) {
+         "mio" -> 0x0052bdff
+         "aki" -> 0x00ff5797
+         "rin" -> 0x0010d8ad
+@@ -135,6 +144,9 @@ internal class WindowScene(
+             if (i == 0) loops.moveTo(x, y) else loops.lineTo(x, y)
+         }
+         measure.setPath(loops, false)
++        lighting.layout(w, h, centers[1].x, actorY + actorHeight * .24f)
++        mirror.rewind()
++        mirror.addOval(cx - radius, cy - radius, cx + radius, cy + radius, Path.Direction.CW)
+         glow = RadialGradient(cx, cy, radius * 1.43f, 0x80000000.toInt() or light, light, Shader.TileMode.CLAMP)
+         fade = if (cover) LinearGradient(0f, 0f, w * .69f, 0f,
+             intArrayOf(0xff081020.toInt(), 0xdd0a1429.toInt(), 0x00091221),
+@@ -146,8 +158,20 @@ internal class WindowScene(
+         if (radius <= 0f) return
+         val time = if (moving) SystemClock.uptimeMillis() else 0L
+         val phase = (time % 6200L) / 6200f
+-        art.paint(canvas, room, sky)
+-        canvas.drawColor(0x28030c28)
++        art.paint(canvas, room, sky, light = lighting.backdrop)
++        lighting.illuminate(canvas)
++        // The reflection looks back from the wrong pane. It steps closer when jealousy rises.
++        if (!cover && !overwritten && tension >= 2) {
++            val cx = centers[0].x
++            val cy = centers[0].y
++            val size = radius * (if (tension == 3) 4.65f else 3.4f)
++            canvas.save()
++            canvas.clipPath(mirror)
++            canvas.scale(-1f, 1f, cx, cy)
++            val dx = if (actor == "aki") size * .078f else 0f
++            art.actor(canvas, actor, cx - dx, cy - radius, size, lighting.reflection)
++            canvas.restore()
++        }
+         paint.color = Color.WHITE
+         paint.shader = glow
+         canvas.drawRect(sky, paint)
+@@ -177,7 +201,8 @@ internal class WindowScene(
+             canvas.drawCircle(x, y, density * (.55f + i % 4 * .28f), paint)
+         }
+         val actorX = centers[1].x - if (actor == "aki") actorHeight * .074f else 0f
+-        if (!closeUp) art.actor(canvas, actor, actorX, actorY, actorHeight)
++        if (!closeUp) art.actor(canvas, actor, actorX, actorY, actorHeight, lighting.subject)
++        lighting.shade(canvas)
+         if (overwritten) {
+             canvas.drawColor(0x39810012)
+             paint.color = 0x5204091a
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowStory.kt b/app/src/main/java/games/afterbell/afterstory/WindowStory.kt
+index 61910a09494c9cc43d256722287410d80912d82c..5da257aa4886739059c1a48cc424fe762619a98b 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowStory.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowStory.kt
+@@ -97,149 +97,149 @@ internal object WindowStory {
+ private fun library() = Chapter(
+     "Две субботы", "Книга",
+     listOf(
+-        "Стекло запотело снаружи. На шестом этаже кто-то пальцем вывел «НЕТ».",
+-        "У Мио в косе ластик. Он шевелится каждый раз, когда я хочу ей возразить.",
+-        "Под вторым переплётом — лист отказов. Все листы вырваны, кроме сегодняшнего."
++        "На стекле снаружи, на шестом этаже, пальцем выведено «У него были планы».",
++        "В косу Мио вплетён ластик. Он шевелится, когда я произношу чужое имя.",
++        "Из книги вырван лист отказов. Сегодняшний Мио сложила вчетверо и спрятала под корешок."
+     ),
+     "Вернуть лист отказов"
+ ) {
+-    say("start", "Мио", "Ты вернул книгу в субботу. И ещё раз в ту же субботу. В первый раз я сказала, что не люблю тебя. Второго раза я не помню.",
+-        "Сравнить две даты" to "dates", "Кто попросил повторить субботу?" to "fine")
+-    say("dates", "Я", "На обоих штампах моё имя. На втором ещё две буквы мелким шрифтом. «Да». Под ногтем у меня засохла синяя краска.",
+-        "Поднять глаза на Мио" to "roof", "Проверить поля учебника" to "note")
+-    say("fine", "Мио", "Ты. Я пока дошла до остановки, ты уже шесть раз отмотал день назад. Смотри, у меня подошва насквозь протёрлась.",
+-        "Перелистнуть до субботы" to "note", "Я только хотел ещё один шанс" to "roof")
+-    say("roof", "Мио", "Я каждый раз прячу стул, чтобы нам было негде сесть вдвоём. А когда возвращаюсь, ты на нём сидишь. Уже с цветами.",
+-        "Придвинуть второй стул" to "chair", "Спросить, чего хочет Мио" to "invite")
+-    say("note", "Я", "На полях мой детский почерк. «Пусть она однажды скажет да». Слово «однажды» стёрто до дырки. В дырке видно нас за этой партой.",
+-        "Сесть рядом" to "chair", "Дать Мио карандаш" to "invite")
+-    say("chair", "Мио", "Сейчас ты опять спросишь. Я успеваю сказать «н» и сразу чувствую у себя во рту твой карандаш. Грифелем наружу.",
+-        "Спрятать карандаш и переспросить" to "late", "Не задавать вопрос" to "street")
+-    say("invite", "Мио", "Я хочу домой. Ты ведь слышал? Повтори, пожалуйста, что я сказала. Пока буквы на доске не перестроились.",
+-        "«Ты хочешь остаться»" to "late", "«Ты хочешь домой»" to "street")
+-    end("late", "Продлено до утра", "Я", "Мио наконец произносит «да». Я обнимаю её и чувствую под пальцами корешок книги. На соседней полке кто-то тихонько просит продлить субботу.")
+-    end("street", "Один на двоих", "Мио", "Я дошла до остановки. Впервые идёт дождь. Зонт можешь забрать. Только пообещай, что не станешь возвращать этот день ради зонта.")
+-    say("secret", "Я", "На листе два места для подписи. «Я могу уйти». «Я могу пережить, что меня не выбрали». Под первым уже подписалась Мио.",
+-        "Подписаться под вторым" to "bonus")
+-    end("bonus", "Пятый стул", "Мио", "Посчитай стулья. Нас было четверо. Пятый появился, когда ты позволил мне уйти. На нём сидит тот, кто всё это время просил начать сначала.")
++    say("start", "Мио", "У тебя в субботу кино с Рин. Я поставила в твоём дневнике «Занято». Синим. Для нас с тобой я завела вторую субботу. В ней Рин нет.",
++        "Сравнить две субботы" to "dates", "Мио, я тебе дневник не давал" to "fine")
++    say("dates", "Я", "Под штампом проступает имя Рин. Звоню ей. «В кино? Мы с тобой пять лет не виделись». Под ногтем у меня тоже синяя краска.",
++        "Куда делся стул Рин?" to "roof", "Перевернуть страницу" to "note")
++    say("fine", "Мио", "Я выучила твой почерк по открытке. За шесть вечеров. За пять, извини. Шестой я провела у твоей двери. Ты вернулся с ней в 21:08.",
++        "Что ещё ты написала за меня?" to "note", "Чей это пустой стол?" to "roof")
++    say("roof", "Мио", "Я убрала стул Рин, чтобы ты сел со мной. Утром её парта исчезла из класса. Я до обеда радовалась. Потом увидела фотографию класса.",
++        "Сесть рядом с Мио" to "chair", "Спросить, чего она сейчас хочет" to "invite")
++    say("note", "Я", "На полях моим детским почерком выведено «Пусть Мио хоть раз скажет мне да». Я помню, как загадывал это. Слова «хоть раз» зачёркнуты синим.",
++        "Подвинуть стул к её парте" to "chair", "Отдать Мио карандаш" to "invite")
++    say("chair", "Мио", "Вот так. Теперь я могу держать тебя за руку. Можешь перестать смотреть на часы. Я продлеваю тебя каждый раз, когда ты встаёшь.",
++        "Продлить и Мио" to "late", "Стереть оба имени и встать" to "street")
++    say("invite", "Мио", "Я хочу домой. Раньше я любила, как ты меня провожаешь. А сейчас всякий раз, когда я беру тебя под руку, мы опять в библиотеке.",
++        "Написать за неё «Я останусь»" to "late", "Выйти по одному" to "street")
++    end("late", "Продлено до утра", "Я", "Мио ставит нас рядом на полку. Я вижу её имя на соседнем корешке. Ночью в библиотеке кто-то плачет и пытается разлепить наши страницы.")
++    end("street", "Один на двоих", "Мио", "Один зонт на двоих. Какая удобная была отговорка. Я купила второй. Ой, у тебя телефон звонит. Скажи Рин, что вы ещё успеете на вечерний.")
++    say("secret", "Я", "На листе два раза написано «Я могу уйти». За нас обоих расписалась Мио. На обороте мелко, без единой помарки, она сто раз вывела «Я это переживу».",
++        "Поставить собственную подпись" to "bonus")
++    end("bonus", "Пятый стул", "Мио", "Четыре стула. Пять. На пятом мальчик в твоей школьной форме. Я учила его писать твоё имя. Он сейчас покажет, как я просила его подписать пустой лист.")
+ }
+ 
+ private fun studio() = Chapter(
+     "Четвёртый стук", "Радио",
+     listOf(
+         "Спираль мигает в такт моему пульсу. На один удар раньше.",
+-        "У Аки под воротником красный провод. Другой конец у меня в кармане.",
+-        "У ручки громкости два положения. «Тише» и «Согласна»."
++        "Из-под воротника Аки тянется красный провод. Другой конец у меня в кармане.",
++        "На ручке громкости две метки от руки. «Тише» и «Только Аки»."
+     ),
+     "Разомкнуть цепь"
+ ) {
+-    say("start", "Аки", "Два коротких, один длинный. Это наш стук. А четвёртый слышишь? Так я прошу выключить эфир. Уже пятый год.",
+-        "Ответить нашим стуком" to "knock", "Убрать руки от микрофона" to "quiet")
+-    say("knock", "Я", "Стучу по столу. На втором ударе у Аки дёргается подбородок. На третьем она говорит «люблю». Четвёртый раз стукнуть страшно.",
+-        "Проверить микрофон" to "sneeze", "Открыть окно во двор" to "yard")
+-    say("quiet", "Аки", "Отлично. Тишина. А теперь посмотри на стрелку. Кто-то подаёт заявку с твоего места. Название песни — моя фамилия.",
+-        "Послушать двор" to "yard", "Заглянуть под пульт" to "sneeze")
+-    say("sneeze", "Аки", "Под пультом магнитофон. Я один раз чихнула на записи. Вслушайся. Чих, «я люблю тебя», чих, «я люблю тебя». Удобно придумал, да?",
+-        "Прочитать мою заявку" to "request", "Найти живой голос" to "signal")
+-    say("yard", "Я", "В каждой квартире по радиоточке. Оттуда доносится моё «скажи ещё раз». В доме напротив Аки заклеивает рот пластырем. Голос не меняется.",
+-        "Позвать настоящую Аки" to "signal", "Взять лист заявок" to "request")
+-    say("signal", "Аки", "Я здесь. Давай так. Сейчас я скажу то, что ты меньше всего хочешь услышать. Если прозвучит что-нибудь милое, значит, я не успела.",
+-        "Прибавить громкость" to "broadcast", "Выдернуть шнур" to "stairs")
+-    say("request", "Аки", "«Пока не поверю». Без даты окончания. Твоя подпись. А мне когда в туалет, а? Извини. Я уже забыла, как шутить без аплодисментов.",
+-        "Продлить заявку" to "broadcast", "Порвать лист" to "stairs")
+-    end("broadcast", "Прямой эфир", "Я", "Наконец верю. Индикатор «ЭФИР» гаснет у Аки и загорается у меня под языком. В соседнем доме девочка просит папу ещё раз сказать, что он её любит.")
+-    end("stairs", "Без записи", "Я", "Аки на лестнице долго кашляет. Потом говорит, что злится на меня. В первый раз за вечер я не знаю заранее, чем закончится фраза.")
+-    say("secret", "Аки", "Стой. Не режь красный. Вытяни из кармана штекер. Видишь, там бирка «аплодисменты»? Давай хоть раз дослушаем, что под ними.",
++    say("start", "Аки", "Два коротких, один длинный. Узнала твои шаги ещё у подъезда. А четвёртый стук чей? Ты же обещал, что придёшь один. Секунду, я её убавлю.",
++        "Простучать наш пароль" to "knock", "Я вообще один пришёл" to "quiet")
++    say("knock", "Я", "Из динамика доносится «Ты забыл свой…». Аки двигает ползунок. Женский голос срывается на знакомый смешок. «Люблю тебя!» Аки беззвучно шевелит губами.",
++        "Проверить микрофон" to "sneeze", "Распахнуть окно во двор" to "yard")
++    say("quiet", "Аки", "Ха. Это я. Пять лет назад я бежала за тобой с твоим шарфом. Слушай, я и тогда так счастливо смеялась, когда ты оборачивался?",
++        "Окликнуть её во дворе" to "yard", "Заглянуть под пульт" to "sneeze")
++    say("sneeze", "Аки", "В эфире твоя Аки! Чих, «люблю», чих, «люблю». Пять лет вклеивала это в каждую паузу. Вдруг кто-нибудь успеет сказать тебе первым.",
++        "Взять лист заявок" to "request", "Дать Аки договорить" to "signal")
++    say("yard", "Я", "Во дворе кто-то зовёт ребёнка ужинать. Из каждого окна вместо его имени звучит моё. Напротив, приложив к губам варежки, кричит Аки.",
++        "Послушать, что она кричит" to "signal", "Проверить заявки слушателей" to "request")
++    say("signal", "Аки", "«Погромче!» Вот что я орала. Хотела, чтоб ты обернулся. А теперь я тут шепчу, что устала, и слышу, как весь двор мне хлопает.",
++        "Прибавить громкость" to "broadcast", "Выключить эфир" to "stairs")
++    say("request", "Аки", "Заявка первая, моя. «Пусть слышит только меня». Вторая, твоя. «Пусть повторяет, пока не поверю». Слушатель, ты там как? Ещё не веришь?",
++        "Ещё разок, и поверю" to "broadcast", "Снять обе заявки" to "stairs")
++    end("broadcast", "Прямой эфир", "Я", "Аки снимает наушники. Красная лампа гаснет. Я хочу спросить, где мой шарф. Из горла вылетает её чих. Она прижимается ухом к моей шее и ждёт.")
++    end("stairs", "Без записи", "Я", "На лестнице Аки просит постоять с ней ещё минуту. Я качаю головой. Она чертыхается. Между моими шагами потихоньку проступают другие звуки города.")
++    say("secret", "Аки", "В кармане на штекере бирка «аплодисменты». Я их добавила, чтоб никто не слышал четвёртый стук. Вынь его. Ужасно хочу знать, кто там всё ещё хлопает.",
+         "Вынуть штекер" to "bonus")
+-    end("bonus", "Сторона Б", "Юна", "Это я, Юна. Весь зал пустой. Я хлопала одна, чтобы ты не слышал, как она колотит изнутри по стеклу. Сейчас открою.")
++    end("bonus", "Сторона Б", "Юна", "Аки? Слава богу. Я уже ладоней не чувствую. Ты сказала хлопать, пока он не уйдёт. А он как до двери доходит, оглядывается на твой голос и садится.")
+ }
+ 
+ private fun photograph() = Chapter(
+     "Кадр 04", "Снимок",
+     listOf(
+-        "В отражении поезд стоит. За окном уже прошли три вагона.",
++        "В стекле поезд всё ещё стоит. За окном уже прошли три вагона.",
+         "Рин держит снимок за край. Бумага крепко держит её за палец.",
+-        "На обороте «04». В зеркале вместо цифр — «оставить обеих»."
++        "Кадр 04. На обороте две Рин. На руке у обеих мой клетчатый пластырь."
+     ),
+     "Разделить слипшиеся снимки"
+ ) {
+-    say("start", "Рин", "Я просила удалить кадр, где мы вместе. Ты сказал, что хочешь сохранить меня такой, какой любишь. А теперь посчитай руки у меня на плечах.",
+-        "Посчитать руки" to "hand", "Опустить камеру" to "camera")
+-    say("hand", "Рин", "Три. Две твои. Третья моя. Я с обратной стороны уже полчаса пытаюсь отцепить тебя от себя.",
+-        "Повернуть снимок" to "heel", "Потянуть за ремешок" to "strap")
+-    say("camera", "Я", "Убираю камеру. Рин в кадре остаётся стоять на перроне. Настоящая уже села в вагон. На шее у обеих один ремешок.",
+-        "Ослабить ремешок" to "strap", "Посмотреть под ноги" to "heel")
+-    say("heel", "Рин", "Видишь следы? Я уходила отсюда в дождь. Все следы ведут назад. Ты так часто листал альбом в обратную сторону, что я разучилась идти вперёд.",
+-        "Вернуть её на перрон" to "caught", "Дать ей десять секунд" to "timer")
+-    say("strap", "Я", "На ремешке завязан узел. Я помню, как загадывал желание, когда затягивал его. «Пусть хоть кто-нибудь по мне скучает».",
+-        "Затянуть покрепче" to "caught", "Развязать узел" to "timer")
+-    say("caught", "Рин", "Каждый раз, когда ты смотришь на этот снимок, я снова опаздываю на поезд. Ты сегодня открывал его сорок раз. Я сорок раз бежала.",
+-        "Оставить снимок себе" to "home", "Отдать ей негатив" to "now")
+-    say("timer", "Рин", "Я поставила таймер. Через десять секунд здесь останется та Рин, которую ты захочешь видеть. Вторая узнает об этом сразу.",
+-        "Оставить ту, что улыбается" to "home", "Закрыть объектив ладонью" to "now")
+-    end("home", "За краем кадра", "Я", "Рин едет со мной домой. Вся дорога занимает один кадр. Под дверью ванной темнеет полоска. Кто-то с той стороны проявляет нас в тазу.")
+-    end("now", "Десять секунд", "Рин", "Десять. Я в вагоне. Ты на перроне. Смотри, я отхожу от окна. Пожалуйста, не увеличивай.")
+-    say("secret", "Я", "Снимки расходятся с тихим вздохом. На пятом кадре Рин стоит одна в пустой комнате. В двери с моей стороны вместо ручки спусковая кнопка.",
+-        "Отойти от двери" to "bonus")
+-    end("bonus", "Кадр 05", "Рин", "Спасибо. Тут есть ручка изнутри. Когда захочу увидеться, я сама её поверну. Слышишь? Это я проверяю, что она работает.")
++    say("start", "Рин", "Стой ровно. Я всех убрала с фотографии, чтобы мы наконец остались вдвоём. А теперь сними с плеча её руку. Да, в жизни.",
++        "Посчитать руки на моих плечах" to "hand", "Опустить камеру" to "camera")
++    say("hand", "Рин", "Три. Вот моя, с пластырем. Эта — Мио. А вот эту я вчера весь вечер увеличивала. У неё кольцо. Ты когда успел?",
++        "Посмотреть на следы у вагона" to "heel", "Потянуть за ремешок" to "strap")
++    say("camera", "Я", "Рин в вагоне опускает камеру. Рин на перроне продолжает снимать. У обеих на шее один ремешок. Я держу его за середину.",
++        "Нащупать узел" to "strap", "Посмотреть под ноги" to "heel")
++    say("heel", "Рин", "Вот твои следы, от вагона ко мне. Видишь, носки в другую сторону? Когда ты идёшь к кому-то ещё, я листаю альбом с конца. Ты так смешно пятишься.",
++        "Отмотать и её шаги" to "caught", "Попросить её убрать камеру" to "timer")
++    say("strap", "Я", "Узел мой. Я завязал его на выпускном и загадал, чтобы по мне хоть кто-нибудь скучал. Рин аккуратно вышила рядом сорок коротких чёрточек.",
++        "Потянуть Рин к себе" to "caught", "Развязать узел" to "timer")
++    say("caught", "Рин", "Сорок раз я открывала сегодня этот снимок. Сорок раз ты бежал ко мне. В последний раз даже когда я закрыла альбом, ты всё ещё бежал.",
++        "Вклеить нас рядом" to "home", "Вынуть плёнку" to "now")
++    say("timer", "Рин", "Десять секунд до вспышки. Если успеешь встать рядом, мы так и останемся вдвоём. Я уже обрезала края. Туда даже чья-то рука не поместится.",
++        "Встать рядом с ней" to "home", "Закрыть объектив ладонью" to "now")
++    end("home", "За краем кадра", "Я", "Нас ровно двое. Рин пересчитывает руки. Четыре. Тогда кто держит снаружи нашу фотографию? В углу медленно загибается бумага.")
++    end("now", "Десять секунд", "Рин", "Десять. Я в вагоне. Ты на перроне. К тебе кто-то бежит. У меня рука уже на затворе… Вот, смотри. Я машу тебе обеими.")
++    say("secret", "Я", "Между снимками прятался пятый. За стеклянной дверью Рин с фотоаппаратом. На месте дверной ручки с моей стороны спусковая кнопка. С её стороны тоже.",
++        "Предложить ей отойти вместе" to "bonus")
++    end("bonus", "Кадр 05", "Рин", "Давай на счёт три. Раз. Два… Уже открыто. А я так боялась, что ты нажмёшь. Даже батарейку у тебя вынула. А ты мне зачем мою протягиваешь?")
+ }
+ 
+ private fun booth() = Chapter(
+     "После титров", "Катушка",
+     listOf(
+-        "Спираль на стекле крутится. В отражении её рисует мой палец. Руки у меня в карманах.",
+-        "Ласточка проколола воротник изнутри. Юна дышит, и жестяные крылья медленно расходятся.",
+-        "Склейка тёплая. На каждом стыке плёнки вырезано одно короткое слово. По губам Юны читаю «нет»."
++        "В стекле я рисую синюю спираль на окне. Обе руки у меня в карманах.",
++        "Ласточка проколола воротник Юны изнутри. Жестяные крылья открываются в такт моему дыханию.",
++        "Обрезки плёнки ещё тёплые. На одном мы с Юной одновременно открываем рот. Кто-то выскреб звук ногтем."
+     ),
+     "Вернуть вырезанные кадры"
+ ) {
+-    say("start", "Юна", "Махни ещё раз. Ой. Я же лампу не включила. Тогда почему на стене ты уже машешь? И почему ты там запер дверь?",
+-        "Запустить кинопроектор" to "film", "Посмотреть на её ласточку" to "pin")
+-    say("film", "Я", "На экране я держу дверь для Юны. Она проходит мимо меня. Щёлкает склейка. На этот раз она останавливается и целует меня в щёку.",
+-        "Кто это смонтировал?" to "camera", "Посмотреть ещё раз" to "loop")
+-    say("pin", "Юна", "Ты сделал её из крышки от лимонада. На каждом новом дубле у неё на хвосте ещё одна вмятина. Я уже не могу сосчитать.",
+-        "Спросить про первый дубль" to "camera", "Перемотать к началу" to "loop")
+-    say("camera", "Юна", "Ты сказал, что тебе нужен один хороший вечер. Я вырезала, как ушла, как ты ждал и как перестал ждать. На столе теперь пять лет обрезков.",
+-        "Приоткрыть дверь" to "door", "Кто всё это время ждал?" to "wait")
+-    say("loop", "Юна", "Видишь синий круг? Раньше это значило, что после титров будет ещё кусочек. Теперь он означает, что у меня опять не получилось тебя полюбить.",
+-        "Открыть дверь будки" to "door", "А если перестать ждать?" to "wait")
++    say("start", "Юна", "Махни ещё раз! Ой, ты же прощался. Я вырезала, как ты уходишь. Смотри, лампа уже погасла, а ты всё стоишь у меня на стене и машешь.",
++        "Включить проектор" to "film", "Посмотреть на её ласточку" to "pin")
++    say("film", "Я", "На экране я держу дверь для Юны. Она целует меня в щёку. При каждом поцелуе на стене за моей спиной становится на одну дверь меньше.",
++        "Кто это смонтировал?" to "camera", "Попросить повторить поцелуй" to "loop")
++    say("pin", "Юна", "Ты сделал её из крышки от лимонада. Я загибала хвостик каждый раз, когда мне хотелось сказать, что я тебя люблю. У меня дома целая стая.",
++        "А когда ты сказала впервые?" to "camera", "Перемотать к началу" to "loop")
++    say("camera", "Юна", "На выпускном. Ты сказал «спасибо» и побежал за Аки. Я вырезала Аки, лестницу, весь первый этаж. Ты всё равно побежал. Прямо по воздуху.",
++        "Проверить дверь кинобудки" to "door", "Спросить, сколько она ждала" to "wait")
++    say("loop", "Юна", "Синий круг раньше означал, что после титров есть ещё кусочек. Теперь я клею его поверх твоего «я пойду». Ой… Ты зачем отрезал и моё?",
++        "Открыть дверь" to "door", "Я просто хотел, чтобы меня ждали" to "wait")
+     say("door", "Я", "В коридоре до самой лестницы стоят копии меня. Все терпеливо держат дверь. У каждого на щеке след от губ. На рукаве у первого плесень.",
+-        "Встать в конец очереди" to "sleep", "Отпустить дверь" to "walk")
+-    say("wait", "Юна", "Мы оба ждали, кто первым скажет «хватит». Ты боялся остаться один. А я боялась, что, если выйду из кадра, дальше меня вообще нигде нет.",
+-        "Снять ещё один дубль" to "sleep", "Выключить камеру и отпустить её" to "walk")
+-    end("sleep", "Тихий сеанс", "Юна", "Вот теперь идеально. Я положу твой любимый вечер в коробку. Только не стучи оттуда, ладно? У меня ещё полный коридор зрителей.")
+-    end("walk", "Снаружи", "Я", "Юна уходит. На стене я по привычке продолжаю держать дверь. За поворотом она ругается, что пропустила автобус. Этой реплики в фильме нет.")
+-    say("secret", "Юна", "Ой. Я думала, мы выбросили одно моё «нет». А тут целая дорожка. Слышишь второй голос? Похоже, я тоже кое-что заставляла тебя говорить.",
++        "Занять своё место в очереди" to "sleep", "Отпустить дверь" to "walk")
++    say("wait", "Юна", "Пять лет. Знаешь мой любимый момент? Ты ещё за поворотом, а я уже слышу шаги. Я как-то целое лето прокручивала эти две секунды.",
++        "Остаться на повторный показ" to "sleep", "Закончить сеанс и попрощаться" to "walk")
++    end("sleep", "Тихий сеанс", "Юна", "Спи. Я проделала в коробке дырочки для воздуха. Ой, не стучи. Остальные услышат. Я ведь каждому сказала, что он у меня единственный.")
++    end("walk", "Снаружи", "Я", "Юна выпускает плёнку из рук. Мы расходимся у остановки. За спиной она тихонько просит меня обернуться. Впервые у меня есть время решить.")
++    say("secret", "Юна", "По губам у тебя «нет». А на второй дорожке… Ой. Я так долго собирала все пять лет в один хороший вечер, что забыла, кто первым попросился домой.",
+         "Включить обе дорожки" to "bonus")
+-    end("bonus", "Премьера", "Я", "Мы оба говорим «нет». В зале впервые за пять лет зажигается свет. За каждым пустым креслом стоит человек, которому я когда-то хотел понравиться.")
++    end("bonus", "Премьера", "Я", "Мы оба говорим «нет». В зале зажигается свет. За каждым пустым креслом стоит человек, которому я когда-то хотел понравиться. Все смотрят на дверь.")
+ }
+ 
+ private fun reunion() = Chapter(
+     "Пятый билет", "Билет",
+     listOf(
+-        "За стеклом пустой зал. На каждом кресле висит моя куртка. В рукавах что-то шевелится.",
+-        "Юна держит компостер. У него вместо зубчика звезда. Такой же шрам под большим пальцем у каждого из нас.",
++        "За стеклом пустой зал. На каждом кресле висит моя куртка. Из всех рукавов торчат кончики пальцев.",
++        "Юна сжимает компостер. У него вместо зубчика звезда. Такой же шрам под большим пальцем у каждого из нас.",
+         "Под четвёртым билетом прилип пятый. «Заявитель. Право отмены». На сгибе кровь из моего разбитого в детстве носа."
+     ),
+     "Отменить первую заявку"
+ ) {
+-    say("start", "Юна", "Нас пятеро. Почему четыре тени? Подожди, давай по очереди. Кто из вас помнит хоть один случай, когда не хотел быть со мной?",
+-        "Поставить пустой стул под лампу" to "chair", "Попросить всех ответить хором" to "crowd")
+-    say("chair", "Я", "Стул отбрасывает пятую тень. Она долго роется в карманах, вынимает бумажку и разглаживает её прямо на полу. Узнаю свой почерк.",
++    say("start", "Юна", "Нас пятеро, а теней четыре. Ой. Девочки, вы тоже просили себе его целиком? Я думала, он хоть по воскресеньям будет только мой.",
++        "Подвинуть пустой стул под лампу" to "chair", "Спросить всех, кто меня любит" to "crowd")
++    say("chair", "Я", "У стула появляется моя тень. На полу четыре ладони тянут её в разные стороны. У ног лежит бумажка. На ней мой детский почерк.",
+         "Прочесть дату на бумажке" to "clock", "Посмотреть в окно школы" to "school")
+-    say("crowd", "Аки", "Я тебя люблю. Я тебя люблю. Я тебя… Так, стоп. Дай мне сказать какую-нибудь гадость. Я тебя люблю. Слышишь? У меня даже голос теперь твой.",
++    say("crowd", "Аки", "Я тебя люблю. Я тебя люблю. Я тебя… Так, стоп. Дай я хоть что-нибудь другое скажу. Я тебя люблю. Слышишь? У меня даже голос теперь твой.",
+         "Когда это началось?" to "clock", "Заглянуть в зал напротив" to "school")
+-    say("clock", "Мио", "В четыре десять ты сидел на лестнице с разбитым носом. Я принесла лёд. Ты сказал, что хочешь, чтобы хоть раз тебя любили все. Школа услышала.",
++    say("clock", "Мио", "Четыре десять. Ты сидел на лестнице с разбитым носом и просил, чтобы тебя всегда любили. А мы четверо уже стояли у окошка WORLD. Я была первая.",
+         "Помахать себе на лестнице" to "wave", "Попросить Юну показать билет" to "ticket")
+-    say("school", "Рин", "Вон тот мальчик с ватой у носа. Я сняла его за секунду до того, как WORLD исполнил желание. Потом на всех снимках мы смотрим только на него.",
++    say("school", "Рин", "Вон ты, с ватой у носа. За секунду до твоего желания я сняла нас у кассы. У каждой билет на двоих. Спутник у всех один. Приблизить?",
+         "Позвать мальчика" to "wave", "Найти его билет" to "ticket")
+     say("wave", "Я", "Мальчик поднимает руку. Все девочки поднимают руки. Он трёт глаз. У всех четверых по щеке проходит длинный красный след.",
+-        "Сесть рядом с ним, не загадывая желаний" to "summer", "Попросить его загадать ещё раз" to "show")
+-    say("ticket", "Юна", "На билете твоя просьба. Ой, сзади ещё строчка мелким шрифтом. «Если человек разлюбит заявителя, заменить человека». У меня уже номер тридцать два.",
++        "Сесть рядом, ничего не загадывая" to "summer", "Попросить его загадать ещё раз" to "show")
++    say("ticket", "Юна", "Ой. Я думала, тридцать два — это номер кресла. Переверни билет. «Если человек разлюбит заявителя, заменить человека».",
+         "Разорвать билет" to "summer", "Оставить всё как есть" to "show")
+-    end("summer", "Длинной дорогой", "Я", "Мальчик ревёт, и я не знаю, как его утешить. Аки уходит на автобус. Мио садится рядом. Через минуту встаёт и уходит тоже. Я остаюсь. Школа молчит.")
++    end("summer", "Длинной дорогой", "Я", "Мальчик ревёт. Я сажусь рядом. Аки уходит на автобус. Мио оставляет нам лёд. На лестнице я впервые вижу, что у моей тени оттопыривается ухо.")
+     end("show", "Пять теней", "Я", "Четыре голоса шепчут, как сильно меня любят. На экране меняется номер Юны. Потом ещё раз. Потом так быстро, что цифры превращаются в белый квадрат.")
+-    say("secret", "Я", "WORLD возвращает мою заявку. Первые четыре слова — «Я хочу, чтобы меня». Дальше вместо букв ровные дырочки от компостера. Под строкой мигает пустое поле.",
++    say("secret", "Я", "WORLD возвращает заявку. «Я хочу, чтобы меня». Дальше вместо букв ровные дырочки от компостера. Четыре руки тянутся к моей ручке.",
+         "Оставить поле пустым" to "bonus")
+     end("bonus", "До завтра", "Юна", "Я не знаю, приду ли завтра. Слышишь? Я правда не знаю. …Тише. Из пустой будки кто-то моим голосом уже пообещал, что приду.")
+ }
+@@ -247,7 +247,7 @@ private fun reunion() = Chapter(
+ /** The unedited take survives only in endings where WORLD overwrote an answer. */
+ internal val WindowState.originalTake: String?
+     get() = when (node) {
+-        "late" -> "Мио · Нет. Я хочу домой. Ты же сам обещал, что в эту субботу мы вернём книги."
++        "late" -> "Я · Мио, я не просил продлевать. Сегодня я встречаюсь с Рин. Ты же сама мне посоветовала этот фильм."
+         "broadcast" -> "Аки · Выключи микрофон. Я слышу, как он берёт воздух за меня."
+         "home" -> "Рин · Я уже села в поезд. Кто там теперь стоит с тобой на перроне?"
+         "sleep" -> "Я · Юна, я передумал. Открой коробку. Я хочу выйти."
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt b/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
+index f9c9cb8e3bc9c752d4c35c190f2d8705d52e2c0d..03ee61b0ae99de35e80bb649110ac3c714ba83eb 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
+@@ -57,6 +57,16 @@ internal class WindowTalk(
+         return log(room).filter { it.run == run }
+     }
+ 
++    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String): Echo =
++        Attachment.read(actor.id, turns.filter { it.actor == actor }.map { it.exchange }, text,
++            WindowStory.page(s).ending != null)
++
++    fun echo(s: WindowState, actor: Route): Echo? {
++        val turns = current(s.id)
++        val last = turns.lastOrNull()?.takeIf { it.node == s.node && it.actor == actor } ?: return null
++        return mood(s, actor, turns.dropLast(1), last.exchange.player)
++    }
++
+     fun newRun(room: String) {
+         memory.edit().putInt("run.$room", runNumber(room) + 1).apply()
+     }
+@@ -99,7 +109,9 @@ internal class WindowTalk(
+             render()
+             return
+         }
+-        val previous = recentTurns(current(s.id).map { turn ->
++        val turns = current(s.id)
++        val echo = mood(s, actor, turns, message)
++        val previous = recentTurns(turns.map { turn ->
+             val old = turn.exchange
+             if (s.id == "all") old.copy(answer = turn.actor.name + " — " + old.answer) else old
+         })
+@@ -110,7 +122,8 @@ internal class WindowTalk(
+             try {
+                 val persona = context.assets.open("afterstory/" + actor.id + ".txt").bufferedReader().use { it.readText() }
+                 val match = if (s.id == "all") null else Crossroads.match(context, actor.id)
+-                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice) + EveningPlay.memory(context, s.id)
++                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice) +
++                    EveningPlay.memory(context, s.id) + "\n" + RoomLight.read(context).direction + echo.instruction()
+                 val answer = local.reply(previous, message, instruction) { part ->
+                     scope.launch {
+                         if (request === owner) {
+diff --git a/app/src/main/java/games/afterbell/sudo/Artwork.kt b/app/src/main/java/games/afterbell/sudo/Artwork.kt
+index 83d6ca10f7c374a9b2ceb0bae19d9e9f0d4d5064..c5abe24341a764ac0dc93cfe8d7d7d655d8a849f 100644
+--- a/app/src/main/java/games/afterbell/sudo/Artwork.kt
++++ b/app/src/main/java/games/afterbell/sudo/Artwork.kt
+@@ -35,7 +35,7 @@ class Gallery(private val ctx:Context){
+     private fun bitmap(name:String):Bitmap=cache.get(name)?:ctx.assets.open("sudo/art/"+name+".png").use {
+         BitmapFactory.decodeStream(it)!!.also { bmp-> cache.put(name,bmp) }
+     }
+-    fun paint(canvas:Canvas,room:String,box:RectF,focus:Float=.5f) {
++    fun paint(canvas:Canvas,room:String,box:RectF,focus:Float=.5f, light: Paint = brush) {
+         val key=sheets.entries.firstOrNull { room in it.value }?.key
+         val bmp=bitmap(key ?: if(room=="window") "window" else "cover")
+         val n=if(key==null)0 else sheets.getValue(key).indexOf(room)
+@@ -46,15 +46,15 @@ class Gallery(private val ctx:Context){
+         val ch=(box.height()/scale).roundToInt()
+         val x=(w*focus-cw/2).roundToInt().coerceIn(2,w-2-cw)+(n%2)*w
+         val y=(h-ch)/2+(n/2)*h
+-        canvas.drawBitmap(bmp,Rect(x,y,x+cw,y+ch),box,brush)
++        canvas.drawBitmap(bmp,Rect(x,y,x+cw,y+ch),box,light)
+     }
+-    fun actor(canvas:Canvas,id:String,x:Float,top:Float,height:Float) {
++    fun actor(canvas:Canvas,id:String,x:Float,top:Float,height:Float, light: Paint = brush) {
+         val solo=id=="rin" || id=="yuna"
+         val bmp=bitmap(if(solo) id else "girls")
+         val w=if(solo)bmp.width else bmp.width/2
+         val start=if(id=="aki")w else 0
+         val width=w*height/bmp.height
+-        canvas.drawBitmap(bmp,Rect(start,0,start+w,bmp.height),RectF(x-width/2,top,x+width/2,top+height),brush)
++        canvas.drawBitmap(bmp,Rect(start,0,start+w,bmp.height),RectF(x-width/2,top,x+width/2,top+height),light)
+     }
+ }
+ class Artwork(ctx:Context,val gallery:Gallery):View(ctx) {
+diff --git a/from-source.sh b/from-source.sh
+index 9c445d1b0aa1784d60674489883e5e70d042a7aa..5068c4a38c4b96cbab43a5908a7ce6eac743e31e 100755
+--- a/from-source.sh
++++ b/from-source.sh
+@@ -63,5 +63,5 @@ elif [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
+ fi
+ gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
+ bash sign.sh
+-python3 check.py "${APK_DIR:-$PWD}/$name-1.30.0.apk"
++python3 check.py "${APK_DIR:-$PWD}/$name-1.31.0.apk"
+ 
+diff --git a/sign.sh b/sign.sh
+index 34fd3138c85a051dc752cedb691663890376636f..e7063dfdadfce48217d5cf6a9093a25166e37d24 100755
+--- a/sign.sh
++++ b/sign.sh
+@@ -31,7 +31,7 @@ if [ ! -e "$ks" ]; then
+     openssl rand -hex 21 > "$pass"
+     keytool -genkeypair -keystore "$ks" -alias "$key" -keyalg RSA -keysize 3072 -validity 10000 -storepass:file "$pass" -keypass:file "$pass" -dname "CN=$name" -storetype PKCS12
+ fi
+-out="${APK_DIR:-$PWD}/$name-1.30.0.apk"
++out="${APK_DIR:-$PWD}/$name-1.31.0.apk"
+ if [ "$#" -gt 0 ];then out="$RF/check.apk";fi
+ zipalign -P 16 -f 4 "${APP_BUILD:-$W/app/build}/outputs/apk/release/app-release-unsigned.apk" "$RF/aligned.apk"
+ python3 pack.py "$RF/aligned.apk" "$IN/cat-games/Talking-Yulik-1.5.dex.zip" "${PHOTO_PACK:-$W/offline/assets/photos.pack}" "$@"
+diff --git a/tests/AfterStoryTest.kt b/tests/AfterStoryTest.kt
+index e3b3e81136b68983cd274c042178e3e46ff5168a..64543a54cd596ed5956fbfc5496ada47e3b09521 100644
+--- a/tests/AfterStoryTest.kt
++++ b/tests/AfterStoryTest.kt
+@@ -18,6 +18,25 @@ fun main() {
+             }
+         }
+     }
++    val reactions = mutableSetOf<String>()
++    for (actor in routes) {
++        fun react(text: String, prior: List<Exchange> = emptyList()) =
++            Attachment.read(actor.id, prior, text)
++        val ordinary = react("Давай в другой день?")
++        check(ordinary.strength == 1)
++        check(react("Привет, " + actor.name).strength == 1)
++        check(react("Ты мне нравишься, я люблю тебя").strength == 2)
++        val jealousy = react("Я встречаюсь с другой")
++        check(jealousy.strength == 3 && jealousy.direction.contains("ревнуешь"))
++        check(reactions.add(jealousy.action) && jealousy.action in jealousy.instruction())
++        check(react("Хватит. Я люблю другую").strength == 0)
++        check(react("Я не люблю тебя").strength == 0)
++        check(react("Не уходи").strength == 2)
++        val pause = listOf(Exchange("Стоп!", "Хорошо.")) + List(6) { Exchange("Сегодня тепло?", "Да.") }
++        check(react("Моя девушка",pause).strength == 0)
++        check(react("Продолжим",pause).strength > 0)
++        check(Attachment.read(actor.id, emptyList(), "Ты ревнуешь?", true).strength == 0)
++    }
+     val lines = (1..9).map { Exchange("Игрок $it", "Реплика $it") }
+     check(recentTurns(lines) == lines.takeLast(4))
+     check(recentTurns(lines + Exchange("Текст", "Р".repeat(1300))).isEmpty())
+diff --git a/tests/NanoContextTest.kt b/tests/NanoContextTest.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..5aa3c719a1be7bbbf422feb654b3f7069804549c
+--- /dev/null
++++ b/tests/NanoContextTest.kt
+@@ -0,0 +1,68 @@
++package com.localmind.chat
++
++import com.google.mlkit.genai.common.StreamingCallback
++import com.google.mlkit.genai.prompt.*
++import java.lang.reflect.Proxy
++import java.util.UUID
++import kotlinx.coroutines.CancellationException
++import kotlinx.coroutines.runBlocking
++
++// JVM contract check with the app's ML Kit and coroutines dependencies. No AICore device required.
++fun main() = runBlocking {
++    var features: () -> List<Int> = { listOf(Feature.SYSTEM_PROMPT) }
++    var tokenLimit = 560
++    var count = true
++    val cancelled = CancellationException("Stop generation")
++    val type = GenerativeModel::class.java
++    val client = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, args ->
++        when (method.name) {
++            "getAvailableFeatures" -> features()
++            "getTokenLimit" -> tokenLimit
++            "countTokens" -> {
++                check(count)
++                CountTokensResponse((args.first() as GenerateContentRequest).contents.size * 100)
++            }
++            "generateContent" -> {
++                val stream = args[1] as StreamingCallback
++                stream.onNewText("Первый")
++                stream.onNewThought("Скрыто")
++                stream.onNewText(" дубль")
++                throw cancelled
++            }
++            else -> error(method.name)
++        }
++    } as GenerativeModel
++    val log = listOf(Turn(true, "1"), Turn(false, "2"), Turn(true, "3"), Turn(false, "4"))
++    val session = UUID.randomUUID().toString()
++    val instruction = "Ты Юна. Покажи плёнку."
++    val question = "Аки здесь?"
++    suspend fun ask(compact: Boolean = true) = client.nanoRequest(session, log, question, instruction, compact)
++    fun GenerateContentRequest.lines() = contents.map { (it.parts.single() as TextPart).textString }
++    val trimmed = ask()
++    check(trimmed.sessionId == session && trimmed.systemInstruction?.textString == instruction)
++    check(trimmed.lines() == listOf("3", "4", question) && trimmed.maxOutputTokens == 256)
++    check(trimmed.contents.map { it.role } == listOf(Content.Role.USER, Content.Role.MODEL, Content.Role.USER))
++    // Preserve full history in ordinary TerraCode conversations.
++    val ordinary = ask(false)
++    check(ordinary.contents.size == 5 && ordinary.maxOutputTokens == GenerateContentRequest.Builder(ordinary.contents).build().maxOutputTokens.coerceAtMost(60))
++    tokenLimit = 200
++    features = { emptyList() }
++    val short = ask()
++    check(short.maxOutputTokens == 100 && short.systemInstruction == null)
++    val line = short.lines().single()
++    check(line.contains(instruction) && line.endsWith(question))
++    tokenLimit = 100
++    check(runCatching { ask() }.exceptionOrNull() is IllegalStateException)
++    features = { error("Unavailable") }
++    count = false
++    val legacy = ask()
++    check(legacy.contents.size == 5 && legacy.lines().last() == line)
++    val partials = mutableListOf<String>()
++    val ex = runCatching {
++        client.shortNanoReply(session, log, question, instruction, ReplyObserver({ true }, partials::add))
++    }.exceptionOrNull()
++    check(ex === cancelled && partials == listOf("Первый", "Первый дубль"))
++    features = { throw cancelled }
++    check(runCatching { ask() }.exceptionOrNull() === cancelled)
++    println("PASS Nano role fallback, preserved pairs, token limits, visible deltas and cancellation")
++}
+diff --git a/tests/WindowStoryTest.kt b/tests/WindowStoryTest.kt
+index 2450f4774629e786a91062abf324095ad2b52d62..e082e47229284fb102df4c75e9b3f4936b6c34ed 100644
+--- a/tests/WindowStoryTest.kt
++++ b/tests/WindowStoryTest.kt
+@@ -64,6 +64,30 @@ fun main() {
+         val bonus = WindowStory.choose(WindowStory.choose(inspected, 2), 0)
+         check(WindowStory.page(bonus).ending in found.getValue(id) - ordinary.toSet())
+     }
++    // 1.30.0 uses the node names for resumes and the Russian ending titles for the album.
++    // In particular, changing an overwritten ending's title would lock an existing WORLD record.
++    val previousRuns = mapOf(
++        "mio" to "start dates fine roof note chair invite late street secret bonus",
++        "aki" to "start knock quiet sneeze yard signal request broadcast stairs secret bonus",
++        "rin" to "start hand camera heel strap caught timer home now secret bonus",
++        "yuna" to "start film pin camera loop door wait sleep walk secret bonus",
++        "all" to "start chair crowd clock school wave ticket summer show secret bonus"
++    )
++    val previousEndings = mapOf(
++        "mio" to setOf("Продлено до утра", "Один на двоих", "Пятый стул"),
++        "aki" to setOf("Прямой эфир", "Без записи", "Сторона Б"),
++        "rin" to setOf("За краем кадра", "Десять секунд", "Кадр 05"),
++        "yuna" to setOf("Тихий сеанс", "Снаружи", "Премьера"),
++        "all" to setOf("Длинной дорогой", "Пять теней", "До завтра")
++    )
++    previousRuns.forEach { (id, nodes) ->
++        check(found.getValue(id).containsAll(previousEndings.getValue(id)))
++        for (node in nodes.split(' ')) {
++            val mask = if (node == "secret" || node == "bonus") 7 else 5
++            val state = WindowStory.restore("$id:$node:$mask")
++            check(state == WindowState(id, node, mask))
++        }
++    }
+     val originals = visited.filter { it.originalTake != null }
+     check(originals.map { it.id }.toSet() == stories.toSet())
+     check(originals.map { it.originalTake }.toSet().size == 5)
+diff --git a/tests/android/desk/README.md b/tests/android/desk/README.md
+index 8d3cb813983589f5dcd6a195c77093c2ec881cc0..1a9bc60c66730b61c0a14b5c0e56bd1f1fd81842 100644
+--- a/tests/android/desk/README.md
++++ b/tests/android/desk/README.md
+@@ -21,6 +21,8 @@ WindowAiTest проверяет вход из меню, личные и общи
+ 
+ StoryNanoTest проверяет выбор Gemini Nano без файла модели, согласие на включение AICore, повтор загрузки после ошибки, разделение личного чата и сцены, сохранение черновика и явное переключение на GPU. Для личного чата и сцены тест также проверяет передачу модели общей инструкции о WORLD.
+ 
++Два дополнительных сценария проверяют автоматическое обновление статуса уже начатой загрузки и реакцию Юны на фразы «Я встречаюсь с другой», «Хватит» и «Продолжим». При смене света сохраняются черновик и выбранный режим. Снимки `window-lamp.png`, `window-dark.png` и `window-reflection.png` используют тестовые ответы. Для оценки качества сгенерированных реплик нужен телефон с Gemini Nano.
++
+ EveningTest проходит 13 этапов в пяти занятиях, открывает общий конверт после четырёх побед и отправляет вопросы о сувенирах. Отдельно проверяет вход из альбома на маленьком экране и сохранение открытых карточек после поворота.
+ 
+ Тестовые ответы и статусы доступности AICore задаются в `fixtures/TestInference.kt` и `fixtures/TestNano.kt`. Тесты не загружают Gemini Nano и не измеряют скорость модели на устройстве.
+diff --git a/tests/android/desk/fixtures/TestInference.kt b/tests/android/desk/fixtures/TestInference.kt
+index 68a52c46b00a5b576b2cf2b985f75f462c4a01e5..8dc307aa5d95bacb648136d1e1b3d6b8f4a9204d 100644
+--- a/tests/android/desk/fixtures/TestInference.kt
++++ b/tests/android/desk/fixtures/TestInference.kt
+@@ -62,7 +62,7 @@ class ChatInference {
+         check(mode==Mode.NANO)
+         return NanoClient()
+     }
+-    suspend fun askNano(mode:Mode,session:String,previous:List<Turn>,prompt:String,instruction:String?):String {
++    suspend fun askNano(mode:Mode,session:String,previous:List<Turn>,prompt:String,instruction:String?,shortReply:ReplyObserver?=null):String {
+         check(mode==Mode.NANO && session.isNotBlank())
+         engines.add(mode)
+         nanoSessions.add(session)
+@@ -71,6 +71,8 @@ class ChatInference {
+         history.add(previous.toList())
+         delay(delayMs)
+         check(nanoStatus==FeatureStatus.AVAILABLE && !fail) { "AICore недоступен" }
++        check(shortReply != null && shortReply.active())
++        shortReply.partial("Ответ Nano")
+         return "Ответ Nano "+questions.size
+     }
+     suspend fun askLocal(previous:List<Turn>,question:String,system:String,observer:ReplyObserver,waitForEngine:Boolean,requireGpu:Boolean):String {
+diff --git a/tests/android/desk/tests/StoryNanoTest.java b/tests/android/desk/tests/StoryNanoTest.java
+index e52f0bab4d3be02d3a8d028d20cfb74b6b88a262..adca5d76651929e8ada04ddc02c91cb8b51afcd3 100644
+--- a/tests/android/desk/tests/StoryNanoTest.java
++++ b/tests/android/desk/tests/StoryNanoTest.java
+@@ -138,4 +138,44 @@ public class StoryNanoTest extends WindowUi {
+         assertEquals(0,ChatInference.downloads);
+         clientsClosed();
+     }
++
++    @Test public void inProgressDoesNotStartANewDownload() {
++        ChatInference.nanoStatus = FeatureStatus.DOWNLOADING;
++        menu();
++        tap("AICore");
++        ChatInference.nanoStatus = FeatureStatus.AVAILABLE;
++        idle(5400);
++        settle();
++        find("Использовать AICore");
++        assertEquals(0, ChatInference.downloads);
++        clientsClosed();
++    }
++
++    @Test public void jealousyLightingAndBoundaryFollowTheActiveRoom() throws Exception {
++        ChatInference.nanoStatus = FeatureStatus.AVAILABLE;
++        models().edit().putBoolean("afterStoryNano",true).apply();
++        launch("yuna",true);
++        entry().setText("Я встречаюсь с другой");
++        tap("Свет · Ночь");
++        assertEquals("Я встречаюсь с другой",entry().getText().toString());
++        snapshot("lamp");
++        tap("Отправить");
++        assertTrue(ChatInference.prompts.get(0).contains("Ты ревнуешь"));
++        assertTrue(ChatInference.prompts.get(0).contains("Горит тёплая лампа"));
++        find("В звуке чужого имени слышен щелчок ножниц.");
++        tap("Свет · Лампа");
++        recreate();
++        find("Тьма");
++        snapshot("dark");
++        tap("Свет · Тьма");
++        snapshot("reflection");
++        send("Хватит");
++        assertTrue(ChatInference.prompts.get(1).contains("Остановись"));
++        find("Продолжим");
++        send("Как дела?");
++        assertTrue(ChatInference.prompts.get(2).contains("просил остановиться"));
++        send("Продолжим");
++        assertFalse(ChatInference.prompts.get(3).contains("просил остановиться"));
++        clientsClosed();
++    }
+ }
