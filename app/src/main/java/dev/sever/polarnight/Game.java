@@ -1,6 +1,7 @@
 package dev.sever.polarnight;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -16,6 +17,14 @@ import android.webkit.WebResourceRequest;
 public final class Game extends Activity {
     private WebView panel;
     private Bridge bridge;
+    private String sudoMode = "";
+
+    String sudoMode() { return sudoMode; }
+
+    void foundInSudo() {
+        if (!sudoMode.isEmpty())
+            setResult(RESULT_OK, new Intent().putExtra("sudo.outcome", "found"));
+    }
     void musicEvent(boolean ok){
         if(panel!=null)panel.evaluateJavascript("window.musicEvent && window.musicEvent("+ok+")",null);
     }
@@ -31,6 +40,9 @@ public final class Game extends Activity {
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        String trip = getIntent().getStringExtra("sudo.sever");
+        if ("visit".equals(trip) || "empty".equals(trip) || "echo".equals(trip))
+            sudoMode = trip;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         fullscreen();
         panel = new WebView(this);
@@ -76,6 +88,7 @@ public final class Game extends Activity {
         panel.evaluateJavascript("window.saveWintr && window.saveWintr()",result->once.run());
     }
     @Override public void onBackPressed(){
+        if (!sudoMode.isEmpty()) { finish(); return; }
         if(panel!=null)panel.evaluateJavascript("if(window.backSever)backSever()",null);
     }
     @Override public void onDestroy(){

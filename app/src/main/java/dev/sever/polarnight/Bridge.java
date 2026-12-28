@@ -13,6 +13,11 @@ final class Bridge {
     private float gain=.44f;
     private volatile Peers peers;
     private volatile InternetRoom online;
+    @JavascriptInterface public String sudoMode(){return game.sudoMode();}
+    @JavascriptInterface public void foundInSudo(){game.runOnUiThread(game::foundInSudo);}
+    @JavascriptInterface public void returnToSudo(){
+        if(!game.sudoMode().isEmpty())game.runOnUiThread(game::finish);
+    }
     @JavascriptInterface public String invite(){return InternetRoom.invite();}
     @JavascriptInterface public void copyInvite(String code){
         if(!InternetRoom.valid(code))return;
@@ -21,6 +26,7 @@ final class Bridge {
     }
     Bridge(Game g){game=g;prefs=g.getSharedPreferences("music",0);}
     @JavascriptInterface public void pick(){
+        if(!game.sudoMode().isEmpty())return;
         game.runOnUiThread(()->{
             try{
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("audio/*").addCategory(Intent.CATEGORY_OPENABLE);
@@ -76,6 +82,7 @@ final class Bridge {
     }
     void pause(boolean v){background=v;update();}
     @JavascriptInterface public synchronized void net(String address,String pin){
+        if(!game.sudoMode().isEmpty())return;
         if(online!=null)online.close();
         online=null;
         if(peers!=null)peers.close();

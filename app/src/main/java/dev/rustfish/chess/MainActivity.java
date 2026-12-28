@@ -36,6 +36,7 @@ public final class MainActivity extends Activity {
     private volatile long generation;
     private volatile java.lang.Process engine;
     private boolean ready;
+    private String sudoOpponent;
     private static final int CLASSIC=200;
 
     // WebView workers may request the same portrait at the same time.
@@ -55,6 +56,8 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        String guest=getIntent().getStringExtra("sudo.opponent");
+        if(Arrays.asList("mio","aki","rin","bots").contains(guest))sudoOpponent=guest;
         prefs=getSharedPreferences("rustfish-v2",0);
         mind=new Mind(this,this::emit);
         voice=new BotVoice(this,()->emit("voiceError"));
@@ -83,6 +86,10 @@ public final class MainActivity extends Activity {
                 Uri u=r.getUrl();
                 String file=u.getPath();
                 boolean local="https".equals(u.getScheme())&&HOST.equals(u.getHost())&&file!=null;
+                if(local&&sudoOpponent!=null&&("/girls.png".equals(file)||"/rin.png".equals(file))){
+                    try{return new WebResourceResponse("image/png",null,getAssets().open("sudo/art"+file));}
+                    catch(IOException ignored){}
+                }
                 if(local&&file.matches("/cats/[0-9]{1,2}")){
                     int index=Integer.parseInt(file.substring(6));
                     if(index<CatCatalog.CATS.size())return catPortrait(index);
@@ -116,7 +123,8 @@ public final class MainActivity extends Activity {
             File file=new File(getApplicationInfo().nativeLibraryDir,"lib"+name+".so");
             if(file.canExecute())bundled.put(name);
         }
-        emit("init","engines",bundled,"line",prefs.getString("line",""),"side",side,
+        emit("init","engines",bundled,"sudoOpponent",sudoOpponent,
+            "line",sudoOpponent==null?prefs.getString("line",""):"","side",side,
             "level",prefs.getInt("skill",Math.min(8,prefs.getInt("depth",3)+2)),
             "flip",prefs.getBoolean("flip",side==1),"palette",prefs.getInt("palette",0),
             "coords",prefs.getBoolean("coordinates",true));
@@ -162,11 +170,20 @@ public final class MainActivity extends Activity {
             }
             case "abort":cancel();break;
             case "save":
+                if(sudoOpponent!=null)break;
                 prefs.edit().putString("line",line(d)).putInt("skill",level(d))
                     .putInt("side",d.getInt("side")).putBoolean("flip",d.getBoolean("flip"))
                     .putInt("palette",d.getInt("palette")).putBoolean("coordinates",d.getBoolean("coords")).apply();
                 break;
-            case "classic":startActivityForResult(new Intent(this,Classic.class),CLASSIC);break;
+            case "sudoResult":
+                if(sudoOpponent!=null){
+                    String outcome=d.optString("outcome");
+                    if(Arrays.asList("win","loss","draw").contains(outcome))
+                        setResult(RESULT_OK,new Intent().putExtra("sudo.outcome",outcome));
+                    else if("started".equals(outcome))setResult(RESULT_CANCELED);
+                }
+                break;
+            case "classic":if(sudoOpponent==null)startActivityForResult(new Intent(this,Classic.class),CLASSIC);break;
             case "photo":PickedPhoto.open(this);break;
             case "coachModes":
                 try{emit("coachModes","modes",CoachModes.read(this));}
@@ -231,7 +248,7 @@ public final class MainActivity extends Activity {
         if(request==CLASSIC){restore();return;}
         PickedPhoto.read(this,request,result,i,192,image->emit("photo","image",image));
     }
-    public void onBackPressed(){if(ready)emit("back");else finish();}
+    public void onBackPressed(){if(ready&&sudoOpponent==null)emit("back");else finish();}
     protected void onResume(){super.onResume();foreground=true;ui.onResume();if(ready)mind.state();}
     protected void onPause(){foreground=false;voice.stop();ui.onPause();super.onPause();}
     protected void onDestroy(){

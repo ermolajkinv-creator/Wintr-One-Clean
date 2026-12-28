@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+    id 'org.jetbrains.kotlin.android' version '2.4.0' apply false
+}
+android {
+    namespace 'dev.wintr.suite'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'dev.wintr.suite.rustschool'
+        minSdk 28
+        targetSdk 35
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'build/input/AndroidManifest.xml'
+            kotlin.srcDirs=['../../../app/src/main/java/games/afterbell', 'fixtures', 'build/input/targets']
+            res.srcDirs=['build/input/res']
+            assets.srcDirs=['build/input/assets']
+        }
+        test { java.srcDirs=['tests'] }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = "1600m"
+            if (project.hasProperty('roboSdkDir')) systemProperty 'robolectric.dependency.dir', project.property('roboSdkDir')
+            systemProperty 'robolectric.graphicsMode','NATIVE'
+            systemProperty 'shots',file("build/screens")
+            testLogging { events 'passed', 'failed', 'skipped'; exceptionFormat 'full' }
+        }
+    }
+}
+dependencies {
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }

@@ -2,6 +2,8 @@
 package games.afterbell.wait
 
 import android.app.Activity
+import android.content.Intent
+import games.afterbell.cross.Crossroads
 import android.app.AlertDialog
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -179,7 +181,25 @@ class WaitActivity:Activity() {
         if(next=="album" || next=="log")pageBefore=layer
         layer=next;render()
     }
+    private val northRequest=1611
+    private val nearby get()=if(point.terminal || point.ending)"platform" else script.scene(point).room
+    private fun inspect(){
+        editor?.let{
+            typed=it.text.toString()
+            it.clearFocus()
+            getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken,0)
+        }
+        Crossroads.open(this,"wait",nearby,(1 shl script.deleted(point))-1)
+    }
+    override fun onActivityResult(code:Int,result:Int,data:Intent?){
+        super.onActivityResult(code,result,data)
+        if(code==northRequest && point.ending && point.cleared){
+            Crossroads.northReturn(this,point.result,if(result==RESULT_OK)data else null)
+            render()
+        }
+    }
     private fun jump(s:Save,sfx:Boolean=true){
+        val crossAfterEnding=s!=point && s.ending && s.cleared
         blur()
         typed="";tips="";warning=false
         point=s
@@ -188,6 +208,8 @@ class WaitActivity:Activity() {
         write.apply()
         layer="play"
         render()
+        // Launch only on the story transition. Rendering an old ending or returning must not relaunch.
+        if(crossAfterEnding)Crossroads.north(this,s.result,northRequest)
         if(sfx && running && !s.terminal && !s.ending) {
             val cue=script.beat(s).sound
             if(cue.isNotEmpty())audio.hit(cue)
@@ -245,6 +267,13 @@ class WaitActivity:Activity() {
                 else -> "Следующий звонок в субботу. Можно и на три минуты позже."
             }
             stack.put(label(note,15,mist).apply{gravity=centered},gap)
+            if(point.cleared) {
+                if(Crossroads.found(this,key))stack.put(label(if(key=="empty")
+                    "На рукаве синяя буква. В кармане тает снег." else "Оба шнурка завязаны. Теперь можно идти.",
+                    15,light).apply{gravity=centered},gap)
+                stack.put(button("Вернуться в Север",small=true){Crossroads.north(this,key,northRequest)},gap)
+                stack.put(button("Осмотреть парту",small=true){inspect()},gap)
+            }
             if(key=="empty")stack.put(button("Открыть терминал",true){jump(Save("void",0,point.calls))},gap*2)
             stack.put(button("К развилке",key!="empty"){jump(Save("list"))},gap)
             stack.put(button("Главное меню",small=true){show("title")},gap)
@@ -268,7 +297,9 @@ class WaitActivity:Activity() {
             maxLines=2
         }
         bar.flex(title)
-        if(!point.terminal && w>365)bar.addView(button("Журнал",small=true){show("log")},
+        bar.addView(button(Crossroads.label(nearby),true,true){inspect()},
+            LinearLayout.LayoutParams(-2,-2).apply{leftMargin=px(7)})
+        if(!point.terminal && w>462)bar.addView(button("Журнал",small=true){show("log")},
             LinearLayout.LayoutParams(-2,-2).apply{leftMargin=px(7)})
         bar.addView(button("Меню",small=true){show("pause")},LinearLayout.LayoutParams(-2,-2).apply{leftMargin=px(7)})
         return bar
@@ -495,6 +526,7 @@ class WaitActivity:Activity() {
     private fun pause(){
         val box=col()
         box.put(button("Продолжить",true){show("play")})
+        box.put(button("Осмотреть парту"){inspect()},gap)
         if(!point.terminal)box.put(button("Журнал"){show("log")},gap)
         if(point.checkpoint)box.put(button("К развилке"){start(Save("list"))},gap)
         box.put(button("В начало"){start(Save())},gap)

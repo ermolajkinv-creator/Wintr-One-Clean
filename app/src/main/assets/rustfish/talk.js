@@ -75,6 +75,7 @@ function afterPly(prior,m){
  if(!humanTurn()&&!finished())return;
  const events=roundEvents;roundEvents=[];
  lastRound=events.map(t=>t.text).join('\n');
+ if(Sudo.girl)return Sudo.comment();
  if(frequency==='quiet')return;
  const ep=events.find(t=>t.ep);
  const target=fen.split(' ')[3];
@@ -213,7 +214,7 @@ function showTalk(){
  const preview=live?.text||live&&(fact?last.text:'LocalMind думает…')||
   talkError&&(fact?last.text:'Открыть настройки LocalMind')||
   (last&&last.role!=='you'?last.text:'Спроси меня о позиции');
- const source=live?.text?'LocalMind':fact?last.tag:talkError?'Нет ответа':last?.role==='bot'?(['Приветствие','Реплика бота'].includes(last.tag)?last.tag:'LocalMind'):'Чат';
+ const source=live?.text?'LocalMind':fact?last.tag:talkError?'Нет ответа':last?.role==='bot'?(['Приветствие','Реплика бота','SUDO'].includes(last.tag)?last.tag:'LocalMind'):'Чат';
  bubble.innerHTML=portrait(player)+'<div class="grow"><div class="byline"><b>'+esc(player.name)+'</b><small>'+esc(source)+'</small></div><div class="snippet">'+esc(preview)+'</div></div><i>'+icon('chat')+'</i>';
  if(inChat())renderThread()
 }

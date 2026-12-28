@@ -1,5 +1,6 @@
 package com.phonesimulator.game
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
@@ -12,12 +13,35 @@ class MainActivity : Activity() {
  private var coins=1000
  private var owned=mutableListOf<Int>()
  private lateinit var root:LinearLayout
- override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); coins=prefs.getInt("coins",1000); owned=prefs.getString("owned","")!!.split(",").mapNotNull{it.toIntOrNull()}.filter{it in phones.indices}.toMutableList(); home() }
+ private val fromSudo by lazy { intent.getBooleanExtra("sudo.desk",false) }
+ private var unboxed=false
+ private fun markUnboxed(){
+    unboxed=true
+    setResult(RESULT_OK,Intent().putExtra("sudo.outcome","unboxed"))
+ }
+ override fun onSaveInstanceState(outState:Bundle){
+    if(fromSudo)outState.putBoolean("unboxed",unboxed)
+    super.onSaveInstanceState(outState)
+ }
+ override fun onCreate(savedInstanceState:Bundle?) {
+    super.onCreate(savedInstanceState)
+    if(fromSudo && savedInstanceState?.getBoolean("unboxed")==true)markUnboxed()
+    coins=prefs.getInt("coins",1000); owned=prefs.getString("owned","")!!.split(",").mapNotNull{it.toIntOrNull()}.filter{it in phones.indices}.toMutableList(); home() }
  private fun save(){prefs.edit().putInt("coins",coins).putString("owned",owned.joinToString(",")).apply()}
  private fun label(s:String,size:Float=20f){root.addView(TextView(this).apply{text=s;textSize=size;setTextColor(Color.WHITE);gravity=Gravity.CENTER;setPadding(12,20,12,20)})}
  private fun screen(s:String){val sc=ScrollView(this).apply{setBackgroundColor(Color.rgb(15,12,34))};root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(24,32,24,48)};sc.addView(root);setContentView(sc);label("📱 PHONE CASE SIMULATOR",25f);label(s,27f);label("🪙 $coins монет")}
  private fun button(s:String,action:()->Unit){root.addView(Button(this).apply{text=s;isAllCaps=false;textSize=17f;minHeight=(54*resources.displayMetrics.density).toInt();setOnClickListener{action()}},LinearLayout.LayoutParams(-1,-2))}
- private fun home(){screen("Открывай кейсы!");label("Собери все телефоны! Z Fold 8 Ultra — шанс 0,1%");button("🎁 Открыть кейс — 100 монет"){openCase()};button("Сразу 5 кейсов · 500 монет"){openCase(5)};label("Собрано "+owned.distinct().size+" из "+phones.size,16f);button("📦 Коллекция"){collection()};button("Обмен повторов"){exchange()};button("Статистика"){stats()};button("🛒 Магазин"){shop()}}
+ private fun returnToStory(){
+    if(!fromSudo)return
+    root.addView(Button(this,null,android.R.attr.borderlessButtonStyle).apply{
+        text="←  Вернуться в SUDO"
+        isAllCaps=false
+        textSize=16f
+        setTextColor(Color.rgb(203,193,248))
+        setOnClickListener{finish()}
+    },LinearLayout.LayoutParams(-1,-2))
+ }
+ private fun home(){screen("Открывай кейсы!");returnToStory();label("Собери все телефоны! Z Fold 8 Ultra — шанс 0,1%");button("🎁 Открыть кейс — 100 монет"){openCase()};button("Сразу 5 кейсов · 500 монет"){openCase(5)};label("Собрано "+owned.distinct().size+" из "+phones.size,16f);button("📦 Коллекция"){collection()};button("Обмен повторов"){exchange()};button("Статистика"){stats()};button("🛒 Магазин"){shop()}}
  private var drawing=false
  private fun exchange(){
     screen("Обмен повторов")
@@ -58,8 +82,12 @@ class MainActivity : Activity() {
             coins-=100*n;owned.addAll(picks);save()
             prefs.edit().putLong("opened",prefs.getLong("opened",0L)+n).apply()
             screen(if(n==1)"Кейс открыт!" else "Открыто кейсов · "+n)
+            if(fromSudo && !unboxed){
+                markUnboxed()
+                label("Под телефоном лежит библиотечный карандаш. На грани почерком Мио выведено «Твой ход».",17f)
+            }
             for(i in picks){label(phones[i],22f);if(i==5)label("УЛЬТРАЛЕГЕНДАРНЫЙ!",16f)}
-            button("Открыть ещё · "+100*n){openCase(n)};button("Главная"){home()}
+            button("Открыть ещё · "+100*n){openCase(n)};button("Главная"){home()};returnToStory()
         }
     }.start()
  }

@@ -13,6 +13,7 @@ import android.text.style.ForegroundColorSpan
 import android.util.TypedValue
 import android.view.*
 import android.widget.*
+import games.afterbell.cross.Crossroads
 import games.afterbell.sudo.Audio
 import games.afterbell.sudo.Wordmark
 import kotlin.math.*
@@ -303,6 +304,8 @@ class BeforeActivity : Activity() {
         task.run()
     }
 
+    private fun inspectScene() = Crossroads.open(this, "before", current.place, 0)
+
     private fun play(fresh:Boolean) {
         val scene=current
         val beat=scene.beats[moment.index]
@@ -318,12 +321,17 @@ class BeforeActivity : Activity() {
         backdrop.setOnClickListener { next() }
         val header=row()
         val tag=col().apply{
-            setPadding(px(11),px(6),px(11),px(6))
+            val inset=px(if(w<365)5 else 11)
+            setPadding(inset,px(6),inset,px(6))
             background=box(0xdd0c172e.toInt(),9)
-            put(label(dates[scene.day-1]+" АВГ  /  "+scene.day.toString().padStart(2,'0')))
-            if(!compact && w>320)put(txt(places.getValue(scene.place),14,paper,true),3)
+            val day=if(w>=400)"  /  "+scene.day.toString().padStart(2,'0') else ""
+            put(label(dates[scene.day-1]+" АВГ"+day))
+            if(!compact && w>320)put(txt(places.getValue(scene.place),if(w<365)12 else 14,paper,true),3)
         }
         header.flex(FrameLayout(this).apply{addView(tag,FrameLayout.LayoutParams(-2,-2))})
+        val item=button(Crossroads.label(scene.place),apricot,ink,true){inspectScene()}
+        if(w<365)item.setPadding(px(6),0,px(6),0)
+        header.addView(item,LinearLayout.LayoutParams(-2,-2).apply{rightMargin=px(7)})
         header.put(mini("Журнал"){show("log")},wide=false)
         header.addView(mini("Меню"){show("pause")},LinearLayout.LayoutParams(-2,-2).apply{leftMargin=px(7)})
         place(header,w-2*pad,-2,Gravity.TOP or Gravity.LEFT,pad,if(compact)7 else 12)
@@ -435,6 +443,7 @@ class BeforeActivity : Activity() {
         sheet(if(paused)"Пауза" else "Настройки") {
             if(paused) {
                 put(button("Продолжить",apricot,ink){show("play")})
+                put(button("Осмотреться  ·  "+Crossroads.label(current.place),sharp,apricot){inspectScene()},8)
                 if(moment!=Moment())put(button("На реплику назад"){enter(story.previous(moment))},8)
                 put(button("Альбом и выбор дня"){albumTab=0;show("album")},8)
             }

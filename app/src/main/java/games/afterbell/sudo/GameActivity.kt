@@ -12,6 +12,7 @@ import android.util.TypedValue
 import android.view.*
 import android.view.inputmethod.*
 import android.widget.*
+import games.afterbell.cross.Crossroads
 import kotlin.math.*
 
 class GameActivity:Activity() {
@@ -266,11 +267,22 @@ class GameActivity:Activity() {
         if(cy<h-19)put(label("▏▎▏▍▎    ЦИКЛ "+save.runs.toString().padStart(2,'0'),11f,muted,mono=true),x,cy+3,width,20f)
         if(!tall)put(label("SYS.  04    /    V 2.0",11f,muted,align=Gravity.END or Gravity.CENTER_VERTICAL,mono=true),w-pad-163,h-37,163f,22f)
     }
+    private val currentRoom get()=engine.line.room.ifEmpty{engine.scene.room}
+    private fun inspectScene(){
+        val line=engine.line
+        val rinKnown=s.photo || line.who=="rin" || line.actor=="rin" || s.history.any{it.who=="rin"}
+        var hidden=if(rinKnown)0 else 4
+        if("mio" in s.removed)hidden=hidden or 1
+        if("aki" in s.removed)hidden=hidden or 2
+        if("rin" in s.removed)hidden=hidden or 4
+        Crossroads.open(this, "school", currentRoom, hidden)
+    }
+
     private fun playPage(){
         val e=engine
         val scene=e.scene
         val line=e.line
-        val location=line.room.ifEmpty{scene.room}
+        val location=currentRoom
         val opts=e.choices
         val hasChoices=opts.isNotEmpty() || e.knock
         val split=hasChoices && w>=535 && w>=h*.85
@@ -287,10 +299,22 @@ class GameActivity:Activity() {
             else -> "23:47    /    "
         }
         val heading=prefix+book.rooms[location].orEmpty()
-        val hTitle=label(heading,small,white,true)
-        hTitle.setShadowLayer(5f,1f,2f,Color.BLACK)
-        hTitle.maxLines=2
-        put(hTitle,pad,hudY,max(80f,w-pad*2-nav-5),topH)
+        val roomW=w-pad*2-nav-6
+        val item=Crossroads.label(location)
+        if(roomW>=195f){
+            val itemW=min(126f,roomW*.48f)
+            val hTitle=label(heading,small,white,true)
+            hTitle.setShadowLayer(5f,1f,2f,Color.BLACK)
+            hTitle.maxLines=2
+            put(hTitle,pad,hudY,roomW-itemW-6,topH)
+            put(button(item,"cyan",true,small){inspectScene()},pad+roomW-itemW,hudY,itemW,topH)
+        }else{
+            val title=if(roomW<98f)item else heading+"\n"+item+"  ›"
+            val plaque=button(title,"cyan",size=small){inspectScene()}
+            plaque.maxLines=2
+            plaque.setAutoSizeTextTypeUniformWithConfiguration(px(10f),px(small),1,TypedValue.COMPLEX_UNIT_PX)
+            put(plaque,pad,hudY,roomW,topH)
+        }
         hud.cell(button(if(w<565)s.keys.size.toString()+"/2" else "Журнал "+s.keys.size+"/2",size=min(14f,small)){open("journal")},if(w<565).49f else .94f)
         hud.cell(button(if(w<365)">_  sudo" else "Терминал","cyan",size=small){open("shell")})
         hud.cell(button("Ⅱ",size=16f){open("pause")}.apply{contentDescription="Пауза"},.43f)
@@ -471,6 +495,7 @@ class GameActivity:Activity() {
                 if(sheet=="pause"){
                     info(engine.hint)
                     row("Продолжить","cyan",true){open("")}
+                    row("Осмотреться  ·  "+Crossroads.label(currentRoom),"cyan"){inspectScene()}
                     if(!engine.last)row("К концу сцены"){
                         while(!engine.last)engine.act()
                         entered()

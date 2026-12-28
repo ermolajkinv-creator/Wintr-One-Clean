@@ -27,9 +27,11 @@ final class CatMelody {
     private Button again;
     private int index,best;
     private boolean listening;
+    private final boolean fromSchool;
 
     CatMelody(Activity host){
         this.host=host;
+        fromSchool=host.getIntent().getBooleanExtra("sudo.desk",false);
         prefs=host.getSharedPreferences("one.melody",0);
         best=prefs.getInt("best",0);
     }
@@ -41,7 +43,8 @@ final class CatMelody {
     void show(){
         LinearLayout body=new LinearLayout(host);body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(16),dp(10),dp(16),dp(16));body.setBackgroundColor(0xff171927);
-        body.addView(label("Мелодия Юлика",21,Color.WHITE));
+        body.addView(label(fromSchool?"Кассета из 3-Б":"Мелодия Юлика",21,Color.WHITE));
+        if(fromSchool)body.addView(label("Повтори за Юликом три ноты подряд, чтобы услышать конец записи.",15,0xffffda83));
         score=label("",15,0xffc7b9ff);body.addView(score);
         message=label("Повтори ноты по цветам",16,Color.WHITE);body.addView(message);
         LinearLayout row=new LinearLayout(host);
@@ -124,6 +127,13 @@ final class CatMelody {
         if(++index<pattern.size()){message.setText("Твой ход   "+index+" / "+pattern.size());return;}
         if(index>best){best=index;prefs.edit().putInt("best",best).apply();}
         showScore(index);listening=false;
+        if(fromSchool && index==3){
+            host.setResult(Activity.RESULT_OK,new android.content.Intent().putExtra("sudo.outcome","answer"));
+            message.setText("На плёнке мой голос. «Длинной дорогой?» Юлик отвечает за всех троих. «А то!»");
+            again.setText("Вернуться в SUDO");again.setEnabled(true);
+            again.setOnClickListener(v->host.finish());
+            return;
+        }
         message.setText("Верно! Ещё одна нота");
         again.setEnabled(false);timer.postDelayed(this::round,750);
     }

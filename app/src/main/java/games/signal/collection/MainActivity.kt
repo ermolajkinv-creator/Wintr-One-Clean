@@ -1,10 +1,12 @@
 package games.signal.collection
 
 import android.app.Activity
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Build
 import android.view.View
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -98,6 +100,16 @@ class MainActivity : Activity() {
                 }
                 return super.shouldInterceptRequest(view, request)
             }
+        }
+        if (intent.getBooleanExtra("sudo.desk", false)) {
+            game.addJavascriptInterface(object {
+                @JavascriptInterface fun compared() {
+                    runOnUiThread {
+                        setResult(RESULT_OK, Intent().putExtra("sudo.outcome", "photo"))
+                    }
+                }
+                @JavascriptInterface fun leave() { runOnUiThread { finish() } }
+            }, "SignalDesk")
         }
         setContentView(game)
         game.loadUrl(origin)

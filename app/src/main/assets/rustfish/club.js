@@ -29,7 +29,7 @@ const Club=(()=>{
    'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1','e2e4 e7e5 g1f3 b8c6 f1b5 g8f6','d2d4 g8f6 c2c4 e7e6 g1f3 d7d5','Линия открылась.','Красиво. Пересчитаем.']
  ].map(([id,name,level,note,hello,guide,persona,white,king,queen,took,lost])=>
   ({id,name,level,note,hello,guide,persona,lines:[white,king,queen].map(s=>s.split(' ')),took,lost}));
- const theme=b=>Number.isInteger(b.cat)?b:rivals.find(o=>o.id===b.id||o.id===b.opening);
+ const theme=b=>b===Sudo.girl||Number.isInteger(b.cat)?b:rivals.find(o=>o.id===b.id||o.id===b.opening);
  const stats=get('clubScores',{});
  const score=b=>stats[b.id]||{w:0,d:0,l:0,best:0};
  let game=null;
@@ -37,7 +37,7 @@ const Club=(()=>{
   game=side===2||!eligible?null:{id:player.id,side,line:'',stars:3};
   save();
   const b=theme(player);
-  if(eligible&&side!==2&&b&&frequency!=='quiet')addLine('bot',b.hello,'Приветствие')
+  if(eligible&&side!==2&&b&&(b===Sudo.girl||frequency!=='quiet'))addLine('bot',b.hello,'Приветствие')
  }
  function save(){
   if(game)game.line=moves.join(' ');

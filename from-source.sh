@@ -7,7 +7,10 @@ export PATH="$ANDROID_HOME/build-tools/36.0.0:$PATH"
 mkdir -p "$W/offline/assets" "$RF"
 old="$PWD/Wintr-One-1.18.0.apk"
 expected=4f1582804cef041aa396a822e62a38b0bb9fbbaceea41166f1065008c29fe9ed
-if [[ -f "$PWD/TerraOne-Chess-1.24.0.apk" ]]; then
+if [[ -f "$PWD/TerraOne-Chess-1.25.0.apk" ]]; then
+    old="$PWD/TerraOne-Chess-1.25.0.apk"
+    expected=b2a0ab7ab6efcdf3ed2a6fd1bec47154e5854f6b6964e2775f2be08a18277720
+elif [[ -f "$PWD/TerraOne-Chess-1.24.0.apk" ]]; then
     old="$PWD/TerraOne-Chess-1.24.0.apk"
     expected=945e4101638e18625e605645503f26e1c89b1dd1d693bce28121bad473b525fd
 elif [[ -f "$PWD/TerraOne-Chess-1.23.0.apk" ]]; then

@@ -286,7 +286,9 @@ public final class FarmView extends View {
       this.W = 401.0F;
       this.d0 = 1.0F;
       this.e0 = 1.0F;
-      this.k0 = "Нажми «Коты» и выбери, с кем пойти гулять.";
+      this.k0 = var1.getIntent().getBooleanExtra("sudo.desk",false)
+         ? "3-Б · Возьми котика на прогулку и найди Фотоуголок."
+         : "Нажми «Коты» и выбери, с кем пойти гулять.";
       this.l0 = SystemClock.uptimeMillis() + 11000;
       var63 = this.T;
       this.m0 = var63;
@@ -2417,6 +2419,13 @@ public final class FarmView extends View {
 
       TypeP var10 = new TypeP(var8, var7, var5, false, 8);
       var10.c(var6);
+      if (var2 && var8 instanceof FarmActivity) {
+         FarmActivity host = (FarmActivity)var8;
+         if (host.getIntent().getBooleanExtra("sudo.desk",false)) {
+            var10.k("За спиной у котика на секунду показалась наша парта. В объектив смотрели сразу четыре пары глаз.");
+            host.setResult(FarmActivity.RESULT_OK, new android.content.Intent().putExtra("sudo.outcome","portrait"));
+         }
+      }
       if (var2 && !this.a.u[var1]) {
          TypeP.g(var10, "Сделать снимок", null, new TypeX(this, var1, 3), 6);
       } else {

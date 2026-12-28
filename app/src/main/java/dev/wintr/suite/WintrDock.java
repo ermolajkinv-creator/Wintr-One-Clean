@@ -62,6 +62,13 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
             Handle h=new Handle(a,key,host,shade);
             int size=h.px(48);
             host.addView(h,new FrameLayout.LayoutParams(size,size,Gravity.LEFT|Gravity.TOP));
+            // Yulik is a bundled module. Offer the story challenge once per visit,
+            // leaving the cat itself playable and the normal launch path unchanged.
+            if("com.yulik.game.MainActivity".equals(key) && a.getIntent().getBooleanExtra("sudo.desk",false)
+                    && !a.getIntent().getBooleanExtra("sudo.tape.played",false)){
+                a.getIntent().putExtra("sudo.tape.played",true);
+                new CatMelody(a).show();
+            }
         });
     }
     public void onActivityCreated(Activity a,Bundle b){}
@@ -108,11 +115,15 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
             this.shade=shade;this.activity=a;this.key=key;this.host=host;
             preferences=settings(a);mark=a.getDrawable(R.drawable.wintr_one).mutate();
             slop=ViewConfiguration.get(a).getScaledTouchSlop();
-            setContentDescription("В каталог TerraOne");
+            boolean visiting=a.getIntent().getBooleanExtra("sudo.desk",false);
+            setContentDescription(visiting?"Вернуться в SUDO":"В каталог TerraOne");
             setAccessibilityLiveRegion(ACCESSIBILITY_LIVE_REGION_NONE);
             setFocusable(true);
             setElevation(px(8));setTranslationZ(px(18));
-            setOnClickListener(v->jump(a,""));
+            setOnClickListener(v->{
+                if(visiting)a.finish();
+                else jump(a,"");
+            });
             setOnLongClickListener(v->{new Panel(a,key,this::place).open();return true;});
         }
         int px(int dp){return Math.round(dp*getResources().getDisplayMetrics().density);}
@@ -184,6 +195,13 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
             c.drawCircle(x,y,radius,paint);
             paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(px(1));paint.setColor(0xffc7bcff);
             c.drawCircle(x,y,radius,paint);
+            if(activity.getIntent().getBooleanExtra("sudo.desk",false)){
+                paint.setStrokeWidth(px(2));paint.setStrokeCap(Paint.Cap.ROUND);
+                c.drawLine(x-px(8),y,x+px(8),y,paint);
+                c.drawLine(x-px(8),y,x-px(2),y-px(6),paint);
+                c.drawLine(x-px(8),y,x-px(2),y+px(6),paint);
+                return;
+            }
             int s=px(13);
             mark.setBounds((int)x-s,(int)y-s,(int)x+s,(int)y+s);mark.draw(c);
         }
@@ -243,7 +261,9 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                     long now=elapsed(a);
                     section("Сейчас "+duration(now)+"    ·    Всего "+duration(now+prefs.getLong("spent/"+key,0)));
                 }
-                action("‹   Вернуться в каталог",true,()->jump(a,""));
+                boolean visiting=a.getIntent().getBooleanExtra("sudo.desk",false);
+                if(visiting)action("‹   К парте в SUDO",true,a::finish);
+                action("‹   Вернуться в каталог",!visiting,()->jump(a,""));
                 if("com.yulik.game.MainActivity".equals(key))
                     action("♫   Повтори мелодию Юлика",false,()->new CatMelody(a).show());
                 if(!Wave.KEY.equals(key)){
@@ -280,7 +300,7 @@ public final class WintrDock implements Application.ActivityLifecycleCallbacks {
                         e.apply();update.run();
                     }).show());
             }
-            section("Кнопка T · перетащи к любому краю. Нажми для выхода или удерживай для меню.");
+            section("Кнопка у края · перетащи в удобное место. Нажми для выхода или удерживай для меню.");
             toggle("Полупрозрачная кнопка","dock.dim",false);
             action("Вернуть кнопку вправо",false,()->{
                 prefs.edit().remove("land/right").remove("land/y").remove("port/right").remove("port/y").apply();update.run();

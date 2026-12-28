@@ -416,6 +416,7 @@ small{display:block;font-size:12px;color:#abbfd4;line-height:1.65}
 <symbol id="i-rose" viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" stroke-width=".8"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M30 0l4 25 25 5-25 4-4 26-4-26-26-4 26-5zM30 11l-2 17 2 2 2 2-2 16z"/><path d="M18 18l7 7m10 10 7 7M18 42l7-7m10-10 7-7" stroke-width="1"/></symbol>
 </defs></svg>
 <div id="hud">
+ <button id="leaveJourney" class="sudoExit" hidden>Вернуться в SUDO</button>
  <div id="actions"><button id="perspective" title="Камера · V" hidden>1P</button><button id="dances" aria-expanded="false" aria-controls="danceList" hidden>♫  Танцы</button>
   <div id="danceList" hidden>
    <button id="terranova" title="Terranova · N">Terranova <small>0:17</small></button>
@@ -479,12 +480,20 @@ small{display:block;font-size:12px;color:#abbfd4;line-height:1.65}
 </div>
 <div id="load"><svg><use href="#i-rose"/></svg><h1>СЕВЕР</h1><p>Полярная ночь</p><div id="track"><div id="bar"></div></div><small id="loadText">Загрузка</small></div>
 <div id="menu" hidden>
+ <section id="chairNote" hidden>
+  <div class="stamp">WORLD OS &nbsp; / &nbsp; 3-Б &nbsp; / &nbsp; <span id="noteTime">16:10</span></div>
+  <h2 id="noteTitle"></h2>
+  <p id="noteBody"></p>
+  <button class="major" id="answerNote"></button>
+  <button class="sudoExit">Вернуться в SUDO</button>
+ </section>
  <section id="main">
   <svg class="rose"><use href="#i-rose"/></svg>
   <div class="eyebrow" id="tagline">ПОЛЯРНАЯ НОЧЬ</div>
   <h1 id="title">СЕВЕР</h1>
   <p id="intro"></p>
   <button id="resume" class="major"><svg><use href="#i-play"/></svg> <span>Продолжить</span></button>
+  <button id="leavePause" class="sudoExit" hidden>Вернуться в SUDO</button>
   <nav class="hubs"><button id="gotoMap">Карта</button><button id="gotoBag">Находки</button><button id="gotoLight">Свет</button><button id="gotoMusic">Музыка</button><button id="gotoGear">Образ</button><button id="gotoLink">Вместе</button></nav>
   <div class="settings">
    <button id="quality">Графика <strong id="level">Авто</strong></button>
@@ -575,6 +584,7 @@ window.addEventListener("error",function(e){
 });
 loading('Ночное небо',6);
 </script>
+<script src="sever/visit.js"></script>
 <script src="sever/media.js"></script>
 <script src="sever/face.js"></script>
 <script src="sever/avatar.js"></script>
@@ -4713,6 +4723,10 @@ function placePin(k){
 const carPin=()=>({...car,k:-3,name:'Моя машина',detail:'Сесть за руль'})
 const vehiclePin=b=>({...b,k:-4,name:models[b.model],detail:'Стоянка'})
 const favKey='sever.dolina.places-1'
+// A trip is a guest session. Changes live in the scene only.
+function saveOption(key,value){
+ if(!window.severJourney)localStorage.setItem(key,value)
+}
 function readPlaces(){
  try{
   let ids=JSON.parse(localStorage.getItem(favKey))
@@ -4731,7 +4745,7 @@ function togglePlace(){
  if(!picked||picked.k<0)return
  const next=new Set(savedPlaces)
  if(!next.delete(picked.k))next.add(picked.k)
- try{localStorage.setItem(favKey,JSON.stringify([...next]))}
+ try{saveOption(favKey,JSON.stringify([...next]))}
  catch(_){toast('Не удалось сохранить места');return}
  savedPlaces=next
  const list=$('quickPins')
@@ -5636,7 +5650,7 @@ function advanceSky(dt){
  if(skySave>10){skySave=0;saveSky()}
 }
 function saveSky(){
- try{localStorage.setItem('sever.sky',JSON.stringify(lightClock))}catch{}
+ try{saveOption('sever.sky',JSON.stringify(lightClock))}catch{}
 }
 function updateSkyPanel(){
  let s=lightClock
@@ -5886,7 +5900,7 @@ function switchView(){
  inCabin=!inCabin;syncView()
  player.pitch=-.241;player.yaw=(passenger||car).yaw
  audio.click()
- try{localStorage.setItem('sever.camera',inCabin?'in':'out')}catch{}
+ try{saveOption('sever.camera',inCabin?'in':'out')}catch{}
 }
 function cockpitView(b,steer,dt){
  if(!dashboard)dashboard=buildCockpit()
@@ -6154,7 +6168,7 @@ const audio=soundscape
 const locKey='sever.dolina.run-1'
 let stopHint=false,benchDip=0,benchX=0,benchZ=0,benchYaw=0
 function save(){
- if(!window.ready||passenger||ride||rising)return
+ if(window.severJourney||!window.ready||passenger||ride||rising)return
  const {x,z,yaw,pitch}=player
  try{localStorage.setItem(locKey,JSON.stringify({x,z,yaw,pitch,lit:beacons.map(b=>b.on),won,graph,torch,progress,inFlat,inBed,walkingFloor,version:3,car,driving,fleetSeed,garage:Array.from(storedCars.values()),souvenirs,route:route&&route.k!==-1?route:null}))}catch{}
 }
@@ -6258,7 +6272,8 @@ function compass(){
    }
    $('waypoint').hidden=!!(flags&4)
  }
- const waypoint=guide()
+ const note=window.severJourney&&severJourney.nearby()
+ const waypoint=guide()||note
  if(waypoint){
    obj=waypoint;best=hypot(obj.x-x,obj.z-z);$('waypoint').hidden=false
  }else if(activeHouse||ride)$('waypoint').hidden=true
@@ -6272,13 +6287,19 @@ function compass(){
    const next=services(ln,i).find(s=>!waiting||!waiting.dir||waiting.dir===s.dir)
    $('task').textContent='№ '+next.t.num+' · '+(next.delta>0?'Прибытие через '+Math.ceil(next.delta):'Отправление через '+Math.ceil(next.depart))+' с'
    stopHint=true
- }else if(stopHint&&!ride){stopHint=false;updateGoal()}
+ }else if(stopHint&&!ride&&!note){stopHint=false;updateGoal()}
  if(roomAction())text=roomAction()
  if(canCollect())text='Взять · '+finds[area-28][0]
  $('platformTimes').hidden=!ride&&!bus&&(driving||passenger||!nearbyStop()||!!activeHouse||inBed)
  const trip=railPrompt()
  if(trip)text=trip
  if(carPrompt())text=carPrompt()
+ if(note){
+   $('objective').textContent='3-Б  /  16:10'
+   $('task').textContent='К красному стулу'
+   stopHint=true
+   if(severJourney.canRead())text='Взять записку'
+ }
  if(inBed||rising>0){$('waypoint').hidden=true;if(rising>0)text=null}
  $('peerArrow').hidden=!partner||!!(passenger&&partner.uid===passenger.uid||driving&&myId&&partner.rider===myId)
  if(partner){
@@ -6322,6 +6343,7 @@ function compass(){
 function interact(){
  if(paused||!window.ready)return
  soon();compass()
+ if(window.severJourney&&severJourney.canRead()){openPage('letter');return}
  if(carPrompt()){useCar();return}
  if(railPrompt()){requestRide();return}
  if(canCollect()){takeFind();return}
@@ -6599,7 +6621,10 @@ async function start(){
  coreGround=groundMesh.children.slice()
  coreObjects.push(...scene.children.slice(baseCount).filter(o=>o!==groundMesh));weather()
  await stage('Подготовка первого кадра',95)
- load();setupHub();stream(true);updateGoal();resize();setupInput()
+ if(!window.severJourney)load()
+ setupHub()
+ if(window.severJourney)severJourney.arrive()
+ stream(true);updateGoal();resize();setupInput()
  player.h=walkingFloor+1.64
  U.aim.value.set(-sin(player.yaw),0,-cos(player.yaw));U.aurora.value=.17+lit()*.29+(souvenirs===32767?.76:0)
  last=performance.now();frame(last+1);window.ready=true;loading("Долина готова",100)
@@ -6611,10 +6636,11 @@ tm.onError=()=>{loading("Не удалось загрузить текстуры
 </script>
 <script>'use strict';
 let screenPage='main',networked=false,partner=null,avatar=null
-const north=window.North
+const north=window.severJourney?null:window.North
 function showPage(name){
  screenPage=name
- $('main').hidden=name!=='main';$('hub').hidden=name==='main'
+ $('main').hidden=name!=='main';$('hub').hidden=name==='main'||name==='letter'
+ $('chairNote').hidden=name!=='letter'
  for(let panel of ['link','music','map','bag','light','gear'])$(panel).hidden=panel!==name
  $('pageTitle').textContent=({light:'Освещение',map:'Карта края',music:'Музыка',link:'Вместе',gear:'Образ',bag:'Находки с Маячного'})[name]||''
  $('hub').classList.toggle('atlas',name==='map')
@@ -6658,7 +6684,7 @@ const music=(()=>{
    $('volume').value=Math.round(volume*100)
    $('trackName').textContent=mode==='sky'?'Полярное сияние':file?file.name:'Мой аудиофайл'
    $('musicPlay').textContent=on?'Остановить':'Включить'
-   try{localStorage.setItem('sever.music',JSON.stringify({on,mode,volume}))}catch{}
+   try{saveOption('sever.music',JSON.stringify({on,mode,volume}))}catch{}
  }
  function sync(){
   const enabled=on&&awake&&!document.hidden&&!explorers.active
@@ -6706,7 +6732,7 @@ function setupHub(){
    let a=Number($('exposure').value)
    $('glass').style.backgroundColor='rgba(0,3,11,'+(1-a/100)+')'
    $('percent').textContent=a+'%'
-   try{localStorage.setItem('sever.exposure',String(a))}catch{}
+   try{saveOption('sever.exposure',String(a))}catch{}
  }
  try{$('exposure').value=localStorage.getItem('sever.exposure')||91}catch{}
  exposure();$('exposure').oninput=exposure

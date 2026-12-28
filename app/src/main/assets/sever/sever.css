@@ -36,3 +36,18 @@
 #actions #danceList button{width:172px;display:flex;align-items:center;justify-content:space-between;height:46px;background:transparent;border:none;border-radius:15px}
 #actions #danceList #terranova{background:#75e8d91c;color:#8ef3e3}
 #actions #danceList small{font-weight:500;opacity:.8}
+
+/* The guest expedition has a single route back to its story. */
+.sudoJourney #tips,.sudoJourney #touchHint,.sudoJourney.aboard #leaveJourney,.sudoJourney.byRail #leaveJourney,.sudoJourney.rider #leaveJourney{display:none}
+.sudoExit{min-height:40px;padding:8px 16px;color:#c5e0ff;font-size:14px}
+#leaveJourney{position:absolute;bottom:var(--bottom);left:50%;transform:translateX(-50%);white-space:nowrap;border:1px solid #cfe7ff5e;border-radius:22px;background:#061328bc}
+#menu #chairNote{width:min(475px,93vw);padding:clamp(14px,4vh,30px);text-align:left;background:#0a1a2ef2;border:1px solid #9db8d460;border-radius:18px}
+#chairNote .stamp{color:#87cbf7;font:600 13px monospace;letter-spacing:1px}
+#chairNote h2{color:#ffdc9b;font-size:clamp(19px,5vh,24px);margin:14px 0 0}
+#chairNote p{font-size:clamp(14px,4vh,17px);line-height:1.55;margin:10px 0 18px}
+#chairNote .sudoExit{width:100%;margin-top:5px}
+@media(max-height:420px){
+ #leaveJourney{font-size:12px;min-height:35px;padding:6px 12px}
+ #chairNote p{margin:8px 0 12px}
+ .sudoJourney #use{bottom:calc(var(--bottom) + 41px)}
+}

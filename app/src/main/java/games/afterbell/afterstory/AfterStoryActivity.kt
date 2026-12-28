@@ -14,6 +14,7 @@ import android.view.*
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
+import games.afterbell.cross.Crossroads
 import games.afterbell.sudo.Gallery
 import games.afterbell.sudo.hue
 import games.afterbell.sudo.mint
@@ -228,8 +229,19 @@ class AfterStoryActivity : Activity() {
         }, dp(47))
         val caption = column().apply { setPadding(dp(12), 0, dp(8), 0) }
         caption.attach(label(route.name, 20, white, true))
-        caption.attach(label(route.title, 13, accent))
+        caption.attach(label(route.title, 13, accent).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+        })
         bar.attach(caption, 0, WRAP, 1f)
+        bar.attach(action(Crossroads.label(route.id), BG) {
+            getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
+            Crossroads.open(this, "afterstory", route.id, 0)
+        }.apply {
+            background = shape(accent)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+        }, WRAP)
+        bar.attach(Space(this), dp(6), 0)
         bar.attach(action("•••", accent) { options(route) }.apply {
             contentDescription = "Настройки диалога"
             isEnabled = !busy
@@ -283,9 +295,11 @@ class AfterStoryActivity : Activity() {
             panel.attach(action("Выбрать модель", accent) { ai.openLibrary() })
         } else if (!busy) {
             val scene = route.scenes.getOrNull(history.size)
-            if (scene != null) {
+            val suggestions = scene?.suggestions.orEmpty().toMutableList()
+            if (Crossroads.match(this, route.id) != null) suggestions.add(0, "Помнишь нашу партию в шахматы?")
+            if (suggestions.isNotEmpty()) {
                 val choices = row()
-                for (choice in scene.suggestions) {
+                for (choice in suggestions) {
                     choices.attach(action(choice, accent) {
                         input?.setText(choice)
                         input?.setSelection(choice.length)
@@ -338,6 +352,7 @@ class AfterStoryActivity : Activity() {
                 else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
                     .setPositiveButton("Удалить") { _, _ ->
                         save(route, emptyList())
+                        Crossroads.forgetMatch(this, route.id)
                         failure = ""
                         drawPage()
                     }.setNegativeButton("Отмена", null).show()
@@ -369,7 +384,9 @@ class AfterStoryActivity : Activity() {
             val owner = currentCoroutineContext()[Job]
             try {
                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
-                val result = ai.reply(recentTurns(previous), text, route.instruction(prompt, previous.size)) { chunk ->
+                val match = Crossroads.match(this@AfterStoryActivity, route.id)
+                val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
+                val result = ai.reply(recentTurns(previous), text, route.instruction(context, previous.size)) { chunk ->
                     root.post {
                         if (request === owner && current == route && !isDestroyed) {
                             partial = chunk

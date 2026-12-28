@@ -1,7 +1,10 @@
 'use strict';
 const send=(kind,data={})=>window.Rustfish.request(kind,JSON.stringify(data));
-const get=(k,f)=>{try{const val=JSON.parse(localStorage.getItem('r4.'+k));return val==null?f:val}catch(e){return f}};
+const get=(k,f)=>{
+ if(Sudo.memory.has(k))return Sudo.memory.get(k);
+ try{const val=JSON.parse(localStorage.getItem('r4.'+k));return val==null?f:val}catch(e){return f}};
 function store(k,v){
+ if(Sudo.active){Sudo.memory.set(k,v);return true}
  try{localStorage.setItem('r4.'+k,JSON.stringify(v));return true}
  catch(e){notice('Недостаточно места для сохранения');return false}
 }
@@ -45,6 +48,7 @@ function finished(){return !!labels[status]}
 function humanTurn(){return side===2||side===color(fen)}
 function writable(){return focus<0&&!pending&&!finished()&&humanTurn()&&!!fen}
 function persist(){
+ if(Sudo.active)return;
  Club.save();
  store('player',player.id);
  send('save',{line:moves.join(' '),level,side,flip,coords,palette})
@@ -71,13 +75,14 @@ function loaded(value){
  if(performed)afterPly(prior,performed);
  if(book){play(book);return}
  if(performed&&finished()){
+  if(Sudo.active)send('sudoResult',{outcome:Sudo.result()});
   Club.complete();archive();
   const version=gen;setTimeout(()=>{if(!School.active()&&!Practice.active()&&version===gen&&focus<0&&$('modal').hidden)outcome()},410)
  }
 }
 function outcome(){
  sheet('Партия завершена','<h2 class="accent">'+esc(resultText())+'</h2><p>'+esc(result())+' · '+Math.ceil(moves.length/2)+' ходов</p>'+
- Club.summary()+action('review','Разобрать партию','stats')+(side===2?'':action('talk','Обсудить финал','chat','secondary'))+action('bots','Сыграть ещё','plus','secondary'))
+ (Sudo.active?Sudo.summary():Club.summary()+action('review','Разобрать партию','stats')+(side===2?'':action('talk','Обсудить финал','chat','secondary'))+action('bots','Сыграть ещё','plus','secondary')))
 }
 function play(m){
  if(!legal.includes(m))return;
@@ -214,13 +219,13 @@ $('board').onpointerup=e=>{
  const s=where(e);if(g.drag){paint();if(s&&s!==g.s)tap(s)}else if(s)tap(s)
 };
 $('board').onpointercancel=()=>{gesture=null;if(fen)paint()};
-function bots(){Club.lobby()}
+function bots(){if(Sudo.girl)selectBot(Sudo.girl.id);else Club.lobby()}
 function selectBot(id){
- draft=allBots().find(b=>b.id===id)||null;
+ draft=Sudo.girl||allBots().find(b=>b.id===id)||null;
  seat=side===1?1:0;
  const edit=draft&&custom.includes(draft);
  sheet(draft?draft.name:'Игра вдвоём',(draft?Club.profile(draft)+'<h3>Твой цвет</h3><div class="pair seg">'+['Белые','Чёрные','Случайно'].map((k,i)=>action('seat:'+i,k,'',i===seat?'active':'')).join('')+'</div>':'')+
- (moves.length?'<p style="margin-top:14px">Текущая партия останется в истории.</p>':'')+action('new','Начать партию','plus')+
+ (moves.length&&!Sudo.active?'<p style="margin-top:14px">Текущая партия останется в истории.</p>':'')+action('new','Начать партию','plus')+
  (draft&&side!==2&&moves.length&&!finished()?action('swap','Сменить бота и продолжить','bot','secondary'):'')+
  (draft&&Number.isInteger(draft.cat)?
   (draft===Kotiki.trainer()?action('coach','Твой тренер · '+draft.name,'star','secondary'):action('train:'+draft.id,'Назначить тренером','star','secondary'))+
@@ -254,11 +259,12 @@ function saveBot(){
  }
 }
 function archive(){
- if(!moves.length)return;
+ if(Sudo.active||!moves.length)return;
  const x={line:moves.join(' '),side,level,flip,id:player.id,name:side===2?'Игра вдвоём':player.name,stamp:new Date().toLocaleDateString('ru-RU'),result:result()};
  store('history',[x,...get('history',[]).filter(y=>y.line!==x.line||y.id!==x.id)].slice(0,40))
 }
 function newGame(swap=false){
+ if(Sudo.active)send('sudoResult',{outcome:'started'});
  resetTalk();
  if(!swap){archive();moves=[];side=!draft?2:seat===2?Math.floor(Math.random()*2):seat;flip=side===1}
  if(draft){player=draft;level=draft.level}
@@ -389,6 +395,7 @@ function share(){
  send('share',{text:Object.keys(tags).map(k=>'['+k+' "'+tags[k]+'"]').join('\n')+'\n\n'+notation.map((s,i)=>(i%2?'':(1+i/2)+'. ')+s).join(' ')+' '+res})
 }
 function back(){
+ if(Sudo.active)return send('exit');
  if(School.active())return School.back();
  if(Practice.active())return $('modal').hidden?Practice.exit():dismiss();
  if(!$('modal').hidden&&$('modeSearch'))return coach();
@@ -397,6 +404,7 @@ function back(){
  if(!$('modal').hidden)dismiss();else if(focus>=0)closeReview();else send('exit')
 }
 function act(k,v){
+ if(Sudo.active&&k==='sudoExit')return send('exit');
  if(School.action(k,v))return;
  if(Practice.action(k,v))return;
  if(pending&&pending.op==='snapshot'&&!['dismiss','back','sound'].includes(k))return;
@@ -420,6 +428,7 @@ function act(k,v){
  case 'new':case 'swap':newGame(k==='swap');break;
  case 'promote':dismiss();play(v);break;
  case 'undo':
+  if(Sudo.active&&finished())return outcome();
   if(!moves.length||focus>=0||side===1&&moves.length===1)return notice('Нет хода для отмены');
   Club.assist(2);resetTalk();abort();moves.pop();if(side!==2&&moves.length%2!==side)moves.pop();
   report=[];resetCoach();snapshot();break;
@@ -498,6 +507,7 @@ function readyGame(d){
  activeEngine=(bundled.includes(saved)||(saved==='torch'&&endpoint))?saved:'rustfish';
  moves=d.line?d.line.split(' '):[];
  side=d.side;level=d.level;flip=d.flip;palette=d.palette;coords=d.coords;
+ if(Sudo.enter(d.sudoOpponent))return;
  player=allBots().find(b=>b.id===get('player','')&&b.level===level)||roster[level-1];
  Club.restore();report=[];focus=-1;resetCoach();snapshot()
 }

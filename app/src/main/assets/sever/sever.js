@@ -13,7 +13,7 @@ const explorers=(()=>{
  const slot=20000
  const goal=new T.Vector3(),camAim=new T.Vector3(),offset=new T.Vector3()
  function saveLook(){
-  try{localStorage.setItem('sever.avatar.1',JSON.stringify({outfit,third}))}catch{}
+  try{saveOption('sever.avatar.1',JSON.stringify({outfit,third}))}catch{}
  }
  function soundAt(id,time,index=style){
   const song=dances[index]
@@ -252,6 +252,7 @@ const explorers=(()=>{
    const stored=JSON.parse(localStorage.getItem('sever.avatar.1'))
    if(stored&&Expedition.valid(stored.outfit)){outfit=stored.outfit;third=stored.third!==false}
   }catch{}
+  if(window.severJourney)third=false
   Expedition.light(scene);closet()
   $('perspective').textContent=third?'1P':'3P'
   $('perspective').onclick=changeView
