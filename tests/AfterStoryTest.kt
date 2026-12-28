@@ -18,6 +18,25 @@ fun main() {
             }
         }
     }
+    val reactions = mutableSetOf<String>()
+    for (actor in routes) {
+        fun react(text: String, prior: List<Exchange> = emptyList()) =
+            Attachment.read(actor.id, prior, text)
+        val ordinary = react("Давай в другой день?")
+        check(ordinary.strength == 1)
+        check(react("Привет, " + actor.name).strength == 1)
+        check(react("Ты мне нравишься, я люблю тебя").strength == 2)
+        val jealousy = react("Я встречаюсь с другой")
+        check(jealousy.strength == 3 && jealousy.direction.contains("ревнуешь"))
+        check(reactions.add(jealousy.action) && jealousy.action in jealousy.instruction())
+        check(react("Хватит. Я люблю другую").strength == 0)
+        check(react("Я не люблю тебя").strength == 0)
+        check(react("Не уходи").strength == 2)
+        val pause = listOf(Exchange("Стоп!", "Хорошо.")) + List(6) { Exchange("Сегодня тепло?", "Да.") }
+        check(react("Моя девушка",pause).strength == 0)
+        check(react("Продолжим",pause).strength > 0)
+        check(Attachment.read(actor.id, emptyList(), "Ты ревнуешь?", true).strength == 0)
+    }
     val lines = (1..9).map { Exchange("Игрок $it", "Реплика $it") }
     check(recentTurns(lines) == lines.takeLast(4))
     check(recentTurns(lines + Exchange("Текст", "Р".repeat(1300))).isEmpty())

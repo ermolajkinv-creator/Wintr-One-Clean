@@ -35,7 +35,7 @@ class Gallery(private val ctx:Context){
     private fun bitmap(name:String):Bitmap=cache.get(name)?:ctx.assets.open("sudo/art/"+name+".png").use {
         BitmapFactory.decodeStream(it)!!.also { bmp-> cache.put(name,bmp) }
     }
-    fun paint(canvas:Canvas,room:String,box:RectF,focus:Float=.5f) {
+    fun paint(canvas:Canvas,room:String,box:RectF,focus:Float=.5f, light: Paint = brush) {
         val key=sheets.entries.firstOrNull { room in it.value }?.key
         val bmp=bitmap(key ?: if(room=="window") "window" else "cover")
         val n=if(key==null)0 else sheets.getValue(key).indexOf(room)
@@ -46,15 +46,15 @@ class Gallery(private val ctx:Context){
         val ch=(box.height()/scale).roundToInt()
         val x=(w*focus-cw/2).roundToInt().coerceIn(2,w-2-cw)+(n%2)*w
         val y=(h-ch)/2+(n/2)*h
-        canvas.drawBitmap(bmp,Rect(x,y,x+cw,y+ch),box,brush)
+        canvas.drawBitmap(bmp,Rect(x,y,x+cw,y+ch),box,light)
     }
-    fun actor(canvas:Canvas,id:String,x:Float,top:Float,height:Float) {
+    fun actor(canvas:Canvas,id:String,x:Float,top:Float,height:Float, light: Paint = brush) {
         val solo=id=="rin" || id=="yuna"
         val bmp=bitmap(if(solo) id else "girls")
         val w=if(solo)bmp.width else bmp.width/2
         val start=if(id=="aki")w else 0
         val width=w*height/bmp.height
-        canvas.drawBitmap(bmp,Rect(start,0,start+w,bmp.height),RectF(x-width/2,top,x+width/2,top+height),brush)
+        canvas.drawBitmap(bmp,Rect(start,0,start+w,bmp.height),RectF(x-width/2,top,x+width/2,top+height),light)
     }
 }
 class Artwork(ctx:Context,val gallery:Gallery):View(ctx) {

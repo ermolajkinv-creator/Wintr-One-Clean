@@ -19,12 +19,21 @@ internal class WindowScene(
     private val art: Gallery,
     private val state: WindowState,
     lead: Route = state.actor(),
+    pressure: Int = 0,
     private val inspect: ((Int) -> Unit)? = null
 ) : FrameLayout(context) {
     private val density = resources.displayMetrics.density
     private val cover = inspect == null
     private val actor = lead.id
     private val overwritten = state.originalTake != null
+    private val tension = when {
+        overwritten -> 3
+        WindowStory.page(state).ending != null -> 0
+        pressure < 0 -> 0
+        else -> max(pressure, if (state.node == "start" && state.clues == 0) 1 else 2)
+    }
+    private val lighting = RoomLighting(RoomLight.read(context), tension)
+    private val mirror = Path()
     private val closeUp = overwritten && state.id in listOf("mio", "aki", "rin")
     private val room = when {
         closeUp -> state.id + "Fear"
@@ -32,7 +41,7 @@ internal class WindowScene(
         state.id == "yuna" -> "window"
         else -> "window_" + state.id
     }
-    private val light = if (overwritten) 0x00ff253b else when (state.id) {
+    private val light = if (tension == 3) 0x00ff253b else when (state.id) {
         "mio" -> 0x0052bdff
         "aki" -> 0x00ff5797
         "rin" -> 0x0010d8ad
@@ -135,6 +144,9 @@ internal class WindowScene(
             if (i == 0) loops.moveTo(x, y) else loops.lineTo(x, y)
         }
         measure.setPath(loops, false)
+        lighting.layout(w, h, centers[1].x, actorY + actorHeight * .24f)
+        mirror.rewind()
+        mirror.addOval(cx - radius, cy - radius, cx + radius, cy + radius, Path.Direction.CW)
         glow = RadialGradient(cx, cy, radius * 1.43f, 0x80000000.toInt() or light, light, Shader.TileMode.CLAMP)
         fade = if (cover) LinearGradient(0f, 0f, w * .69f, 0f,
             intArrayOf(0xff081020.toInt(), 0xdd0a1429.toInt(), 0x00091221),
@@ -146,8 +158,20 @@ internal class WindowScene(
         if (radius <= 0f) return
         val time = if (moving) SystemClock.uptimeMillis() else 0L
         val phase = (time % 6200L) / 6200f
-        art.paint(canvas, room, sky)
-        canvas.drawColor(0x28030c28)
+        art.paint(canvas, room, sky, light = lighting.backdrop)
+        lighting.illuminate(canvas)
+        // The reflection looks back from the wrong pane. It steps closer when jealousy rises.
+        if (!cover && !overwritten && tension >= 2) {
+            val cx = centers[0].x
+            val cy = centers[0].y
+            val size = radius * (if (tension == 3) 4.65f else 3.4f)
+            canvas.save()
+            canvas.clipPath(mirror)
+            canvas.scale(-1f, 1f, cx, cy)
+            val dx = if (actor == "aki") size * .078f else 0f
+            art.actor(canvas, actor, cx - dx, cy - radius, size, lighting.reflection)
+            canvas.restore()
+        }
         paint.color = Color.WHITE
         paint.shader = glow
         canvas.drawRect(sky, paint)
@@ -177,7 +201,8 @@ internal class WindowScene(
             canvas.drawCircle(x, y, density * (.55f + i % 4 * .28f), paint)
         }
         val actorX = centers[1].x - if (actor == "aki") actorHeight * .074f else 0f
-        if (!closeUp) art.actor(canvas, actor, actorX, actorY, actorHeight)
+        if (!closeUp) art.actor(canvas, actor, actorX, actorY, actorHeight, lighting.subject)
+        lighting.shade(canvas)
         if (overwritten) {
             canvas.drawColor(0x39810012)
             paint.color = 0x5204091a

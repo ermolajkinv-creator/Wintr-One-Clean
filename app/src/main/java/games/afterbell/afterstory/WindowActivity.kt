@@ -236,6 +236,20 @@ class WindowActivity : Activity() {
         tab(if (aiMode) "Сюжет" else "ИИ", .84f, mint, 0xff123039.toInt()) { show(state, ai = !aiMode) }
         bar.space(5)
         tab("Улики $count/3", 1.18f, GOLD, PANEL) { show(state, "notes") }
+        val lighting = RoomLight.read(this)
+        bar.space(4)
+        bar.put(button(lighting.title, if (lighting == RoomLight.LAMP) NIGHT else GOLD,
+            if (lighting == RoomLight.LAMP) GOLD else PANEL) {
+            stash()
+            lighting.advance(this)
+            render()
+        }.apply {
+            contentDescription = "Свет · " + lighting.title
+            textSize = if (config.screenWidthDp < 390) 12f else 14f
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            minWidth = dp(50)
+            isEnabled = !talk.busy
+        }, AUTO)
         root.put(bar)
 
         val wide = config.screenWidthDp >= 550 && config.screenWidthDp > config.screenHeightDp
@@ -246,7 +260,9 @@ class WindowActivity : Activity() {
             state.id == "all" -> routes.find { it.name == WindowStory.page(state).speaker } ?: state.actor()
             else -> state.actor()
         }
-        val scene = WindowScene(this, art, state, lead) { i ->
+        val echo = if (speaking) talk.echo(state, lead) else null
+        val scene = WindowScene(this, art, state, lead,
+            echo?.let { if (it.strength == 0) -1 else it.strength } ?: 0) { i ->
             show(WindowStory.inspect(state, i), i.toString())
         }
         val text = column().apply { setPadding(dp(16), dp(7), dp(16), dp(if (speaking) 8 else 16)) }
@@ -266,7 +282,7 @@ class WindowActivity : Activity() {
         }
         val panel = if (wide) column() else root
         when {
-            speaking -> conversation(text)
+            speaking -> conversation(text, echo)
             sheet.isEmpty() -> dialogue(text)
             sheet == "original" -> with(text) {
                 put(line("WORLD   /   ПОДМЕНА", 15, 0xffff8890.toInt(), true))
@@ -290,10 +306,10 @@ class WindowActivity : Activity() {
             body.put(scroll)
         }
         root.put(body, FULL, 0, 1f)
-        if (speaking) compose(panel)
+        if (speaking) compose(panel, echo)
     }
 
-    private fun conversation(box: LinearLayout) = with(box) {
+    private fun conversation(box: LinearLayout, echo: Echo?) = with(box) {
         val who = actor
         val accent = hue(who.id)
         val beat = WindowStory.page(state)
@@ -314,7 +330,7 @@ class WindowActivity : Activity() {
             talk.busy -> talk.partial.ifEmpty { "Думает…" }
             last != null -> last.exchange.answer
             beat.speaker == who.name -> beat.text
-            else -> "О чём хочешь поговорить?"
+            else -> beat.speaker + "  ·  " + beat.text
         }
         if (talk.busy || last != null) {
             val question = if (talk.busy) talk.draft(state.id, who) else last!!.exchange.player
@@ -324,13 +340,17 @@ class WindowActivity : Activity() {
         val answer = line(response, 17)
         put(answer)
         if (talk.busy) live = answer
+        else if (echo != null && echo.action.isNotEmpty()) {
+            space(5)
+            put(line(echo.action, 14, if (echo.strength >= 2) 0xffffb3ac.toInt() else muted))
+        }
         if (talk.error.isNotEmpty()) {
             space()
             put(line(talk.error, 14, GOLD))
         }
     }
 
-    private fun compose(panel: LinearLayout) {
+    private fun compose(panel: LinearLayout, echo: Echo?) {
         val who = actor
         val ink = hue(who.id)
         // The soft keyboard can leave only one row of space in landscape.
@@ -383,7 +403,9 @@ class WindowActivity : Activity() {
         } else {
             val suggestions = row()
             val n = talk.current(state.id).count { it.actor == who && it.node == state.node }
-            val prompts = WindowDialogue.suggestions(state, who, n).toMutableList()
+            val prompts = if (echo?.strength == 0 && WindowStory.page(state).ending == null)
+                mutableListOf("Продолжим", "Давай поговорим о другом")
+            else WindowDialogue.suggestions(state, who, n).toMutableList()
             if (EveningPlay.memory(this, state.id).isNotBlank()) {
                 prompts.add(1, Evening.get(state.id).question)
             }

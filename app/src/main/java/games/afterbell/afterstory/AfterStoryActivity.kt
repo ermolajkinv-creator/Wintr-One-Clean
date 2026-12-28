@@ -162,17 +162,22 @@ class AfterStoryActivity : Activity() {
         storage.edit().putString(route.id, data.toString()).remove("draft." + route.id).apply()
     }
 
-    private inner class Portrait(val route: Route, val banner: Boolean) : View(this@AfterStoryActivity) {
+    private inner class Portrait(val route: Route, val banner: Boolean, strength: Int = 0) : View(this@AfterStoryActivity) {
+        private val light = RoomLighting(RoomLight.read(context), strength)
+        override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+            light.layout(w.toFloat(), h.toFloat(), w * (if (banner) .8f else .5f), h * .33f)
+        }
         val paint = Paint()
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat()
             val h = height.toFloat()
             if (w == 0f || h == 0f) return
-            gallery.paint(canvas, route.room, RectF(0f, 0f, w, h))
-            canvas.drawColor(0x41031225)
+            gallery.paint(canvas, route.room, RectF(0f, 0f, w, h), light = light.backdrop)
+            light.illuminate(canvas)
             val height = min(h * (if (banner) 2.45f else 1.68f), w * (if (banner) 1.3f else 2.6f))
             val center = (if (banner) w * .77f else w / 2f) - if (route.id == "aki") height * .089f else 0f
-            gallery.actor(canvas, route.id, center, h * .04f, height)
+            gallery.actor(canvas, route.id, center, h * .04f, height, light.subject)
+            light.shade(canvas)
             paint.shader = if (banner) LinearGradient(0f, 0f, w * .72f, 0f,
                 intArrayOf(0xff091526.toInt(), 0xeb091526.toInt(), 0x00091526),
                 floatArrayOf(0f, .43f, 1f), Shader.TileMode.CLAMP)
@@ -219,7 +224,13 @@ class AfterStoryActivity : Activity() {
         val margin = dp(max(if (wide) 32 else 15, (widthDp - 920) / 2))
         body.setPadding(margin, dp(18), margin, dp(24))
         val header = row()
-        header.attach(code("WORLD OS   /   23:47", mint), 0, WRAP, 1f)
+        header.attach(code(if (compact) "23:47" else "WORLD   /   23:47", mint), 0, WRAP, 1f)
+        val light = RoomLight.read(this)
+        header.attach(action("Свет · " + light.title, hue("yuna")) {
+            light.advance(this)
+            drawPage()
+        }, WRAP)
+        header.attach(Space(this), dp(6), 1)
         header.attach(action("AICore", mint, ::chooseAi).apply {
             if (ai.nano && ai.enabled) {
                 background = shape(mint)
@@ -246,7 +257,7 @@ class AfterStoryActivity : Activity() {
         intro.attach(label(WindowStory.title(state.id), if (compact) 21 else 25, white, true).apply {
             setPadding(0, dp(6), 0, dp(2))
         })
-        intro.attach(label("Кто за тебя ответил?", 14))
+        intro.attach(label("Каждая просила тебя себе.", 14))
         intro.attach(Space(this), MATCH, dp(13))
         val modes = row()
         modes.attach(action("У окна", BG) { openWindow() }.apply {
@@ -346,7 +357,8 @@ class AfterStoryActivity : Activity() {
         val messages = column().apply { setPadding(dp(14), dp(8), dp(14), dp(10)) }
         val scroll = ScrollView(this).apply { addView(messages, MATCH, WRAP) }
         thread = scroll
-        val portrait = Portrait(route, false)
+        val echo = history.lastOrNull()?.let { Attachment.read(route.id, history.dropLast(1), it.player) }
+        val portrait = Portrait(route, false, echo?.strength ?: 0)
         val chat = column()
         if (wide) {
             panels.attach(portrait, 0, MATCH, .38f)
@@ -376,6 +388,10 @@ class AfterStoryActivity : Activity() {
             bubble(true, pair.player)
             bubble(false, pair.answer)
         }
+        if (!busy && echo != null && echo.action.isNotEmpty()) {
+            messages.attach(label(echo.action, 14, if (echo.strength >= 2) 0xffffb3ac.toInt() else muted)
+                .apply { setPadding(dp(9), dp(8), dp(9), 0) })
+        }
         if (busy) {
             bubble(true, draft)
             live = bubble(false, partial.ifEmpty { ai.label + " · жду ответа…" })
@@ -394,7 +410,11 @@ class AfterStoryActivity : Activity() {
             panel.attach(tools)
         } else if (!busy) {
             val scene = route.scenes.getOrNull(history.size)
-            val suggestions = scene?.suggestions.orEmpty().toMutableList()
+            val suggestions = when {
+                echo?.strength == 0 -> mutableListOf("Продолжим", "Давай поговорим о другом")
+                scene != null -> scene.suggestions.toMutableList()
+                else -> mutableListOf("Ты ревнуешь?", "Мне тоже мало одного вечера", "Хватит")
+            }
             if (Crossroads.match(this, route.id) != null) suggestions.add(0, "Помнишь нашу партию в шахматы?")
             if (book.memory(route.id).isNotEmpty()) suggestions.add(0, "Помнишь тот вечер у окна?")
             if (EveningPlay.memory(this, route.id).isNotBlank()) suggestions.add(0, "Что тебе запомнилось в нашей игре?")
@@ -448,9 +468,13 @@ class AfterStoryActivity : Activity() {
 
     private fun options(route: Route) {
         AlertDialog.Builder(this).setTitle(ai.label)
-            .setItems(arrayOf("Выбор ИИ", "Начать заново")) { _, which ->
+            .setItems(arrayOf("Выбор ИИ", "Начать заново", "Свет · " + RoomLight.read(this).title)) { _, which ->
                 if (which == 0) chooseAi()
-                else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
+                else if (which == 2) {
+                    rememberDraft()
+                    RoomLight.read(this).advance(this)
+                    drawPage()
+                } else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
                     .setPositiveButton("Удалить") { _, _ ->
                         save(route, emptyList())
                         Crossroads.forgetMatch(this, route.id)
@@ -487,7 +511,10 @@ class AfterStoryActivity : Activity() {
                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
-                val result = ai.reply(recentTurns(previous), text, route.instruction(context + book.memory(route.id) + EveningPlay.memory(this@AfterStoryActivity, route.id), previous.size)) { chunk ->
+                val tone = Attachment.read(route.id, previous, text)
+                val instruction = route.instruction(context, previous.size) + book.memory(route.id) +
+                    EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
+                val result = ai.reply(recentTurns(previous), text, instruction) { chunk ->
                     root.post {
                         if (request === owner && current == route && !isDestroyed) {
                             partial = chunk

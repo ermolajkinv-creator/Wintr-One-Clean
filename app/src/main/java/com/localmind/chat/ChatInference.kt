@@ -100,23 +100,12 @@ internal class ChatInference private constructor(private val app: Context) {
                 else -> "Предел контекста определяет движок LiteRT при обработке запроса."
             }
         }
-        val limit = optionalTokenInfo {
+        val limit = nanoMetadata {
             val client = nanoClient(mode)
             try { client.getTokenLimit() } finally { client.close() }
         }
-        if (limit != null) "Контекст AICore — $limit токенов на запрос, историю и ответ."
+        if (limit != null && limit > 0) "Контекст AICore — $limit токенов на запрос, историю и ответ."
         else "Предел токенов сообщит AICore, когда модель станет доступна."
-    }
-
-    /** Token accounting is optional on older AICore versions. The actual request still runs there. */
-    private suspend fun optionalTokenInfo(read: suspend () -> Int): Int? = try {
-        read().takeIf { it > 0 }
-    } catch (cancelled: CancellationException) {
-        throw cancelled
-    } catch (_: Exception) {
-        null
-    } catch (_: LinkageError) {
-        null
     }
 
     fun nanoClient(mode: Mode): GenerativeModel =
@@ -129,36 +118,15 @@ internal class ChatInference private constructor(private val app: Context) {
             })
         } else Generation.getClient()
 
-    suspend fun askNano(mode: Mode, session: String, previous: List<Turn>, prompt: String, instruction: String?): String {
+    suspend fun askNano(mode: Mode, session: String, previous: List<Turn>, prompt: String, instruction: String?,
+                        shortReply: ReplyObserver? = null): String {
         val client = nanoClient(mode)
         return try {
-            val nativeRule = instruction?.takeIf { Feature.SYSTEM_PROMPT in client.getAvailableFeatures() }
-            val input = if (instruction != null && nativeRule == null) {
-                "Правила чата:\n$instruction\n\nСообщение:\n$prompt"
-            } else prompt
-            val contents = (previous + Turn(true, input)).map { turn ->
-                Content.Builder()
-                    .setRole(if (turn.user) Content.Role.USER else Content.Role.MODEL)
-                    .addPart(TextPart(turn.text))
-                    .build()
+            if (shortReply != null) client.shortNanoReply(session, previous, prompt, instruction, shortReply)
+            else {
+                val request = client.nanoRequest(session, previous, prompt, instruction, compact = false)
+                client.generateContent(request).candidates.firstOrNull()?.text.orEmpty()
             }
-            val builder = GenerateContentRequest.Builder(contents).apply {
-                nativeRule?.let { systemInstruction = SystemInstruction(it) }
-                sessionId = session
-            }
-            var request = builder.build()
-            val limit = optionalTokenInfo { client.getTokenLimit() }
-            if (limit != null) {
-                val used = optionalTokenInfo { client.countTokens(request).totalTokens }
-                if (used != null) {
-                    val remaining = PromptLimits.remainingForReply(used, limit)
-                    if (request.maxOutputTokens > remaining) {
-                        builder.maxOutputTokens = remaining
-                        request = builder.build()
-                    }
-                }
-            }
-            client.generateContent(request).candidates.firstOrNull()?.text.orEmpty()
         } finally {
             client.close()
         }

@@ -62,7 +62,7 @@ class ChatInference {
         check(mode==Mode.NANO)
         return NanoClient()
     }
-    suspend fun askNano(mode:Mode,session:String,previous:List<Turn>,prompt:String,instruction:String?):String {
+    suspend fun askNano(mode:Mode,session:String,previous:List<Turn>,prompt:String,instruction:String?,shortReply:ReplyObserver?=null):String {
         check(mode==Mode.NANO && session.isNotBlank())
         engines.add(mode)
         nanoSessions.add(session)
@@ -71,6 +71,8 @@ class ChatInference {
         history.add(previous.toList())
         delay(delayMs)
         check(nanoStatus==FeatureStatus.AVAILABLE && !fail) { "AICore недоступен" }
+        check(shortReply != null && shortReply.active())
+        shortReply.partial("Ответ Nano")
         return "Ответ Nano "+questions.size
     }
     suspend fun askLocal(previous:List<Turn>,question:String,system:String,observer:ReplyObserver,waitForEngine:Boolean,requireGpu:Boolean):String {

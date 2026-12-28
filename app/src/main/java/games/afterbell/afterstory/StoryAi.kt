@@ -42,22 +42,32 @@ internal class StoryAi(private val context: Context) {
             .setAction("games.afterbell.SELECT_MODEL").putExtra("showLibrary", true))
     }
 
+    private fun requireAccess() = check(enabled) { "AICore отключён в TerraCode." }
+
     // Only the explicit download action can start downloading the system model.
     suspend fun status(download: Boolean = false, report: (Long) -> Unit = {}): Int {
-        check(enabled) { "AICore отключён в TerraCode." }
+        requireAccess()
         val client = inference.nanoClient(Mode.NANO)
         try {
-            suspend fun checkNow() = withTimeoutOrNull(20_000L) { client.checkStatus() }
-                ?: error("AICore не ответил. Повтори проверку.")
+            suspend fun checkNow(): Int {
+                requireAccess()
+                val status = withTimeoutOrNull(20_000L) { client.checkStatus() }
+                    ?: error("AICore не ответил. Повтори проверку.")
+                requireAccess()
+                return status
+            }
             val initial = checkNow()
             if (!download || initial != FeatureStatus.DOWNLOADABLE) return initial
-            client.download().collect { event ->
-                when (event) {
-                    is DownloadStatus.DownloadProgress -> report(event.totalBytesDownloaded)
-                    is DownloadStatus.DownloadFailed -> throw event.e
-                    else -> Unit
+            withTimeoutOrNull(15 * 60_000L) {
+                client.download().collect { event ->
+                    requireAccess()
+                    when (event) {
+                        is DownloadStatus.DownloadProgress -> report(event.totalBytesDownloaded)
+                        is DownloadStatus.DownloadFailed -> throw event.e
+                        else -> Unit
+                    }
                 }
-            }
+            } ?: error("Загрузка занимает слишком много времени. Проверь статус AICore.")
             return checkNow()
         } finally {
             client.close()
@@ -71,8 +81,15 @@ internal class StoryAi(private val context: Context) {
             // Pass only the bounded transcript from this room, never a cached session from another route.
             val result = try {
                 when (status()) {
-                    FeatureStatus.AVAILABLE -> inference.askNano(Mode.NANO, UUID.randomUUID().toString(),
-                        previous, question, system)
+                    FeatureStatus.AVAILABLE -> {
+                        check(nano) { "Выбор модели изменился. Повтори запрос." }
+                        withTimeoutOrNull(90_000L) {
+                            val generation = currentCoroutineContext()
+                            val observer = ReplyObserver({ generation.isActive && enabled && nano }, partial)
+                            inference.askNano(Mode.NANO, UUID.randomUUID().toString(),
+                                previous, question, system, shortReply = observer)
+                        } ?: error("Gemini Nano долго не отвечает. Повтори запрос или выбери GPU.")
+                    }
                     FeatureStatus.DOWNLOADABLE -> error("Открой AICore и загрузи Gemini Nano.")
                     FeatureStatus.DOWNLOADING -> error("AICore ещё загружает Gemini Nano.")
                     else -> error("На этом устройстве Gemini Nano пока недоступна. Выбери GPU.")
@@ -83,6 +100,8 @@ internal class StoryAi(private val context: Context) {
                 throw IllegalStateException(if (e is IllegalStateException) e.message ?: help else help, e)
             }
             job.ensureActive()
+            requireAccess()
+            check(nano) { "Выбор модели изменился. Повтори запрос." }
             check(result.isNotBlank()) { "Gemini Nano не ответила. Измени реплику или выбери GPU." }
             return result
         }

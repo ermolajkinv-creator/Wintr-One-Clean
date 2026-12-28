@@ -129,9 +129,21 @@ internal class StoryModels(
         message.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         work = scope.launch {
             val result = try {
-                ai.status(download) { bytes ->
+                var state = ai.status(download) { bytes ->
                     if (ticket == version) message.text = "Загружено " + bytes / 1_048_576 + " МБ"
                 }
+                // Returning to a system download only observes it. Never start a second download.
+                if (state == FeatureStatus.DOWNLOADING && ticket == version) {
+                    message.text = "Android загружает Gemini Nano. Проверю готовность автоматически."
+                    controls.put(button("Проверить ещё раз", mint, ink) { checkNano() })
+                    var attempts = 0
+                    while (state == FeatureStatus.DOWNLOADING && attempts++ < 12) {
+                        delay(5_000L)
+                        if (ticket != version) return@launch
+                        state = ai.status()
+                    }
+                }
+                state
             } catch (e: CancellationException) {
                 throw e
             } catch (_: LinkageError) {
@@ -141,8 +153,9 @@ internal class StoryModels(
             }
             ensureActive()
             if (ticket != version) return@launch
+            controls.removeAllViews()
             message.text = when (result) {
-                FeatureStatus.AVAILABLE -> "Готово. Файл модели не нужен."
+                FeatureStatus.AVAILABLE -> "Готово. В разговорах реплика появится по мере набора."
                 FeatureStatus.DOWNLOADABLE -> "Модель доступна для загрузки."
                 FeatureStatus.DOWNLOADING -> "Android загружает модель. Проверь статус чуть позже."
                 FeatureStatus.UNAVAILABLE -> "Gemini Nano недоступна на этом устройстве. Можно выбрать модель на GPU."

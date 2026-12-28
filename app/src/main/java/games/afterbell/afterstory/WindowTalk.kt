@@ -57,6 +57,16 @@ internal class WindowTalk(
         return log(room).filter { it.run == run }
     }
 
+    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String): Echo =
+        Attachment.read(actor.id, turns.filter { it.actor == actor }.map { it.exchange }, text,
+            WindowStory.page(s).ending != null)
+
+    fun echo(s: WindowState, actor: Route): Echo? {
+        val turns = current(s.id)
+        val last = turns.lastOrNull()?.takeIf { it.node == s.node && it.actor == actor } ?: return null
+        return mood(s, actor, turns.dropLast(1), last.exchange.player)
+    }
+
     fun newRun(room: String) {
         memory.edit().putInt("run.$room", runNumber(room) + 1).apply()
     }
@@ -99,7 +109,9 @@ internal class WindowTalk(
             render()
             return
         }
-        val previous = recentTurns(current(s.id).map { turn ->
+        val turns = current(s.id)
+        val echo = mood(s, actor, turns, message)
+        val previous = recentTurns(turns.map { turn ->
             val old = turn.exchange
             if (s.id == "all") old.copy(answer = turn.actor.name + " — " + old.answer) else old
         })
@@ -110,7 +122,8 @@ internal class WindowTalk(
             try {
                 val persona = context.assets.open("afterstory/" + actor.id + ".txt").bufferedReader().use { it.readText() }
                 val match = if (s.id == "all") null else Crossroads.match(context, actor.id)
-                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice) + EveningPlay.memory(context, s.id)
+                val instruction = WindowDialogue.instruction(s, actor, persona, match, choice) +
+                    EveningPlay.memory(context, s.id) + "\n" + RoomLight.read(context).direction + echo.instruction()
                 val answer = local.reply(previous, message, instruction) { part ->
                     scope.launch {
                         if (request === owner) {

@@ -138,4 +138,44 @@ public class StoryNanoTest extends WindowUi {
         assertEquals(0,ChatInference.downloads);
         clientsClosed();
     }
+
+    @Test public void inProgressDoesNotStartANewDownload() {
+        ChatInference.nanoStatus = FeatureStatus.DOWNLOADING;
+        menu();
+        tap("AICore");
+        ChatInference.nanoStatus = FeatureStatus.AVAILABLE;
+        idle(5400);
+        settle();
+        find("Использовать AICore");
+        assertEquals(0, ChatInference.downloads);
+        clientsClosed();
+    }
+
+    @Test public void jealousyLightingAndBoundaryFollowTheActiveRoom() throws Exception {
+        ChatInference.nanoStatus = FeatureStatus.AVAILABLE;
+        models().edit().putBoolean("afterStoryNano",true).apply();
+        launch("yuna",true);
+        entry().setText("Я встречаюсь с другой");
+        tap("Свет · Ночь");
+        assertEquals("Я встречаюсь с другой",entry().getText().toString());
+        snapshot("lamp");
+        tap("Отправить");
+        assertTrue(ChatInference.prompts.get(0).contains("Ты ревнуешь"));
+        assertTrue(ChatInference.prompts.get(0).contains("Горит тёплая лампа"));
+        find("В звуке чужого имени слышен щелчок ножниц.");
+        tap("Свет · Лампа");
+        recreate();
+        find("Тьма");
+        snapshot("dark");
+        tap("Свет · Тьма");
+        snapshot("reflection");
+        send("Хватит");
+        assertTrue(ChatInference.prompts.get(1).contains("Остановись"));
+        find("Продолжим");
+        send("Как дела?");
+        assertTrue(ChatInference.prompts.get(2).contains("просил остановиться"));
+        send("Продолжим");
+        assertFalse(ChatInference.prompts.get(3).contains("просил остановиться"));
+        clientsClosed();
+    }
 }

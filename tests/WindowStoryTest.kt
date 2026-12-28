@@ -64,6 +64,30 @@ fun main() {
         val bonus = WindowStory.choose(WindowStory.choose(inspected, 2), 0)
         check(WindowStory.page(bonus).ending in found.getValue(id) - ordinary.toSet())
     }
+    // 1.30.0 uses the node names for resumes and the Russian ending titles for the album.
+    // In particular, changing an overwritten ending's title would lock an existing WORLD record.
+    val previousRuns = mapOf(
+        "mio" to "start dates fine roof note chair invite late street secret bonus",
+        "aki" to "start knock quiet sneeze yard signal request broadcast stairs secret bonus",
+        "rin" to "start hand camera heel strap caught timer home now secret bonus",
+        "yuna" to "start film pin camera loop door wait sleep walk secret bonus",
+        "all" to "start chair crowd clock school wave ticket summer show secret bonus"
+    )
+    val previousEndings = mapOf(
+        "mio" to setOf("Продлено до утра", "Один на двоих", "Пятый стул"),
+        "aki" to setOf("Прямой эфир", "Без записи", "Сторона Б"),
+        "rin" to setOf("За краем кадра", "Десять секунд", "Кадр 05"),
+        "yuna" to setOf("Тихий сеанс", "Снаружи", "Премьера"),
+        "all" to setOf("Длинной дорогой", "Пять теней", "До завтра")
+    )
+    previousRuns.forEach { (id, nodes) ->
+        check(found.getValue(id).containsAll(previousEndings.getValue(id)))
+        for (node in nodes.split(' ')) {
+            val mask = if (node == "secret" || node == "bonus") 7 else 5
+            val state = WindowStory.restore("$id:$node:$mask")
+            check(state == WindowState(id, node, mask))
+        }
+    }
     val originals = visited.filter { it.originalTake != null }
     check(originals.map { it.id }.toSet() == stories.toSet())
     check(originals.map { it.originalTake }.toSet().size == 5)
