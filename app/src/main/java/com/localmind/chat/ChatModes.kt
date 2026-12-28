@@ -19,7 +19,7 @@ private val builtinModes = builtInPresets.map { preset ->
 }
 
 internal fun chatModes(saved: List<ChatRule>): List<ChatMode> {
-    val used = builtinModes.mapTo(mutableSetOf("/exit")) { it.command }
+    val used = builtinModes.mapTo(mutableSetOf("/exit", "/phone", "/ide", "/телефон")) { it.command }
     val commands = saved.sortedBy { it.id }.associate { rule ->
         val slug = Normalizer.normalize(rule.name, Normalizer.Form.NFKC).lowercase(Locale.ROOT)
             .replace(separators, "-").trimStart('-', '_').trimEnd('-').ifEmpty { "preset" }

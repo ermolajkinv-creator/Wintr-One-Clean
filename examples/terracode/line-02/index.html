@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUDO · Линия 02</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <strong>SUDO <span>/</span> ЛИНИЯ 02</strong>
+      <div id="count">0 / 3</div>
+    </header>
+    <section class="scope" aria-hidden="true">
+      <div class="scale"><span id="state"></span><span id="clock"></span></div>
+      <svg viewBox="0 0 640 164">
+        <path id="echo"></path>
+        <path id="signal"></path>
+      </svg>
+      <div class="scale"><span>CH 02</span><span>WORLD &nbsp; / &nbsp; REC</span></div>
+    </section>
+    <article aria-live="polite">
+      <h1 id="title"></h1>
+      <p id="story"></p>
+    </article>
+    <div id="actions"></div>
+  </main>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -10,8 +10,8 @@ android {
         applicationId 'dev.wintr.suite'
         minSdk 28
         targetSdk 35
-        versionCode 34
-        versionName '1.29.1'
+        versionCode 35
+        versionName '1.30.0'
         // Optional parallel install when the original signing key isn't available.
         def schoolBuild = providers.gradleProperty('rustfishPreview').isPresent()
         def preview = providers.gradleProperty('windowPreview').isPresent()

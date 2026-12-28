@@ -16,7 +16,7 @@ final class Search {
             case "Winter Tube":return "youtube ютуб ютюб видео музыка ролики";
             case "WinterT · Инструменты":return "тикток tiktok тик ток клипы";
             case "Winter Browser":return "internet browser браузер интернет сайт вкладки";
-            case "LocalMind":return "чат chat ai модели нейросеть ии локалмайнд";
+            case "TerraCode": case "LocalMind":return "терракод terracode localmind ide код телефон команды управление редактор чат chat ai модели нейросеть ии локалмайнд";
             case "Gemma 4 E4B":return "джемма гемма модели чат ai нейросеть";
             case "iWinter":return "айфон iphone ipad эмулятор айвинтер ios";
             case "Steam":return "стим стриминг steamlink";

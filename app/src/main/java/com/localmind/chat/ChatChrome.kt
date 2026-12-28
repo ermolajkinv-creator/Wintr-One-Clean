@@ -112,11 +112,13 @@ internal fun WorkspaceSidebar(
         Row(Modifier.padding(start = 9.dp, top = 14.dp, bottom = 22.dp),
             horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
             MindMark(30.dp)
-            Text("LocalMind", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text("TerraCode", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         }
         SidebarItem("Новый чат", ChatIcon.New, false, !busy, onNew, create = true)
         Spacer(Modifier.height(16.dp))
         SidebarItem("Диалог", ChatIcon.Chat, page == "Диалог", true, { onPage("Диалог") })
+        SidebarItem("IDE", ChatIcon.Code, false, !busy, { onPage("IDE") })
+        SidebarItem("Телефон", ChatIcon.Tools, false, !busy, { onPage("Телефон") })
         SidebarItem("История", ChatIcon.History, page == "История", true, { onPage("История") })
         SidebarItem("Инструменты", ChatIcon.Tools, page == "Инструменты", true, { onPage("Инструменты") })
         SidebarItem("Каталог Gallery", ChatIcon.Gallery, false, !busy, onGallery)
@@ -171,6 +173,18 @@ internal fun ChatWelcome(presets: List<PromptPreset>, onSelect: (String) -> Unit
             }
             Spacer(Modifier.height(16.dp))
         }
+        val context = androidx.compose.ui.platform.LocalContext.current
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("IDE", "Телефон").forEach { tool ->
+                FilledTonalButton(onClick = { openTerraTool(context, tool) }, enabled = enabled,
+                    modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                    ChatSymbol(if (tool == "IDE") ChatIcon.Code else ChatIcon.Tools, 18.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(tool, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
         val icons = listOf(ChatIcon.Book, ChatIcon.Summary, ChatIcon.Code, ChatIcon.Plan)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale

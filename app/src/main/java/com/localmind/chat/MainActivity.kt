@@ -246,7 +246,7 @@ class MainActivity : ComponentActivity() {
                 searxUrl = searxUrl,
                 onSearchServer = { searxUrl = it; prefs.edit().putString("searxUrl", it).apply() },
                 onStop = { replyJob?.cancel() },
-                canSend = !busy && !loadingChat && (modeCommand(draft) != null ||
+                canSend = !busy && !loadingChat && (terraCommand(draft) != null || modeCommand(draft) != null ||
                     (if (mode == Mode.FILE) localReady else nanoStatus == FeatureStatus.AVAILABLE)),
                 canDownloadNano = nanoStatus == FeatureStatus.DOWNLOADABLE,
                 messages = messages,
@@ -823,6 +823,11 @@ class MainActivity : ComponentActivity() {
     private fun sendMessage() {
         val question = draft.trim()
         if (question.isEmpty() || draft.length > EDITOR_LIMIT || busy || loadingChat) return
+        terraCommand(question)?.let { (tool, text) ->
+            openTerraTool(this, tool, text)
+            editDraft("")
+            return
+        }
         val command = modeCommand(question)
         if (command != null) {
             val selected = availableChatModes.firstOrNull { it.command == command }

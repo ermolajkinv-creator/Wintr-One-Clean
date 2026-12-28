@@ -20,6 +20,8 @@
   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
   <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+  <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
   <queries>
     <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     <package android:name="dev.idroid.panel" />
@@ -63,6 +65,9 @@
     <uses-native-library android:name="libOpenCL.so" android:required="false" />
     <provider android:name="com.localmind.chat.GalleryUsbProvider" android:authorities="${applicationId}.gallery-import" android:exported="false" />
     <service android:name="com.localmind.chat.BrowserChatService" android:exported="false" />
+    <activity android:name="com.localmind.chat.PhoneActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+    <activity android:name="com.localmind.chat.IdeActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
+    <activity android:name="com.localmind.chat.TerraPreview" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme" />
     <activity android:name="com.localmind.chat.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@style/AppTheme">
             </activity>
     <activity android:name="dev.iamwinter.MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@style/Theme">

@@ -171,7 +171,14 @@ internal fun LocalMindScreen(
         fun openPresets() {
             dialog = "templates"
         }
+        val activityContext = androidx.compose.ui.platform.LocalContext.current
         fun choosePage(name: String) {
+            if (name == "IDE" || name == "Телефон") {
+                focus.clearFocus()
+                closeMenu()
+                openTerraTool(activityContext, name)
+                return
+            }
             page = name
             closeMenu()
         }
@@ -244,6 +251,8 @@ internal fun LocalMindScreen(
                                     item { ModelCard(mode, status, busy, canDownloadNano, preferGpu, backendStatus, hasLocalModel,
                                         onPreferGpu, { dialog = "mode" }, onNanoAction, onImport, { dialog = "hubCatalog" }) }
                                     item { ToolGroup {
+                                        ToolAction("IDE", "Проекты, запуск веб-страниц и помощь ИИ", !busy) { choosePage("IDE") }
+                                        ToolAction("Телефон", "Подготовить действия по команде /phone", !busy) { choosePage("Телефон") }
                                         ToolAction("Холст", "Редактор, файлы и версии текста", !busy) { canvas = CanvasStart() }
                                         ToolAction("Карточки", "Повторить материал и проверить себя", !busy) { canvas = CanvasStart(practice = true) }
                                         ToolAction("Каталог Gallery", "Модели Google AI Edge Gallery", !busy, onGallery)
@@ -546,6 +555,13 @@ private fun MessageBubble(
                         val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("LocalMind", message.text))
                     })
+                    if (message.accepted && message.text.contains("```")) {
+                        TextButton({ openTerraTool(context, "IDE", message.text) }, enabled = enabled) {
+                            ChatSymbol(ChatIcon.Code, 17.dp)
+                            Spacer(Modifier.width(5.dp))
+                            Text("В IDE")
+                        }
+                    }
                     TextButton(onCanvas, enabled = enabled) {
                         ChatSymbol(ChatIcon.Canvas, 17.dp)
                         Spacer(Modifier.width(6.dp))
