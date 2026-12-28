@@ -20,7 +20,7 @@ fun main() {
             val prompt = WindowDialogue.instruction(s, actor, persona, match, choice)
             prompts++
             check(WORLD_RULE in prompt)
-            check(prompt.startsWith("Ты " + actor.name) && prompt.length <= 1500)
+            check(prompt.startsWith("Ты " + actor.name) && prompt.length <= 1700 && REPLY_STYLE in prompt)
             check(persona.split("\n\n")[1].substringBefore('.') in prompt)
             check(personas.values.none { it.split("\n\n").last().trim() in prompt })
             check(WindowStory.title(s.id) in prompt && page.text in prompt)

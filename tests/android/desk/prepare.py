@@ -24,7 +24,10 @@ test = ET.SubElement(root, 'application', {
     attr + 'hardwareAccelerated': 'true',
     attr + 'enableOnBackInvokedCallback': 'false',
 })
-entries = ET.parse(src / 'AndroidManifest.xml').findall('application/activity')
+manifest = ET.parse(src / 'AndroidManifest.xml')
+ET.SubElement(root, 'uses-permission', {name: 'android.permission.POST_NOTIFICATIONS'})
+test.append(next(r for r in manifest.findall('application/receiver') if r.get(name,'').endswith('.LetterReceiver')))
+entries = manifest.findall('application/activity')
 for activity in entries:
     if activity.get(name, '').startswith('games.afterbell.'):
         test.append(activity)

@@ -34,7 +34,7 @@ internal object WindowDialogue {
             for (i in 0..2) if (s.clues and (1 shl i) != 0) appendLine("Замечено — " + WindowStory.clue(s, i))
             if (!match.isNullOrBlank()) appendLine("О шахматах. $match")
             page.ending?.let { appendLine("Финал «$it» уже наступил. Можете обсудить его вместе.") }
-            appendLine("Ответь ему от первого лица на русском в 1–3 фразах, без подписи и ремарок.")
+            appendLine(REPLY_STYLE)
             append("Не подсказывай развязку. Не решай за других.")
         }
 

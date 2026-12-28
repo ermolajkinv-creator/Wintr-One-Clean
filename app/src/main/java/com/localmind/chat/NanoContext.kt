@@ -17,7 +17,7 @@ internal suspend fun <T> nanoMetadata(read: suspend () -> T): T? = try {
     null
 }
 
-/** Compact requests get a small response budget, preserving the role and the current line.
+/** In a story, reserve room for a complete line, keeping the latest exchanges whenever possible.
  * Ordinary TerraCode requests keep their full history and the SDK's default output limit. */
 internal suspend fun GenerativeModel.nanoRequest(
     session: String, previous: List<Turn>, prompt: String, instruction: String?, compact: Boolean
@@ -32,17 +32,18 @@ internal suspend fun GenerativeModel.nanoRequest(
             .build()
     }
     val limit = nanoMetadata { getTokenLimit() }?.takeIf { it > 0 }
+    val budget = if (compact) StoryReply.budget(prompt) else null
     var start = 0
     while (true) {
         val builder = GenerateContentRequest.Builder(contents.subList(start, contents.size)).apply {
             rule?.let { systemInstruction = SystemInstruction(it) }
             sessionId = session
-            if (compact) maxOutputTokens = 256
+            if (budget != null) maxOutputTokens = budget
         }
         val request = builder.build()
         if (limit == null) return request
         val used = nanoMetadata { countTokens(request).totalTokens }?.takeIf { it > 0 } ?: return request
-        if (compact && limit - used < 128 && start + 2 <= previous.size) {
+        if (budget != null && limit - used < budget / 2 && start + 2 <= previous.size) {
             start += 2
             continue
         }

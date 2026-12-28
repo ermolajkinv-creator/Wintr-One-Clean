@@ -39,7 +39,12 @@ fun main() {
     }
     val lines = (1..9).map { Exchange("Игрок $it", "Реплика $it") }
     check(recentTurns(lines) == lines.takeLast(4))
-    check(recentTurns(lines + Exchange("Текст", "Р".repeat(1300))).isEmpty())
-    check(recentTurns(listOf(Exchange("Текст", "Р".repeat(1300))) + lines.last()) == lines.takeLast(1))
+    val long = Exchange("Текст", "Р".repeat(1300))
+    check(recentTurns(lines + long).last() == long)
+    check(recentTurns(lines + Exchange("", "Письмо")) == lines.takeLast(4))
+    check(recentTurns(lines + Exchange("Ты тут?", "Р".repeat(4000))).single().answer.length <= 2400)
+    check(Attachment.read("mio", emptyList(), "Привет", rivalId = "rin").strength == 3)
+    check(Attachment.read("mio", emptyList(), "Хватит", rivalId = "rin").strength == 0)
+    check(recentTurns(listOf(Exchange("Текст", "Р".repeat(3100))) + lines.last()) == lines.takeLast(1))
     println("PASS: 4 isolated prompts, progression, follow-up, whole-turn history limits")
 }

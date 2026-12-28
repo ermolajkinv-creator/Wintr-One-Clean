@@ -97,6 +97,18 @@ class WindowActivity : Activity() {
     private var aiMode = false
     private var edit: EditText? = null
     private var live: TextView? = null
+    private var incoming: TextView? = null
+    private fun updateLetters() {
+        val strip = incoming ?: return
+        talk.mail.banner(strip, false) { sender ->
+            if (!talk.busy) {
+                stash()
+                hideKeys()
+                startActivity(android.content.Intent(this, AfterStoryActivity::class.java)
+                    .putExtra("sender", sender.id).putExtra("fromWindow", true))
+            }
+        }
+    }
     private val talk by lazy { WindowTalk(this, { render() }, { part -> live?.text = part }) }
     private val chooser by lazy { StoryModels(this, talk.local) { show(state) } }
     private val actor get() = if (state.id == "all") talk.groupActor() else state.actor()
@@ -155,11 +167,14 @@ class WindowActivity : Activity() {
         super.onSaveInstanceState(out)
     }
     override fun onPause() {
+        talk.mail.pause()
         stash()
         super.onPause()
     }
     override fun onResume() {
         super.onResume()
+        talk.mail.resume({ actor.id }, ::updateLetters)
+        updateLetters()
         if ((aiMode && sheet.isEmpty() && !talk.busy) || sheet == "models") render()
     }
     override fun onDestroy() {
@@ -203,6 +218,7 @@ class WindowActivity : Activity() {
     private fun render() {
         edit = null
         live = null
+        incoming = null
         root.removeAllViews()
         if (sheet == "album") return album()
         if (sheet == "models") {
@@ -266,12 +282,24 @@ class WindowActivity : Activity() {
             show(WindowStory.inspect(state, i), i.toString())
         }
         val text = column().apply { setPadding(dp(16), dp(7), dp(16), dp(if (speaking) 8 else 16)) }
+        if (sheet.isEmpty() && !talk.busy) {
+            incoming = button("", mint) {}.apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                textSize = 14f
+                minHeight = dp(42)
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(12), dp(6), dp(12), dp(6))
+                text.put(this)
+            }
+            updateLetters()
+        }
         val scroll = object : ScrollView(this) {
             override fun onMeasure(w: Int, h: Int) {
                 if (wide) return super.onMeasure(w, h)
                 val available = MeasureSpec.getSize(h)
                 val limit = min(available * .63f, available - dp(132).toFloat())
-                val cap = if (speaking) min(dp(205), available * 53 / 100)
+                val cap = if (speaking) min(dp(295), available * 62 / 100)
                     else max(available / 2, limit.toInt())
                 super.onMeasure(w, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST))
             }
@@ -543,6 +571,7 @@ class WindowActivity : Activity() {
                 space(7)
                 val secret = state.clues == 7 && index > 0 && index == beat.choices.lastIndex
                 put(button(reply, if (secret) GOLD else white, if (secret) 0xff3d3027.toInt() else PANEL) {
+                    if (state.id != "all") talk.mail.spoke(state.id)
                     book.choose(state.id, reply)
                     show(WindowStory.choose(state, index))
                 })

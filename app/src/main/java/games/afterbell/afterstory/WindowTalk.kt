@@ -14,6 +14,7 @@ internal class WindowTalk(
     private val render: () -> Unit,
     private val stream: (String) -> Unit
 ) {
+    val mail = Letters(context)
     val local by lazy { StoryAi(context) }
     private val memory = context.getSharedPreferences("sudo_window_talk", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -45,7 +46,7 @@ internal class WindowTalk(
         (0 until records.length()).mapNotNull { i ->
             val t = records.getJSONArray(i)
             val actor = routes.find { it.id == t.getString(0) && (room == "all" || it.id == room) }
-            actor?.let { WindowTurn(it, t.getString(1), Exchange(t.getString(2), t.getString(3)), t.optInt(4)) }
+            actor?.let { WindowTurn(it, t.getString(1), Exchange(t.getString(2), t.getString(3), t.optString(5).ifEmpty { null }), t.optInt(4)) }
         }
     } catch (_: JSONException) { emptyList() }
 
@@ -57,14 +58,14 @@ internal class WindowTalk(
         return log(room).filter { it.run == run }
     }
 
-    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String): Echo =
+    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String, rival: String?): Echo =
         Attachment.read(actor.id, turns.filter { it.actor == actor }.map { it.exchange }, text,
-            WindowStory.page(s).ending != null)
+            WindowStory.page(s).ending != null, rival)
 
     fun echo(s: WindowState, actor: Route): Echo? {
         val turns = current(s.id)
         val last = turns.lastOrNull()?.takeIf { it.node == s.node && it.actor == actor } ?: return null
-        return mood(s, actor, turns.dropLast(1), last.exchange.player)
+        return mood(s, actor, turns.dropLast(1), last.exchange.player, last.exchange.rival)
     }
 
     fun newRun(room: String) {
@@ -78,11 +79,11 @@ internal class WindowTalk(
         editor.apply()
     }
 
-    private fun append(s: WindowState, actor: Route, q: String, a: String) {
-        val now = WindowTurn(actor, s.node, Exchange(q, a), runNumber(s.id))
+    private fun append(s: WindowState, actor: Route, exchange: Exchange) {
+        val now = WindowTurn(actor, s.node, exchange, runNumber(s.id))
         val data = JSONArray()
         (log(s.id).takeLast(47) + now).forEach {
-            data.put(JSONArray().put(it.actor.id).put(it.node).put(it.exchange.player).put(it.exchange.answer).put(it.run))
+            data.put(JSONArray().put(it.actor.id).put(it.node).put(it.exchange.player).put(it.exchange.answer).put(it.run).put(it.exchange.rival.orEmpty()))
         }
         memory.edit().putString("log." + s.id, data.toString()).remove(draftKey(s.id, actor)).apply()
     }
@@ -104,13 +105,15 @@ internal class WindowTalk(
         val message = question.trim().take(420)
         if (busy || message.isBlank()) return
         remember(s.id, actor, message)
+        mail.beforeSend(actor.id, message)
         if (!ready()) {
             error = local.help + " Реплика сохранена."
             render()
             return
         }
         val turns = current(s.id)
-        val echo = mood(s, actor, turns, message)
+        val rival = mail.rival(actor.id, message)
+        val echo = mood(s, actor, turns, message, rival)
         val previous = recentTurns(turns.map { turn ->
             val old = turn.exchange
             if (s.id == "all") old.copy(answer = turn.actor.name + " — " + old.answer) else old
@@ -134,7 +137,11 @@ internal class WindowTalk(
                 }.trim()
                 ensureActive()
                 check(answer.isNotEmpty()) { "Модель не ответила. Попробуй другую реплику." }
-                if (request === owner) append(s, actor, message, answer)
+                if (request === owner) {
+                    val turn = Exchange(message, answer, rival)
+                    append(s, actor, turn)
+                    mail.replied(actor.id, turn, personal = false)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: LinkageError) {

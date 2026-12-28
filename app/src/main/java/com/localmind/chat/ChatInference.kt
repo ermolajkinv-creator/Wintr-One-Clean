@@ -146,6 +146,8 @@ internal class ChatInference private constructor(private val app: Context) {
                     loadedPath = file.path
                     loadedGpuPreference = preferGpu
                 }
+                // After Story explicitly requires GPU. Ordinary chats retain model defaults.
+                val story = requireGpu && observer != null
                 if (file.extension == "gguf") {
                     val chat = buildList {
                         instruction?.let { add("system" to it) }
@@ -154,8 +156,25 @@ internal class ChatInference private constructor(private val app: Context) {
                     }
                     val roles = chat.map { it.first.toByteArray() }.toTypedArray()
                     val texts = chat.map { it.second.toByteArray() }.toTypedArray()
-                    return@withContext (if (observer == null) Gguf.reply(ggufHandle, roles, texts)
+                    val reply = (if (observer == null) Gguf.reply(ggufHandle, roles, texts)
                         else Gguf.replyObserved(ggufHandle, roles, texts, observer)).decodeToString()
+                    if (!story || !observer.active()) return@withContext reply
+                    val completed = StoryReply.finishGguf(prompt, reply) { continuation ->
+                        // Use the role, current exchange and a private continuation cue only.
+                        val next = chat.filter { it.first == "system" } + listOf(
+                            "user" to prompt, "assistant" to reply, "user" to continuation)
+                        try {
+                            Gguf.replyObserved(ggufHandle, next.map { it.first.toByteArray() }.toTypedArray(),
+                                next.map { it.second.toByteArray() }.toTypedArray(),
+                                ReplyObserver(observer::active) {}).decodeToString()
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            "" // Keep the first pass if the second one does not fit.
+                        }
+                    }
+                    currentCoroutineContext().ensureActive()
+                    return@withContext completed
                 }
                 val runtime = checkNotNull(engine)
                 try {
@@ -168,7 +187,7 @@ internal class ChatInference private constructor(private val app: Context) {
                         ))
                     }) { conversation ->
                         val answer = if (observer == null) conversation.sendMessage(prompt).toString()
-                            else streamLiteReply(conversation, prompt, observer)
+                            else streamLiteReply(conversation, prompt, observer, if (story) StoryReply.budget(prompt) else null)
                         currentCoroutineContext().ensureActive()
                         answer
                     }
@@ -181,14 +200,15 @@ internal class ChatInference private constructor(private val app: Context) {
             } finally { modelLock.unlock() }
         }
 
-    private suspend fun streamLiteReply(conversation: Conversation, prompt: String, observer: ReplyObserver): String {
+    private suspend fun streamLiteReply(conversation: Conversation, prompt: String, observer: ReplyObserver,
+                                        outputLimit: Int?): String {
         val chunks = Channel<String>(Channel.UNLIMITED)
         val finished = CompletableDeferred<Unit>()
         conversation.sendMessageAsync(prompt, object : MessageCallback {
             override fun onMessage(message: LiteMessage) { chunks.trySend(message.toString()) }
             override fun onDone() { finished.complete(Unit); chunks.close() }
             override fun onError(throwable: Throwable) { finished.complete(Unit); chunks.close(throwable) }
-        })
+        }, maxOutputToken = outputLimit)
         try {
             val text = StringBuilder()
             for (chunk in chunks) {

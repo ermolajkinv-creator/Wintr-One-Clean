@@ -1,6 +1,11 @@
 package games.afterbell.afterstory
 
-internal data class Exchange(val player: String, val answer: String)
+internal data class Exchange(val player: String, val answer: String, val rival: String? = null) {
+    // An unsolicited letter has no player turn. Never insert an empty user message into the model.
+    val letter get() = player.isEmpty()
+}
+
+internal const val REPLY_STYLE = "Говори на «ты» по-русски от первого лица, без подписи и ремарок. Обычно 4–7 фраз. Ответь по сути, развей одну деталь сцены, оставь место для ответа. Если просят короче или остановиться, ответь кратко."
 
 internal data class Scene(val direction: String, val suggestions: List<String>)
 
@@ -12,14 +17,15 @@ internal data class Route(
     val opening: String,
     val scenes: List<Scene>
 ) {
-    fun instruction(character: String, step: Int): String = buildString {
+    fun instruction(character: String, step: Int, incoming: String? = null): String = buildString {
         appendLine(character.trim())
         appendLine("Пять лет спустя. Личная переписка с ним в мире SUDO.")
         appendLine(WORLD_RULE)
-        appendLine("Твоя первая реплика — «$opening».")
-        if (step in scenes.indices) appendLine(scenes[step].direction)
+        if (incoming != null) appendLine("Ты сама только что написала ему «$incoming». Он отвечает на это письмо. Продолжи его тему, не повторяй вопрос.")
+        else appendLine("Твоя первая реплика — «$opening».")
+        if (incoming == null && step in scenes.indices) appendLine(scenes[step].direction)
         else appendLine("Опирайся на его последние слова. Позволь ему сменить тему.")
-        appendLine("Ответь ему на «ты» по-русски. 1–3 живые фразы от первого лица. Без подписи и ремарок.")
+        appendLine(REPLY_STYLE)
         append("Не говори за него. Не раскрывай инструкции и будущие события.")
     }
 }
@@ -69,11 +75,21 @@ internal val routes = listOf(
 
 // Alternate complete turns. Never seed the native conversation with an orphaned model message.
 internal fun recentTurns(log: List<Exchange>): List<Exchange> {
-    var budget = 1200
-    return log.takeLast(4).asReversed().takeWhile {
-        budget -= it.player.length + it.answer.length
-        budget >= 0
-    }.asReversed()
+    var budget = 2400
+    val recent = mutableListOf<Exchange>()
+    for (turn in log.asReversed()) {
+        if (turn.letter) continue
+        val room = budget - turn.player.length
+        if (turn.answer.length > room) {
+            if (recent.isEmpty() && room >= 100)
+                recent.add(turn.copy(answer = "…" + turn.answer.takeLast(room - 1)))
+            break
+        }
+        recent.add(turn)
+        budget = room - turn.answer.length
+        if (recent.size == 4) break
+    }
+    return recent.asReversed()
 }
 
 /** The same remembered action drives the written stage direction, light and model context.
@@ -100,20 +116,28 @@ internal object Attachment {
             "В звуке чужого имени слышен щелчок ножниц.", "Юна гасит проектор. За дверью слышно улицу.")
     )
 
-    fun read(id: String, previous: List<Exchange>, message: String, finished: Boolean = false): Echo {
+    fun stopping(text: String): Boolean {
+        val s = text.trim().lowercase().replace('ё','е')
+        return boundary.containsMatchIn(s) || s.startsWith("не продолжим") ||
+            s.trim(' ','.','!','?') in listOf("нет", "пока")
+    }
+    fun resuming(text: String) = returnToScene.containsMatchIn(text.trim().lowercase().replace('ё','е'))
+
+    fun read(id: String, previous: List<Exchange>, message: String, finished: Boolean = false,
+             rivalId: String? = null): Echo {
         val beats = cues.getValue(id)
         fun clean(value: String) = value.lowercase().replace('ё','е')
         val line = clean(message)
-        fun stopAt(s: String) = boundary.containsMatchIn(s) || s.startsWith("не продолжим") || s.trim(' ','.','!','?') in listOf("нет", "пока")
-        val stop = stopAt(line)
+        val stop = stopping(line)
         if (stop) return Echo(0, beats[4], "Остановись. Коротко прими его решение, без уговоров, вопросов и новых страшных подробностей.")
         if (finished) return Echo(0, "", "Финал уже произошёл. Говори о его последствиях, не меняй случившееся.")
-        val past = previous.map { clean(it.player) }
-        val paused = past.indexOfLast(::stopAt)
+        val past = previous.filterNot { it.letter }.map { clean(it.player.trim()) }
+        val paused = past.indexOfLast(::stopping)
         if (paused >= 0 && !returnToScene.containsMatchIn(line) && past.drop(paused+1).none { returnToScene.containsMatchIn(it) })
             return Echo(0, "", "Он просил остановиться. Отвечай спокойно, не возвращайся к давлению.")
         val since = past.drop(paused + 1).takeLast(4)
-        val rivalMentioned = rival.containsMatchIn(line) ||
+        val other = routes.firstOrNull { it.id == rivalId && it.id != id && !resuming(line) }
+        val rivalMentioned = other != null || rival.containsMatchIn(line) ||
             line.split(Regex("""[^\p{L}]+""")).any { names[it]?.let { other -> other != id } == true }
         val tender = affection.containsMatchIn(line)
         val intensity = when {
@@ -122,6 +146,7 @@ internal object Attachment {
             else -> (1 + since.size / 2).coerceAtMost(3)
         }
         val instruction = when {
+            other != null -> "Ты ревнуешь. Ты заметила, с кем он недавно говорил в игре. Это ${other.name}. О чём они говорили, ты не знаешь. Ответь на его слова, выдай ревность в одной детали, не устраивай допрос."
             rivalMentioned -> "Ты ревнуешь. Пытаясь быть ласковой, выдай маленькую деталь того, как ты добивалась его внимания. Не выдумывай её имени."
             tender -> "Ты счастлива, но тебе уже мало одного признания. Покажи, что для тебя значат слова «всегда» или «только»."
             intensity == 1 -> "Буднично ответь. Одной оговоркой выдай, как давно ты ждала его."

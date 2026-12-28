@@ -22,8 +22,6 @@ import games.afterbell.sudo.mint
 import games.afterbell.sudo.muted
 import games.afterbell.sudo.white
 import kotlinx.coroutines.*
-import org.json.JSONArray
-import org.json.JSONException
 import kotlin.math.*
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
@@ -33,6 +31,9 @@ private const val CARD = 0xff152338.toInt()
 
 class AfterStoryActivity : Activity() {
     private val book by lazy { WindowBook(this) }
+    private val mail by lazy { Letters(this) }
+    private var bannerView: TextView? = null
+    private val badges = mutableMapOf<String, TextView>()
     private val ai by lazy { StoryAi(this) }
     private var selecting = false
     private val models by lazy {
@@ -99,14 +100,17 @@ class AfterStoryActivity : Activity() {
         }
         setContentView(root)
         selecting = state?.getBoolean("selecting") == true
-        current = routes.find { it.id == state?.getString("route") }
+        val destination = if (state == null) intent.getStringExtra("sender") else state.getString("route")
+        current = routes.find { it.id == destination }
     }
 
     override fun onResume() {
         super.onResume()
+        mail.resume({ current?.id }, ::refreshMail)
         drawPage()
     }
     override fun onPause() {
+        mail.pause()
         rememberDraft()
         super.onPause()
     }
@@ -140,6 +144,7 @@ class AfterStoryActivity : Activity() {
         storage.edit().putString("draft." + route.id, draft).apply()
     }
     private fun leaveChat() {
+        if (intent.getBooleanExtra("fromWindow", false)) { finish(); return }
         rememberDraft()
         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
         cancelReply()
@@ -148,18 +153,67 @@ class AfterStoryActivity : Activity() {
         drawPage()
     }
 
-    private fun history(route: Route): List<Exchange> = try {
-        val data = JSONArray(storage.getString(route.id, "[]"))
-        List(data.length()) { i ->
-            val turn = data.getJSONArray(i)
-            Exchange(turn.getString(0), turn.getString(1))
-        }
-    } catch (_: JSONException) { emptyList() }
+    private fun history(route: Route) = mail.history(route.id)
 
-    private fun save(route: Route, turns: List<Exchange>) {
-        val data = JSONArray()
-        turns.takeLast(48).forEach { data.put(JSONArray().put(it.player).put(it.answer)) }
-        storage.edit().putString(route.id, data.toString()).remove("draft." + route.id).apply()
+    private fun refreshMail() {
+        val banner = bannerView ?: return
+        mail.banner(banner, current == null) {
+            rememberDraft()
+            current = it
+            failure = ""
+            drawPage()
+        }
+        badges.forEach { (id, view) ->
+            if (mail.unread(id)) view.text = "● Новое"
+        }
+    }
+
+    private fun letterBar(detailed: Boolean) = action("", mint) {}.apply {
+        gravity = Gravity.CENTER_VERTICAL
+        maxLines = if (detailed) 3 else 1
+        textSize = if (detailed) 15f else 14f
+        ellipsize = TextUtils.TruncateAt.END
+        setPadding(dp(13), dp(8), dp(13), dp(8))
+        background = shape(0xff192a41.toInt())
+        bannerView = this
+        refreshMail()
+    }
+
+    private fun settings() {
+        var enabled = mail.enabled
+        var notifications = mail.phone
+        AlertDialog.Builder(this).setTitle("Письма героинь")
+            .setMultiChoiceItems(arrayOf("Писать первыми в игре", "Уведомлять после выхода"),
+                booleanArrayOf(enabled, notifications)) { dialog, index, checked ->
+                val list = (dialog as AlertDialog).listView
+                if (index == 0) {
+                    enabled = checked
+                    if (!checked) { notifications = false; list.setItemChecked(1, false) }
+                } else {
+                    notifications = checked
+                    if (checked) { enabled = true; list.setItemChecked(0, true) }
+                }
+            }
+            .setPositiveButton("Сохранить") { _, _ ->
+                mail.enabled = enabled
+                if (notifications && android.os.Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 132)
+                } else {
+                    mail.phone = notifications
+                    if (notifications && !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled())
+                        Toast.makeText(this, "Разреши уведомления TerraOne в настройках Android.", Toast.LENGTH_LONG).show()
+                }
+                drawPage()
+            }.setNegativeButton("Отмена", null).show()
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 132) {
+            mail.phone = results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!mail.phone) Toast.makeText(this, "Письма останутся внутри игры.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private inner class Portrait(val route: Route, val banner: Boolean, strength: Int = 0) : View(this@AfterStoryActivity) {
@@ -200,6 +254,8 @@ class AfterStoryActivity : Activity() {
     }
     private fun drawPage() {
         root.removeAllViews()
+        bannerView = null
+        badges.clear()
         input = null
         live = null
         thread = null
@@ -241,6 +297,9 @@ class AfterStoryActivity : Activity() {
         body.attach(label("SUDO: After Story", if (compact) 29 else 33, white, true).apply {
             setPadding(0, dp(6), 0, dp(14))
         })
+        body.attach(letterBar(true).apply {
+            if (visibility == View.VISIBLE) setPadding(dp(14), dp(10), dp(14), dp(12))
+        })
         val state = book.resume()
         val gold = hue("yuna")
         val banner = FrameLayout(this).apply {
@@ -270,9 +329,13 @@ class AfterStoryActivity : Activity() {
         }, dp(75))
         intro.attach(modes)
         banner.addView(intro, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
-        body.attach(banner, MATCH, dp(if (wide) 232 else 182))
+        body.addView(banner, LinearLayout.LayoutParams(MATCH, dp(if (wide) 232 else 182)).apply {
+            topMargin = dp(8)
+        })
         val people = row().apply { setPadding(0, dp(10), 0, dp(9)) }
         people.attach(label("Героини", 21, white, true), 0, WRAP, 1f)
+        people.attach(action("Письма", mint, ::settings), WRAP)
+        people.attach(Space(this), dp(6), 1)
         people.attach(action("Занятия", gold) { openWindow(evening = true) }, WRAP)
         body.attach(people)
         val grid = column()
@@ -289,7 +352,8 @@ class AfterStoryActivity : Activity() {
                 val accent = hue(route.id)
                 val pinned = history(route).isNotEmpty()
                 text.attach(label(route.name, 23, white, true))
-                text.attach(label(if (pinned) "Продолжить" else "Написать", 13, accent))
+                text.attach(label(if (mail.unread(route.id)) "● Новое" else if (pinned) "Продолжить" else "Написать", 13, accent)
+                    .also { badges[route.id] = it })
                 if (wide) text.attach(label(route.title, 15, muted).apply { setPadding(0, dp(6), 0, 0) })
                 card.addView(text, MATCH, MATCH)
                 card.isFocusable = true
@@ -313,11 +377,15 @@ class AfterStoryActivity : Activity() {
         body.attach(label(if (model == null) ai.help else "Модель на устройстве · $model", 14, muted))
         body.attach(Space(this), MATCH, dp(12))
         body.attach(action("Выбор ИИ", mint, ::chooseAi))
+        body.attach(label("Письма приходят даже без ИИ. По желанию можно включить одно уведомление примерно через 45 минут после выхода. Героини замечают, с кем ты говоришь, но не видят чужих реплик.", 14, muted).apply {
+            setPadding(0, dp(12), 0, 0)
+        })
         root.attach(ScrollView(this).apply { addView(body, MATCH, WRAP) }, MATCH, MATCH)
     }
 
     private fun showChat(route: Route) {
         val accent = hue(route.id)
+        mail.markRead(route.id)
         val history = history(route)
         val draft = storage.getString("draft." + route.id, "").orEmpty()
         val busy = request != null
@@ -353,11 +421,15 @@ class AfterStoryActivity : Activity() {
             isEnabled = !busy
         }, WRAP)
         root.attach(bar)
+        if (!busy) root.attach(letterBar(false))
         val panels = if (wide) row() else column()
         val messages = column().apply { setPadding(dp(14), dp(8), dp(14), dp(10)) }
         val scroll = ScrollView(this).apply { addView(messages, MATCH, WRAP) }
         thread = scroll
-        val echo = history.lastOrNull()?.let { Attachment.read(route.id, history.dropLast(1), it.player) }
+        val echo = history.lastOrNull()?.let {
+            if (it.letter && it.rival == null) null
+            else Attachment.read(route.id, history.dropLast(1), it.player, rivalId = it.rival)
+        }
         val portrait = Portrait(route, false, echo?.strength ?: 0)
         val chat = column()
         if (wide) {
@@ -383,9 +455,9 @@ class AfterStoryActivity : Activity() {
             })
             return line
         }
-        bubble(false, route.opening)
+        if (history.firstOrNull()?.letter != true) bubble(false, route.opening)
         for (pair in history) {
-            bubble(true, pair.player)
+            if (!pair.letter) bubble(true, pair.player)
             bubble(false, pair.answer)
         }
         if (!busy && echo != null && echo.action.isNotEmpty()) {
@@ -409,9 +481,10 @@ class AfterStoryActivity : Activity() {
             tools.attach(action("Выбор ИИ", accent, ::chooseAi), 0, WRAP, 1f)
             panel.attach(tools)
         } else if (!busy) {
-            val scene = route.scenes.getOrNull(history.size)
+            val scene = route.scenes.getOrNull(history.count { !it.letter })
             val suggestions = when {
                 echo?.strength == 0 -> mutableListOf("Продолжим", "Давай поговорим о другом")
+                history.lastOrNull()?.letter == true -> mutableListOf("Что ты имеешь в виду?", "Расскажи подробнее", "Я здесь")
                 scene != null -> scene.suggestions.toMutableList()
                 else -> mutableListOf("Ты ревнуешь?", "Мне тоже мало одного вечера", "Хватит")
             }
@@ -476,7 +549,7 @@ class AfterStoryActivity : Activity() {
                     drawPage()
                 } else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
                     .setPositiveButton("Удалить") { _, _ ->
-                        save(route, emptyList())
+                        mail.reset(route.id)
                         Crossroads.forgetMatch(this, route.id)
                         failure = ""
                         drawPage()
@@ -498,12 +571,15 @@ class AfterStoryActivity : Activity() {
         val text = input?.text.toString().trim()
         if (text.isEmpty()) return
         rememberDraft()
+        mail.beforeSend(route.id, text)
         if (ai.modelName() == null) {
             failure = ai.help + " Реплика сохранена."
             drawPage()
             return
         }
         val previous = history(route)
+        val letter = previous.lastOrNull()?.takeIf { it.letter }
+        val rival = mail.rival(route.id, text)
         failure = ""
         val task = scope.launch(start = CoroutineStart.LAZY) {
             val owner = currentCoroutineContext()[Job]
@@ -511,9 +587,9 @@ class AfterStoryActivity : Activity() {
                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
-                val tone = Attachment.read(route.id, previous, text)
-                val instruction = route.instruction(context, previous.size) + book.memory(route.id) +
-                    EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
+                val tone = Attachment.read(route.id, previous, text, rivalId = rival)
+                val instruction = route.instruction(context, previous.count { !it.letter }, letter?.answer) +
+                    book.memory(route.id) + EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
                 val result = ai.reply(recentTurns(previous), text, instruction) { chunk ->
                     root.post {
                         if (request === owner && current == route && !isDestroyed) {
@@ -526,7 +602,7 @@ class AfterStoryActivity : Activity() {
                 ensureActive()
                 val answer = result.trim()
                 check(answer.isNotEmpty()) { "Модель не ответила. Попробуй другую реплику." }
-                save(route, previous + Exchange(text, answer))
+                mail.replied(route.id, Exchange(text, answer, rival), personal = true)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: LinkageError) {

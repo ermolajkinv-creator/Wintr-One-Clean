@@ -93,6 +93,7 @@
         android:label="After Story · У окна" android:theme="@style/SudoTheme"
         android:windowSoftInputMode="adjustResize"
         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
+    <receiver android:name="games.afterbell.afterstory.LetterReceiver" android:exported="false" />
     <activity android:name="games.afterbell.afterstory.AfterStoryActivity" android:exported="false"
         android:label="SUDO: After Story" android:theme="@style/SudoTheme"
         android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />

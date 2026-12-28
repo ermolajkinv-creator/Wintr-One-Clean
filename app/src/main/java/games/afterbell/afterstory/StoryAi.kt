@@ -83,7 +83,7 @@ internal class StoryAi(private val context: Context) {
                 when (status()) {
                     FeatureStatus.AVAILABLE -> {
                         check(nano) { "Выбор модели изменился. Повтори запрос." }
-                        withTimeoutOrNull(90_000L) {
+                        withTimeoutOrNull(120_000L) {
                             val generation = currentCoroutineContext()
                             val observer = ReplyObserver({ generation.isActive && enabled && nano }, partial)
                             inference.askNano(Mode.NANO, UUID.randomUUID().toString(),

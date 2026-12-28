@@ -40,11 +40,27 @@ fun main() = runBlocking {
     fun GenerateContentRequest.lines() = contents.map { (it.parts.single() as TextPart).textString }
     val trimmed = ask()
     check(trimmed.sessionId == session && trimmed.systemInstruction?.textString == instruction)
-    check(trimmed.lines() == listOf("3", "4", question) && trimmed.maxOutputTokens == 256)
+    check(trimmed.lines() == listOf("3", "4", question) && trimmed.maxOutputTokens == 260)
     check(trimmed.contents.map { it.role } == listOf(Content.Role.USER, Content.Role.MODEL, Content.Role.USER))
     // Preserve full history in ordinary TerraCode conversations.
     val ordinary = ask(false)
     check(ordinary.contents.size == 5 && ordinary.maxOutputTokens == GenerateContentRequest.Builder(ordinary.contents).build().maxOutputTokens.coerceAtMost(60))
+    tokenLimit = 1600
+    check(ask().maxOutputTokens == 512 && ask().contents.size == 5)
+    val brief = client.nanoRequest(session, log, "Ответь кратко. Аки здесь?", instruction, compact = true)
+    check(brief.maxOutputTokens == 128 && brief.contents.size == 5)
+    check(StoryReply.budget("В двух словах, ты где?") == 128)
+    check(StoryReply.budget("Не коротко, расскажи подробнее.") == 512)
+    val clipped = "Свет в окне гаснет. ".repeat(18) + "Я слышу в трубке"
+    val result = StoryReply.finishGguf(question, clipped) {
+        check("Я слышу в трубке" in it)
+        "Я слышу в трубке знакомый голос. А потом ещё что-то."
+    }
+    check(result == clipped + " знакомый голос.")
+    check(StoryReply.finishGguf(question, clipped) { "Вот продолжение." } == clipped)
+    check(StoryReply.finishGguf("Одной фразой", clipped) { error("unexpected retry") } == clipped)
+    check(StoryReply.finishGguf(question, result) { error("already complete") } == result)
+    check(StoryReply.finishGguf(question, "До встречи") { error("too short to retry") } == "До встречи")
     tokenLimit = 200
     features = { emptyList() }
     val short = ask()
@@ -64,5 +80,5 @@ fun main() = runBlocking {
     check(ex === cancelled && partials == listOf("Первый", "Первый дубль"))
     features = { throw cancelled }
     check(runCatching { ask() }.exceptionOrNull() === cancelled)
-    println("PASS Nano role fallback, preserved pairs, token limits, visible deltas and cancellation")
+    println("PASS Nano role fallback, retained pairs, reply budgets, GGUF completion, visible deltas and cancellation")
 }
