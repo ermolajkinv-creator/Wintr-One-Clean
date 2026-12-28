@@ -70,6 +70,9 @@
     <service android:name="dev.iamwinter.ServerService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="User-started local MCP HTTP listener for on-device AI clients, with an ongoing Stop control" />
     </service>
+    <activity android:name="games.afterbell.wait.WaitActivity" android:exported="false"
+        android:label="SUDO: Wait" android:theme="@style/SudoTheme"
+        android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
     <activity android:name="games.afterbell.before.BeforeActivity" android:exported="false"
         android:label="SUDO: Before" android:theme="@style/SudoTheme"
         android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />

@@ -13,6 +13,13 @@ public final class SearchTest {
         match(true, "Google Street View", "WinterExplore");
         match(true, "свободная ходьба", "WinterExplore");
         match(true, "плеер", "Wintr Wave");
+        match(true, "судо вэйт", "SUDO: Wait");
+        match(true, "судо уэйт", "SUDO: Wait");
+        match(true, "Мио терминал", "SUDO: Wait");
+        match(true, "sudo check char", "SUDO: Wait");
+        match(true, "WAIT PID", "SUDO: Wait");
+        match(false, "After School", "SUDO: Wait");
+        match(false, "Wait", "SUDO: Before");
         match(true, "судо бифор", "SUDO: Before");
         match(true, "лето Мио", "SUDO: Before");
         match(false, "After School", "SUDO: Before");

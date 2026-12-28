@@ -6,6 +6,7 @@ final class Search {
     static String aliases(String name){
         switch(name){
             case "WinterExplore":return "wintr explore вичуга ивановская область бесплатный город 3d мир 3d свободная ходьба реалистичный от первого лица карты карта яндекс google yandex стритвью улицы панорамы прогулки 360 путешествия гугл maps street view";
+            case "SUDO: Wait":return "судо вэйт вейт уэйт уейт ждать ожидание мио аки рин хоррор новелла терминал консоль terminal check char pid";
             case "SUDO: Before":return "судо бефор бифор до школы лето приквел новелла хоррор мио аки рин прогулки";
             case "SUDO: After School":return "судо после школы хоррор новелла мио аки рин school терминал";
             case "SUDO: After Story":return "судо афтер стори мио аки рин терракод terracode история диалоги ии ai продолжение";
