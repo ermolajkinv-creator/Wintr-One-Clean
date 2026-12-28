@@ -60,6 +60,9 @@ internal object WindowStory {
     fun title(id: String) = chapters.getValue(id).title
     fun item(id: String) = chapters.getValue(id).item
 
+    fun overwritten(id: String): WindowState? =
+        chapters[id]?.scenes?.keys?.map { WindowState(id, it) }?.singleOrNull { it.originalTake != null }
+
     fun restore(raw: String?): WindowState? {
         val parts = raw?.split(':') ?: return null
         if (parts.size != 3) return null

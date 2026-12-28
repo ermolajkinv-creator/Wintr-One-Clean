@@ -74,6 +74,7 @@ public class WindowTest extends WindowUi {
     private void launch(String id) { launch(id,false); }
     @Test @Config(qualifiers="w390dp-h820dp-port-xhdpi")
     public void recoverOriginalRepliesInFiveEndings() throws Exception {
+        var originals=new java.util.ArrayList<String>();
         for(String id:new String[]{"mio","aki","rin","yuna","all"}) {
             launch(id);
             if(id.equals("all")) {
@@ -83,6 +84,7 @@ public class WindowTest extends WindowUi {
             var ending=state(id);
             String original=WindowStoryKt.getOriginalTake(ending);
             assertNotNull(id,original);
+            originals.add(original);
             if(id.equals("mio"))snapshot("overwritten");
             tap("Прочитать исходный ответ");
             find(original);
@@ -91,6 +93,70 @@ public class WindowTest extends WindowUi {
             assertEquals(ending,state(id));
             find(WindowStory.INSTANCE.page(ending).getEnding());
         }
+        tap("Пройти ещё раз");
+        launch("mio");
+        tap("Истории");tap("Архив WORLD");
+        find("Записи  5/5");
+        for(String original:originals)find(original);
+        snapshot("archive-full");
+        tap("Ответить на звонок");
+        tap("Снять вторую трубку");
+        find("Абонент 0001");
+        snapshot("call-third");
+        a.onBackPressed();settle();
+        find("Звонок  Абонент 0001");
+        a.onBackPressed();settle();
+        find("Архив WORLD");
+        assertEquals("start",state("all").getNode());
+    }
+
+    @Test @Config(qualifiers="w340dp-h650dp-port-xhdpi")
+    public void archiveCallWithoutProgressLoss() throws Exception {
+        launch("mio");
+        tap("Истории");tap("Архив WORLD");
+        find("Записи  0/5");
+        for(View v:views())assertFalse(label(v).contains("Ответить на звонок"));
+        tap("Закрыть");tap("Мио");
+        finishStory("mio");
+        var ending=state("mio");
+        var original=WindowStoryKt.getOriginalTake(ending);
+        assertNotNull(original);
+        tap("Пройти ещё раз");tap("Книга");tap("Закрыть");
+        var current=follow("mio",1);
+        assertEquals(4,current.getClues());
+        launch("mio");
+        tap("Истории");tap("Архив WORLD");
+        find("Записи  1/5");
+        find(original);
+        String locked=WindowStoryKt.getOriginalTake(new WindowState("rin","home",0));
+        assertNotNull(locked);
+        for(View v:views())assertFalse(label(v).contains(locked));
+        snapshot("archive");
+        tap("Ответить на звонок");
+        for(View v:views())assertFalse(label(v).contains("Снять вторую трубку") && v.isClickable() && v.isEnabled());
+        snapshot("call");
+        tap("Попросить остаться");
+        recreate();
+        find("На удержании");
+        snapshot("call-stay");
+        tap("К записям");
+        find(original);
+        find("Звонок  На удержании");
+        tap("Ответить на звонок");tap("Промолчать");
+        find("Гудки");
+        snapshot("call-silence");
+        tap("К записям");tap("Закрыть");tap("Закрыть");
+        launch("mio");
+        tap("Истории");tap("Архив WORLD");
+        String history=label(find("Звонок  "));
+        assertTrue(history,history.contains("Гудки") && history.contains("На удержании"));
+        tap("Закрыть");tap("Закрыть");
+        assertEquals(current,state("mio"));
+        find(WindowStory.INSTANCE.page(current).getText());
+        var prefs=a.getSharedPreferences("sudo_window",0);
+        assertEquals(java.util.Set.of(WindowStory.INSTANCE.page(ending).getEnding()),prefs.getStringSet("seen.mio",null));
+        assertEquals("mio",prefs.getString("last",null));
+        assertTrue(ChatInference.prompts.isEmpty());
     }
 
     private void openFromMenu(){

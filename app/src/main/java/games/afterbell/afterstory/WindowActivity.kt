@@ -27,6 +27,15 @@ private const val NIGHT = 0xff080f1c.toInt()
 private const val PANEL = 0xff17253d.toInt()
 private const val GOLD = 0xffffce80.toInt()
 
+internal enum class CallEnd(val screen: String, val reply: String, val title: String, val room: String, val text: String) {
+    HOLD("call.hold", "Попросить остаться", "На удержании", "server",
+        "— Ещё минутку, ладно?\n\nОн соглашается. Из кухни снова зовут ужинать. С каждым разом мамин голос становится старше. Потом из кухни зовут уже моим голосом.\n\nНа экране всё ещё идёт первая минута."),
+    SILENT("call.silent", "Промолчать", "Гудки", "station",
+        "Я уже открыл рот, чтобы сказать «останься».\n\n— Ну, я пошёл. Пока!\n\nСлышно, как он спрыгнул с кровати. Звякнула ложка. Впервые за пять лет на моих часах меняется минута.\n\nВ журнале звонков осталась одна исходящая попытка. Завтрашним числом."),
+    OTHER("call.other", "Снять вторую трубку", "Абонент 0001", "hall",
+        "За стеной школьный коридор. На подоконнике второй телефон. В нём я слышу, как мальчик шепчет кому-то рядом.\n\n— Я ведь только хотел, чтобы меня дождались к ужину. Зачем ты дописал «всегда»?\n\nНа стекле проступает мой взрослый почерк. Я помню, как стирал ластиком его последнее слово.")
+}
+
 /** Keep the current run and the lifetime discoveries separate. Replaying never relocks the group. */
 internal class WindowBook(private val context: Context) {
     private val book = context.getSharedPreferences("sudo_window", Context.MODE_PRIVATE)
@@ -38,6 +47,13 @@ internal class WindowBook(private val context: Context) {
     val unlocked get() = WindowStory.unlocked(completed, found) ||
         ids.all { EveningPlay.memory(context, it).isNotBlank() }
     val total get() = (ids + "all").sumOf { endings(it).size }
+
+    // Resolve the original from the lifetime ending names, even after a chapter restart.
+    val recordings get() = (ids + "all").mapNotNull { id ->
+        WindowStory.overwritten(id)?.takeIf { WindowStory.page(it).ending in endings(id) }
+    }
+    fun markHeard(end: CallEnd) = book.edit().putBoolean(end.screen, true).apply()
+    fun heard(end: CallEnd) = book.getBoolean(end.screen, false)
 
     fun resume(requested: String? = null): WindowState {
         val id = (requested ?: book.getString("last", null))
@@ -154,6 +170,8 @@ class WindowActivity : Activity() {
     override fun onBackPressed() {
         when {
             sheet == "album" && intent.getBooleanExtra("evening", false) -> finish()
+            sheet == "archive" -> show(state, "stories")
+            sheet == "call" || sheet.startsWith("call.") -> show(state, "archive")
             sheet == "collection" -> show(state, "album")
             sheet.isNotEmpty() -> show(state)
             aiMode -> show(state, ai = false)
@@ -199,6 +217,11 @@ class WindowActivity : Activity() {
             return
         }
         if (sheet == "stories") return stories()
+        if (sheet == "archive") return archive()
+        if (sheet == "call" || sheet.startsWith("call.")) {
+            if (book.recordings.isEmpty()) return archive()
+            return phone()
+        }
         if (sheet == "log") return history()
         val count = state.clues.countOneBits()
         val bar = row().apply { setPadding(dp(6), dp(4), dp(6), dp(4)) }
@@ -606,6 +629,86 @@ class WindowActivity : Activity() {
         root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
     }
 
+    private fun archive() {
+        val records = book.recordings
+        val list = column().apply { setPadding(dp(16), dp(12), dp(16), dp(24)) }
+        val head = row()
+        head.put(line("Архив WORLD", 24, white, true), 0, AUTO, 1f)
+        head.put(button("Закрыть", muted) { show(state, "stories") }, AUTO)
+        list.put(head)
+        list.space(12)
+        list.put(line("Записи  " + records.size + "/5", 17, GOLD, true))
+        list.space()
+        if (records.isEmpty()) {
+            list.put(line("Пять пустых дорожек. В конце каждой кто-то успевает набрать воздух.", 18))
+            list.space(12)
+            list.put(line("Когда спираль станет красной, здесь останется ответ, который стёрла система.", 15, muted))
+        } else {
+            list.put(line("23:48   /   Входящий с моего номера", 15, mint))
+            list.space(8)
+            list.put(button("Ответить на звонок", NIGHT, mint) { show(state, "call") })
+            list.space()
+            val heard = CallEnd.values().filter { book.heard(it) }
+            if (heard.isNotEmpty()) list.put(line("Звонок  " + heard.joinToString("  ·  ") { it.title }, 15, GOLD))
+            list.space(8)
+            list.put(line(if (records.size == 5) "За стеной звонит второй телефон."
+                else "На пятой записи слышно, где стоит второй телефон.", 15, muted))
+        }
+        for (take in records) {
+            list.space(15)
+            val card = column().apply {
+                setPadding(dp(16), dp(14), dp(16), dp(16))
+                background = GradientDrawable().apply { cornerRadius = dp(15).toFloat(); setColor(PANEL) }
+            }
+            card.put(line(WindowStory.title(take.id) + "   /   " + WindowStory.page(take).ending, 14, hue(take.id), true))
+            card.space(9)
+            card.put(line("Я люблю тебя.", 15, hue("red")).apply {
+                paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+            })
+            card.space(5)
+            card.put(line(requireNotNull(take.originalTake), 17))
+            list.put(card)
+        }
+        root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
+    }
+
+    /** A fictional call entirely inside the story. No audio, dialer or phone access. */
+    private fun phone() {
+        val endings = CallEnd.values().filter { it != CallEnd.OTHER || book.recordings.size == 5 }
+        val end = endings.find { it.screen == sheet && book.heard(it) }
+        val list = column().apply { setPadding(dp(16), dp(10), dp(16), dp(22)) }
+        val head = row()
+        head.put(line("23:48    /    WORLD", 15, mint, true), 0, AUTO, 1f)
+        head.put(button("К записям", muted) { show(state, "archive") }, AUTO)
+        list.put(head)
+        list.space(10)
+        list.put(object : View(this) {
+            override fun onDraw(canvas: Canvas) {
+                val box = RectF(0f, 0f, width.toFloat(), height.toFloat())
+                canvas.clipPath(Path().apply { addRoundRect(box, dp(18).toFloat(), dp(18).toFloat(), Path.Direction.CW) })
+                art.paint(canvas, end?.room ?: "phone", box)
+            }
+        }, FULL, dp(min(235, min(config.screenWidthDp / 2, config.screenHeightDp / 3))))
+        list.space(17)
+        list.put(line(end?.title ?: "Мой номер", 25, if (end == null) white else GOLD, true))
+        list.space(10)
+        list.put(line(end?.text ?: "В трубке шуршит одеяло. Так я в детстве накрывался с головой, чтобы меня не слышали из кухни.\n\n— Я загадал, чтобы меня всегда любили. А ты кто?\n\nЯ говорю, сколько мне лет. Он долго считает на пальцах.\n\n— Так долго? Слушай, меня мама зовёт. Можно я пойду?", 17))
+        if (end == null) {
+            list.space()
+            for (choice in endings) {
+                list.space(8)
+                list.put(button(choice.reply, if (choice == CallEnd.OTHER) GOLD else white) {
+                    book.markHeard(choice)
+                    show(state, choice.screen)
+                })
+            }
+        } else {
+            list.space(18)
+            list.put(button("Набрать снова", mint) { show(state, "call") })
+        }
+        root.put(ScrollView(this).apply { addView(list, FULL, AUTO) }, FULL, FULL)
+    }
+
     private fun stories() {
         val list = column().apply { setPadding(dp(18), dp(12), dp(18), dp(24)) }
         val head = row()
@@ -614,6 +717,8 @@ class WindowActivity : Activity() {
         list.put(head)
         list.space()
         list.put(line("Концовки  " + book.total + "/15    ·    Улики героинь  " + book.found + "/12", 15, muted))
+        list.space(12)
+        list.put(button("Архив WORLD", hue("red"), 0xff351926.toInt()) { show(state, "archive") })
         for (id in book.ids + "all") {
             list.space(16)
             val s = book.read(id)

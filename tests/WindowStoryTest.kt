@@ -67,6 +67,12 @@ fun main() {
     val originals = visited.filter { it.originalTake != null }
     check(originals.map { it.id }.toSet() == stories.toSet())
     check(originals.map { it.originalTake }.toSet().size == 5)
+    check(WindowStory.overwritten("unknown") == null)
+    for (ending in originals) {
+        val take = checkNotNull(WindowStory.overwritten(ending.id))
+        check(take.originalTake == ending.originalTake)
+        check(WindowStory.page(take).ending == WindowStory.page(ending).ending)
+    }
     check(originals.map { it.node }.toSet() == setOf("late", "home", "broadcast", "sleep", "show"))
     check(allClues.size == 15 && allFinals.size == 15)
     check(WindowStory.unlocked(setOf("aki", "yuna"), 0))
