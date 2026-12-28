@@ -1,0 +1,1552 @@
+diff --git a/README.md b/README.md
+index b513857c5e9d16d44dc1d7d801c1d66b0ec094ec..0ec832b1b25145af1bb5d820e09f5614d5079f6a 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,18 @@
+-# TerraOne Chess 1.31.0 · SUDO After Story
++# TerraOne Chess 1.32.0 · Письма в SUDO After Story
++
++Открой **Игры → SUDO: After Story**. Первое письмо уже ждёт тебя над афишей. Нажми на него, чтобы открыть личный чат. Мио, Аки, Рин и Юна могут написать сами, даже если ты играешь без модели.
++
++- **Письма.** В игре обычное письмо может появиться раз в 12 минут. Выйди из беседы с Мио и поговори с Рин в течение получаса. Мио может прислать сообщение о Рин. Попробуй спросить её, что случилось с фотографией. Реакцию вызывают состоявшийся разговор или выбор в истории «У окна». Открытие портрета ничего не меняет. Героини узнают только имя собеседницы в игре, тексты чужих чатов остаются раздельными.
++- **Переписка.** Для четырёх героинь написаны 72 письма. Чтобы ответить своими словами, выбери **AICore** или модель для GPU. В личном чате ИИ учитывает полученное письмо. В обоих режимах модель обычно просим отвечать в 4–7 фразах. «Коротко» сокращает ответ. Фраза «Не пиши» останавливает новые письма этой героини, «Продолжим» возвращает их после успешного ответа.
++- **Уведомления.** В разделе **Письма** можно отключить входящие или включить **Уведомлять после выхода → Сохранить**. Разреши уведомления Android. Игра планирует одно тихое уведомление примерно через 45 минут после выхода из After Story, максимум одно за шесть часов. Android может задержать доставку. На экране блокировки текста письма нет.
++
++## Установка 1.32.0
++
++Оставь обычную **TerraOne Chess** установленной. Освободи минимум 2,6 ГБ и установи `TerraOne-Local-1.32.0.apk` поверх прошлого сборщика. Поддерживаются оригинальная 1.26.0 и версии 1.27.0, 1.28.0, 1.29.0, 1.29.1, 1.30.0 и 1.31.0 из предыдущих сборщиков. Выбери в сборщике на телефоне свой `terraone-chess-1.23.p12` и `TerraOne-Chess-1.23-password.txt`. Нажми **Собрать .tpatch**. Открой сохранённый файл в **TerraOne Patcher 2**. Никому не передавай ключ и пароль.
++
++Полный APK **TerraOne Chess Preview** устанавливается отдельно и обновляет прежнюю Preview. У неё свои сохранения.
++
++## TerraOne Chess 1.31.0 · SUDO After Story
+ 
+ Открой **Игры → SUDO: After Story**. В главе **У окна** Юна вырезает из фильма каждое прощание, Мио занимает все твои субботы, Аки убавляет громкость чужих голосов, Рин вырезает людей из фотографий. Общее желание исполняется буквально. У каждой героини своя версия того, как всё началось.
+ 
+diff --git a/app/build.gradle b/app/build.gradle
+index d0d4a24c1a168b75467784a2d267e53aadebb3af..e83548ade91d45b56336be636ecd6822a082d9e8 100644
+--- a/app/build.gradle
++++ b/app/build.gradle
+@@ -10,8 +10,8 @@ android {
+         applicationId 'dev.wintr.suite'
+         minSdk 28
+         targetSdk 35
+-        versionCode 36
+-        versionName '1.31.0'
++        versionCode 37
++        versionName '1.32.0'
+         // Optional parallel install when the original signing key isn't available.
+         def schoolBuild = providers.gradleProperty('rustfishPreview').isPresent()
+         def preview = providers.gradleProperty('windowPreview').isPresent()
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 58fef037f49143c7e460ab92d27043e5d71e41a4..a9c53d2ffa7f285df692d436c7c23f55c52e4213 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -93,6 +93,7 @@
+         android:label="After Story · У окна" android:theme="@style/SudoTheme"
+         android:windowSoftInputMode="adjustResize"
+         android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density" />
++    <receiver android:name="games.afterbell.afterstory.LetterReceiver" android:exported="false" />
+     <activity android:name="games.afterbell.afterstory.AfterStoryActivity" android:exported="false"
+         android:label="SUDO: After Story" android:theme="@style/SudoTheme"
+         android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden" />
+diff --git a/app/src/main/java/com/localmind/chat/ChatInference.kt b/app/src/main/java/com/localmind/chat/ChatInference.kt
+index 5adfe35e9c3b5d96406dcb5eb05987d5ac27a507..15e929bdb9099c1eecdc72f51fe64b9782d3e726 100644
+--- a/app/src/main/java/com/localmind/chat/ChatInference.kt
++++ b/app/src/main/java/com/localmind/chat/ChatInference.kt
+@@ -146,6 +146,8 @@ internal class ChatInference private constructor(private val app: Context) {
+                     loadedPath = file.path
+                     loadedGpuPreference = preferGpu
+                 }
++                // After Story explicitly requires GPU. Ordinary chats retain model defaults.
++                val story = requireGpu && observer != null
+                 if (file.extension == "gguf") {
+                     val chat = buildList {
+                         instruction?.let { add("system" to it) }
+@@ -154,8 +156,25 @@ internal class ChatInference private constructor(private val app: Context) {
+                     }
+                     val roles = chat.map { it.first.toByteArray() }.toTypedArray()
+                     val texts = chat.map { it.second.toByteArray() }.toTypedArray()
+-                    return@withContext (if (observer == null) Gguf.reply(ggufHandle, roles, texts)
++                    val reply = (if (observer == null) Gguf.reply(ggufHandle, roles, texts)
+                         else Gguf.replyObserved(ggufHandle, roles, texts, observer)).decodeToString()
++                    if (!story || !observer.active()) return@withContext reply
++                    val completed = StoryReply.finishGguf(prompt, reply) { continuation ->
++                        // Use the role, current exchange and a private continuation cue only.
++                        val next = chat.filter { it.first == "system" } + listOf(
++                            "user" to prompt, "assistant" to reply, "user" to continuation)
++                        try {
++                            Gguf.replyObserved(ggufHandle, next.map { it.first.toByteArray() }.toTypedArray(),
++                                next.map { it.second.toByteArray() }.toTypedArray(),
++                                ReplyObserver(observer::active) {}).decodeToString()
++                        } catch (cancelled: CancellationException) {
++                            throw cancelled
++                        } catch (_: Exception) {
++                            "" // Keep the first pass if the second one does not fit.
++                        }
++                    }
++                    currentCoroutineContext().ensureActive()
++                    return@withContext completed
+                 }
+                 val runtime = checkNotNull(engine)
+                 try {
+@@ -168,7 +187,7 @@ internal class ChatInference private constructor(private val app: Context) {
+                         ))
+                     }) { conversation ->
+                         val answer = if (observer == null) conversation.sendMessage(prompt).toString()
+-                            else streamLiteReply(conversation, prompt, observer)
++                            else streamLiteReply(conversation, prompt, observer, if (story) StoryReply.budget(prompt) else null)
+                         currentCoroutineContext().ensureActive()
+                         answer
+                     }
+@@ -181,14 +200,15 @@ internal class ChatInference private constructor(private val app: Context) {
+             } finally { modelLock.unlock() }
+         }
+ 
+-    private suspend fun streamLiteReply(conversation: Conversation, prompt: String, observer: ReplyObserver): String {
++    private suspend fun streamLiteReply(conversation: Conversation, prompt: String, observer: ReplyObserver,
++                                        outputLimit: Int?): String {
+         val chunks = Channel<String>(Channel.UNLIMITED)
+         val finished = CompletableDeferred<Unit>()
+         conversation.sendMessageAsync(prompt, object : MessageCallback {
+             override fun onMessage(message: LiteMessage) { chunks.trySend(message.toString()) }
+             override fun onDone() { finished.complete(Unit); chunks.close() }
+             override fun onError(throwable: Throwable) { finished.complete(Unit); chunks.close(throwable) }
+-        })
++        }, maxOutputToken = outputLimit)
+         try {
+             val text = StringBuilder()
+             for (chunk in chunks) {
+diff --git a/app/src/main/java/com/localmind/chat/NanoContext.kt b/app/src/main/java/com/localmind/chat/NanoContext.kt
+index 0e8b7bdc32ba78ae67c97719cd6b4ffc3de809ea..de8f1f8568edda07dcc6e199710369790f6a3393 100644
+--- a/app/src/main/java/com/localmind/chat/NanoContext.kt
++++ b/app/src/main/java/com/localmind/chat/NanoContext.kt
+@@ -17,7 +17,7 @@ internal suspend fun <T> nanoMetadata(read: suspend () -> T): T? = try {
+     null
+ }
+ 
+-/** Compact requests get a small response budget, preserving the role and the current line.
++/** In a story, reserve room for a complete line, keeping the latest exchanges whenever possible.
+  * Ordinary TerraCode requests keep their full history and the SDK's default output limit. */
+ internal suspend fun GenerativeModel.nanoRequest(
+     session: String, previous: List<Turn>, prompt: String, instruction: String?, compact: Boolean
+@@ -32,17 +32,18 @@ internal suspend fun GenerativeModel.nanoRequest(
+             .build()
+     }
+     val limit = nanoMetadata { getTokenLimit() }?.takeIf { it > 0 }
++    val budget = if (compact) StoryReply.budget(prompt) else null
+     var start = 0
+     while (true) {
+         val builder = GenerateContentRequest.Builder(contents.subList(start, contents.size)).apply {
+             rule?.let { systemInstruction = SystemInstruction(it) }
+             sessionId = session
+-            if (compact) maxOutputTokens = 256
++            if (budget != null) maxOutputTokens = budget
+         }
+         val request = builder.build()
+         if (limit == null) return request
+         val used = nanoMetadata { countTokens(request).totalTokens }?.takeIf { it > 0 } ?: return request
+-        if (compact && limit - used < 128 && start + 2 <= previous.size) {
++        if (budget != null && limit - used < budget / 2 && start + 2 <= previous.size) {
+             start += 2
+             continue
+         }
+diff --git a/app/src/main/java/com/localmind/chat/StoryReply.kt b/app/src/main/java/com/localmind/chat/StoryReply.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..ad7399fcd79aafb41e097b1947cb7bce814702d7
+--- /dev/null
++++ b/app/src/main/java/com/localmind/chat/StoryReply.kt
+@@ -0,0 +1,38 @@
++package com.localmind.chat
++
++/** Story replies have their own budget. A ceiling is not a request to pad a short line. */
++internal object StoryReply {
++    private val brief = Regex(
++        """(?<![\p{L}\d_])(?:кратко|вкратце|коротко|коротенько|покороче|в (?:двух|2) словах|одним (?:словом|предложением)|одной фразой|только да или нет|без подробностей)(?![\p{L}\d_])""", RegexOption.IGNORE_CASE
++    )
++    private val detailed = Regex("""(?<![\p{L}\d_])(?:подробн(?:ее|ей|о)|разв[её]рнуто|не (?:очень |слишком )?(?:кратко|коротко|вкратце))(?![\p{L}\d_])""", RegexOption.IGNORE_CASE)
++
++    fun budget(prompt: String): Int =
++        if (brief.containsMatchIn(prompt) && !detailed.containsMatchIn(prompt)) 128 else 512
++
++    private val boundary = Regex("""[.!?…]+[»”"')]*?(?=\s|$)""")
++
++    /**
++     * The packaged GGUF library has a fixed one-pass output limit and no finish reason.
++     * Only try to finish a long, probably clipped line. Never append unanchored output
++     * or duplicate the prefix in the user's visible transcript.
++     */
++    fun finishGguf(prompt: String, reply: String, complete: (String) -> String): String {
++        if (budget(prompt) == 128 || reply.length < 300) return reply
++        val text = reply.trimEnd()
++        val end = boundary.findAll(text).lastOrNull()?.range?.last ?: return reply
++        if (end == text.lastIndex) return reply
++        val fragment = text.substring(end + 1).trimStart()
++        if (fragment.length < 12 || '\n' in fragment) return reply
++        val anchor = if (fragment.length <= 60) fragment else fragment.takeLast(60).substringAfter(' ')
++        if (anchor.length < 12) return reply
++        val more = complete("Фраза оборвалась. Начни с «$anchor» дословно и допиши только это предложение.")
++            .trimStart()
++        if (!more.startsWith(anchor)) return reply
++        val tail = more.drop(anchor.length)
++        val stop = boundary.find(tail)?.range?.last ?: return reply
++        val ending = tail.take(stop + 1)
++        if ('\n' in ending || anchor in ending || ending.length > 240) return reply
++        return text + ending
++    }
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt b/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
+index fdcc1f483726d2791ef746e6fcbbbf426eaf576d..ba2246df2456ce6b7d08e64c0391c39d18a06070 100644
+--- a/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
++++ b/app/src/main/java/games/afterbell/afterstory/AfterStoryActivity.kt
+@@ -22,8 +22,6 @@ import games.afterbell.sudo.mint
+ import games.afterbell.sudo.muted
+ import games.afterbell.sudo.white
+ import kotlinx.coroutines.*
+-import org.json.JSONArray
+-import org.json.JSONException
+ import kotlin.math.*
+ 
+ private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+@@ -33,6 +31,9 @@ private const val CARD = 0xff152338.toInt()
+ 
+ class AfterStoryActivity : Activity() {
+     private val book by lazy { WindowBook(this) }
++    private val mail by lazy { Letters(this) }
++    private var bannerView: TextView? = null
++    private val badges = mutableMapOf<String, TextView>()
+     private val ai by lazy { StoryAi(this) }
+     private var selecting = false
+     private val models by lazy {
+@@ -99,14 +100,17 @@ class AfterStoryActivity : Activity() {
+         }
+         setContentView(root)
+         selecting = state?.getBoolean("selecting") == true
+-        current = routes.find { it.id == state?.getString("route") }
++        val destination = if (state == null) intent.getStringExtra("sender") else state.getString("route")
++        current = routes.find { it.id == destination }
+     }
+ 
+     override fun onResume() {
+         super.onResume()
++        mail.resume({ current?.id }, ::refreshMail)
+         drawPage()
+     }
+     override fun onPause() {
++        mail.pause()
+         rememberDraft()
+         super.onPause()
+     }
+@@ -140,6 +144,7 @@ class AfterStoryActivity : Activity() {
+         storage.edit().putString("draft." + route.id, draft).apply()
+     }
+     private fun leaveChat() {
++        if (intent.getBooleanExtra("fromWindow", false)) { finish(); return }
+         rememberDraft()
+         getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(root.windowToken, 0)
+         cancelReply()
+@@ -148,18 +153,67 @@ class AfterStoryActivity : Activity() {
+         drawPage()
+     }
+ 
+-    private fun history(route: Route): List<Exchange> = try {
+-        val data = JSONArray(storage.getString(route.id, "[]"))
+-        List(data.length()) { i ->
+-            val turn = data.getJSONArray(i)
+-            Exchange(turn.getString(0), turn.getString(1))
++    private fun history(route: Route) = mail.history(route.id)
++
++    private fun refreshMail() {
++        val banner = bannerView ?: return
++        mail.banner(banner, current == null) {
++            rememberDraft()
++            current = it
++            failure = ""
++            drawPage()
+         }
+-    } catch (_: JSONException) { emptyList() }
++        badges.forEach { (id, view) ->
++            if (mail.unread(id)) view.text = "● Новое"
++        }
++    }
++
++    private fun letterBar(detailed: Boolean) = action("", mint) {}.apply {
++        gravity = Gravity.CENTER_VERTICAL
++        maxLines = if (detailed) 3 else 1
++        textSize = if (detailed) 15f else 14f
++        ellipsize = TextUtils.TruncateAt.END
++        setPadding(dp(13), dp(8), dp(13), dp(8))
++        background = shape(0xff192a41.toInt())
++        bannerView = this
++        refreshMail()
++    }
++
++    private fun settings() {
++        var enabled = mail.enabled
++        var notifications = mail.phone
++        AlertDialog.Builder(this).setTitle("Письма героинь")
++            .setMultiChoiceItems(arrayOf("Писать первыми в игре", "Уведомлять после выхода"),
++                booleanArrayOf(enabled, notifications)) { dialog, index, checked ->
++                val list = (dialog as AlertDialog).listView
++                if (index == 0) {
++                    enabled = checked
++                    if (!checked) { notifications = false; list.setItemChecked(1, false) }
++                } else {
++                    notifications = checked
++                    if (checked) { enabled = true; list.setItemChecked(0, true) }
++                }
++            }
++            .setPositiveButton("Сохранить") { _, _ ->
++                mail.enabled = enabled
++                if (notifications && android.os.Build.VERSION.SDK_INT >= 33 &&
++                    checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
++                    requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 132)
++                } else {
++                    mail.phone = notifications
++                    if (notifications && !getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled())
++                        Toast.makeText(this, "Разреши уведомления TerraOne в настройках Android.", Toast.LENGTH_LONG).show()
++                }
++                drawPage()
++            }.setNegativeButton("Отмена", null).show()
++    }
+ 
+-    private fun save(route: Route, turns: List<Exchange>) {
+-        val data = JSONArray()
+-        turns.takeLast(48).forEach { data.put(JSONArray().put(it.player).put(it.answer)) }
+-        storage.edit().putString(route.id, data.toString()).remove("draft." + route.id).apply()
++    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
++        super.onRequestPermissionsResult(code, permissions, results)
++        if (code == 132) {
++            mail.phone = results.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED
++            if (!mail.phone) Toast.makeText(this, "Письма останутся внутри игры.", Toast.LENGTH_SHORT).show()
++        }
+     }
+ 
+     private inner class Portrait(val route: Route, val banner: Boolean, strength: Int = 0) : View(this@AfterStoryActivity) {
+@@ -200,6 +254,8 @@ class AfterStoryActivity : Activity() {
+     }
+     private fun drawPage() {
+         root.removeAllViews()
++        bannerView = null
++        badges.clear()
+         input = null
+         live = null
+         thread = null
+@@ -241,6 +297,9 @@ class AfterStoryActivity : Activity() {
+         body.attach(label("SUDO: After Story", if (compact) 29 else 33, white, true).apply {
+             setPadding(0, dp(6), 0, dp(14))
+         })
++        body.attach(letterBar(true).apply {
++            if (visibility == View.VISIBLE) setPadding(dp(14), dp(10), dp(14), dp(12))
++        })
+         val state = book.resume()
+         val gold = hue("yuna")
+         val banner = FrameLayout(this).apply {
+@@ -270,9 +329,13 @@ class AfterStoryActivity : Activity() {
+         }, dp(75))
+         intro.attach(modes)
+         banner.addView(intro, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.CENTER_VERTICAL))
+-        body.attach(banner, MATCH, dp(if (wide) 232 else 182))
++        body.addView(banner, LinearLayout.LayoutParams(MATCH, dp(if (wide) 232 else 182)).apply {
++            topMargin = dp(8)
++        })
+         val people = row().apply { setPadding(0, dp(10), 0, dp(9)) }
+         people.attach(label("Героини", 21, white, true), 0, WRAP, 1f)
++        people.attach(action("Письма", mint, ::settings), WRAP)
++        people.attach(Space(this), dp(6), 1)
+         people.attach(action("Занятия", gold) { openWindow(evening = true) }, WRAP)
+         body.attach(people)
+         val grid = column()
+@@ -289,7 +352,8 @@ class AfterStoryActivity : Activity() {
+                 val accent = hue(route.id)
+                 val pinned = history(route).isNotEmpty()
+                 text.attach(label(route.name, 23, white, true))
+-                text.attach(label(if (pinned) "Продолжить" else "Написать", 13, accent))
++                text.attach(label(if (mail.unread(route.id)) "● Новое" else if (pinned) "Продолжить" else "Написать", 13, accent)
++                    .also { badges[route.id] = it })
+                 if (wide) text.attach(label(route.title, 15, muted).apply { setPadding(0, dp(6), 0, 0) })
+                 card.addView(text, MATCH, MATCH)
+                 card.isFocusable = true
+@@ -313,11 +377,15 @@ class AfterStoryActivity : Activity() {
+         body.attach(label(if (model == null) ai.help else "Модель на устройстве · $model", 14, muted))
+         body.attach(Space(this), MATCH, dp(12))
+         body.attach(action("Выбор ИИ", mint, ::chooseAi))
++        body.attach(label("Письма приходят даже без ИИ. По желанию можно включить одно уведомление примерно через 45 минут после выхода. Героини замечают, с кем ты говоришь, но не видят чужих реплик.", 14, muted).apply {
++            setPadding(0, dp(12), 0, 0)
++        })
+         root.attach(ScrollView(this).apply { addView(body, MATCH, WRAP) }, MATCH, MATCH)
+     }
+ 
+     private fun showChat(route: Route) {
+         val accent = hue(route.id)
++        mail.markRead(route.id)
+         val history = history(route)
+         val draft = storage.getString("draft." + route.id, "").orEmpty()
+         val busy = request != null
+@@ -353,11 +421,15 @@ class AfterStoryActivity : Activity() {
+             isEnabled = !busy
+         }, WRAP)
+         root.attach(bar)
++        if (!busy) root.attach(letterBar(false))
+         val panels = if (wide) row() else column()
+         val messages = column().apply { setPadding(dp(14), dp(8), dp(14), dp(10)) }
+         val scroll = ScrollView(this).apply { addView(messages, MATCH, WRAP) }
+         thread = scroll
+-        val echo = history.lastOrNull()?.let { Attachment.read(route.id, history.dropLast(1), it.player) }
++        val echo = history.lastOrNull()?.let {
++            if (it.letter && it.rival == null) null
++            else Attachment.read(route.id, history.dropLast(1), it.player, rivalId = it.rival)
++        }
+         val portrait = Portrait(route, false, echo?.strength ?: 0)
+         val chat = column()
+         if (wide) {
+@@ -383,9 +455,9 @@ class AfterStoryActivity : Activity() {
+             })
+             return line
+         }
+-        bubble(false, route.opening)
++        if (history.firstOrNull()?.letter != true) bubble(false, route.opening)
+         for (pair in history) {
+-            bubble(true, pair.player)
++            if (!pair.letter) bubble(true, pair.player)
+             bubble(false, pair.answer)
+         }
+         if (!busy && echo != null && echo.action.isNotEmpty()) {
+@@ -409,9 +481,10 @@ class AfterStoryActivity : Activity() {
+             tools.attach(action("Выбор ИИ", accent, ::chooseAi), 0, WRAP, 1f)
+             panel.attach(tools)
+         } else if (!busy) {
+-            val scene = route.scenes.getOrNull(history.size)
++            val scene = route.scenes.getOrNull(history.count { !it.letter })
+             val suggestions = when {
+                 echo?.strength == 0 -> mutableListOf("Продолжим", "Давай поговорим о другом")
++                history.lastOrNull()?.letter == true -> mutableListOf("Что ты имеешь в виду?", "Расскажи подробнее", "Я здесь")
+                 scene != null -> scene.suggestions.toMutableList()
+                 else -> mutableListOf("Ты ревнуешь?", "Мне тоже мало одного вечера", "Хватит")
+             }
+@@ -476,7 +549,7 @@ class AfterStoryActivity : Activity() {
+                     drawPage()
+                 } else AlertDialog.Builder(this).setMessage("Удалить переписку с героиней «" + route.name + "»?")
+                     .setPositiveButton("Удалить") { _, _ ->
+-                        save(route, emptyList())
++                        mail.reset(route.id)
+                         Crossroads.forgetMatch(this, route.id)
+                         failure = ""
+                         drawPage()
+@@ -498,12 +571,15 @@ class AfterStoryActivity : Activity() {
+         val text = input?.text.toString().trim()
+         if (text.isEmpty()) return
+         rememberDraft()
++        mail.beforeSend(route.id, text)
+         if (ai.modelName() == null) {
+             failure = ai.help + " Реплика сохранена."
+             drawPage()
+             return
+         }
+         val previous = history(route)
++        val letter = previous.lastOrNull()?.takeIf { it.letter }
++        val rival = mail.rival(route.id, text)
+         failure = ""
+         val task = scope.launch(start = CoroutineStart.LAZY) {
+             val owner = currentCoroutineContext()[Job]
+@@ -511,9 +587,9 @@ class AfterStoryActivity : Activity() {
+                 val prompt = assets.open("afterstory/" + route.id + ".txt").bufferedReader().use { it.readText() }
+                 val match = Crossroads.match(this@AfterStoryActivity, route.id)
+                 val context = if (match == null) prompt else prompt + "\n" + match + " Вспоминай это, если друг заговорит о шахматах."
+-                val tone = Attachment.read(route.id, previous, text)
+-                val instruction = route.instruction(context, previous.size) + book.memory(route.id) +
+-                    EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
++                val tone = Attachment.read(route.id, previous, text, rivalId = rival)
++                val instruction = route.instruction(context, previous.count { !it.letter }, letter?.answer) +
++                    book.memory(route.id) + EveningPlay.memory(this@AfterStoryActivity, route.id) + tone.instruction()
+                 val result = ai.reply(recentTurns(previous), text, instruction) { chunk ->
+                     root.post {
+                         if (request === owner && current == route && !isDestroyed) {
+@@ -526,7 +602,7 @@ class AfterStoryActivity : Activity() {
+                 ensureActive()
+                 val answer = result.trim()
+                 check(answer.isNotEmpty()) { "Модель не ответила. Попробуй другую реплику." }
+-                save(route, previous + Exchange(text, answer))
++                mail.replied(route.id, Exchange(text, answer, rival), personal = true)
+             } catch (cancelled: CancellationException) {
+                 throw cancelled
+             } catch (_: LinkageError) {
+diff --git a/app/src/main/java/games/afterbell/afterstory/IncomingLines.kt b/app/src/main/java/games/afterbell/afterstory/IncomingLines.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..0156aa4089b4f5a771a69974f898da5ca710d61d
+--- /dev/null
++++ b/app/src/main/java/games/afterbell/afterstory/IncomingLines.kt
+@@ -0,0 +1,125 @@
++package games.afterbell.afterstory
++
++/** Each sender has a separate rotation for every rival. No chat history is read here. */
++internal object IncomingLines {
++    fun line(id: String, rival: String?, index: Int): String {
++        val letters = inbox.getValue(id)
++        val options = letters[rival] ?: letters.getValue(null)
++        return options[Math.floorMod(index, options.size)]
++    }
++
++    private val inbox = mapOf(
++        "mio" to mapOf(
++            null to listOf(
++                "Я заняла тебе место у окна. На час. Прости, на час каждый день до конца года. Какой из этих часов ты бы сам выбрал?",
++                "Я скучаю по тому, как ты загибал уголки страниц. Сегодня открыла совсем новую книгу. Ты тоже видишь, что все уголки загнуты к моему имени?",
++                "Наш промокший формуляр наконец высох. Пять лет на это ушло. Как думаешь, откуда тогда капает у меня в ящике?",
++                "В библиотеку привезли чистые карточки. На первой я по привычке написала твою фамилию рядом со своей. А на остальных кто?",
++                "Я пыталась вспомнить день, когда ещё не была в тебя влюблена. Нашла в дневнике целую среду. Можно я побуду в ней до обеда?",
++                "У нас по правилам книгу можно продлить три раза. Я продлила нашу прогулку на четвёртый. Ты помнишь, чем она кончалась раньше?"
++            ),
++            "aki" to listOf(
++                "Аки умеет так произнести твоё имя, что в библиотеке все поднимают головы. Я написала его на полях шесть раз. Ты хоть раз обернулся?",
++                "Я попросила тишины, когда начался эфир Аки. Теперь даже часы у меня идут шёпотом. Как мне вернуть звук, если я передумала?",
++                "На карточке рядом с твоей фамилией проступило «Аки». Я взяла ластик и полчаса держала его в кулаке. А ты бы стёр моё имя?",
++                "Сегодня Аки ведёт эфир до семи. Я перевела библиотечные часы на семь одну. Как думаешь, почему я всё равно слышу её сквозь переплёт?"
++            ),
++            "rin" to listOf(
++                "Рин однажды сняла тебя за чтением. Я храню этот снимок в любимой книге. Это странно, что я ревную даже к тому, кто стоял за камерой?",
++                "Я перепутала две закладки. На твоей оказалось имя Рин, на её — твоё. Я разложила их по разным книгам. Угадаешь, где они утром нашлись?",
++                "В альбоме Рин ты смеёшься. Я подклеила к странице свой стул, чтобы сидеть рядом. Почему к утру он опять у самого края?",
++                "Я выписала все субботы, когда Рин проявляла снимки в школе. Хотела оставить вам одну свободную. Ты бы заметил, если бы год стал на неделю короче?"
++            ),
++            "yuna" to listOf(
++                "Юна ставит два кресла рядом одним движением. Мне пришлось передвинуть три шкафа, чтобы наши столы соприкоснулись. Тебе всё ещё видно окно?",
++                "Я нашла билет в книге, которую ты когда-то вернул. На обороте нарисована ласточка. Её рисовала Юна или мне уже везде мерещится она?",
++                "Юна знает, когда гасить свет. А я любуюсь, как ты читаешь, и забываю закрыть библиотеку. Это ведь уже второй рассвет за окном?",
++                "Сегодня я вписала себя в титры карандашом. Юна всё равно идёт сразу после тебя. Почему моей строчке всё время достаётся пустой экран?"
++            )
++        ),
++        "aki" to mapOf(
++            null to listOf(
++                "Алло, проверка! Выключила микрофон, попробовала вслух сказать, как сильно тебя люблю. Как думаешь, с чего это у меня загорелось «В эфире»?",
++                "Слушай, я нашла целую минуту, где мы оба набираем воздуха и никак не начнём. Поставила на повтор. Кто из нас там только что засмеялся?",
++                "Радио передаёт точное время. И каждый час мой голос добавляет, сколько минут я по тебе скучаю. Хочешь знать, на каком числе я сбилась?",
++                "Два коротких, один длинный. Я выбила наш пароль на пустой кружке. Слышишь, как в шкафу отвечает вторая?",
++                "Тут забавная штука. Сняла наушники, а твой первый «привет» остался прямо в ухе. Это я его столько раз слушала или ты всё-таки здесь?",
++                "У меня на пульте есть кнопка на случай долгой паузы. Записала туда свой смех, чтобы тебе со мной было весело. Почему он сейчас плачет?"
++            ),
++            "mio" to listOf(
++                "У Мио в библиотеке полагается молчать. Я тренировалась молчать с тобой в эфире. Ты бы узнал меня по тому, как я молчу?",
++                "Сколько ни кручу ручку, везде шелест страниц. Похоже, Мио добралась даже до коротких волн. А я на какой частоте тебе нравилась?",
++                "Нашла в архиве запись, где Мио зовёт тебя по имени. Попробовала так же. Скажи честно, у меня всегда был её голос?",
++                "Диктор Аки снова с вами! Ой, у меня в заставке вместо имени прозвучало «Мио». Я весь вечер репетировала, как спокойно это сказать. Получилось?"
++            ),
++            "rin" to listOf(
++                "Рин щёлкает затвором, и ты улыбаешься. Я записала этот щелчок. Включаю его в пустой студии, и на стекле появляется улыбка. Глупо, да?",
++                "Сегодня в студии тихо, как в тёмной комнате Рин. Я на секунду представила, что мы там вдвоём. Как думаешь, почему теперь вся плёнка красная?",
++                "Рин умеет остановить секунду. Я попробовала задержать твоё «а» на катушке. Слушай, оно всегда так похоже было на начало моего имени?",
++                "Выделила минуту на новости фотокружка. Ведёт Рин. А я за эту минуту успела сто раз проверить, работает ли кнопка «Тише». Знаешь, чего я испугалась?"
++            ),
++            "yuna" to listOf(
++                "Юна крутит фильм без звука. Я из вредности озвучила все роли сама. Ты бы догадался, в каком месте я перестала читать по бумажке?",
++                "У меня уже неделю вместо помех крутится кинопроектор. Юна даже в паузах успевает побыть с тобой. Слышишь этот треск?",
++                "Юна зажигает лампу в будке, а я сразу включаю красную в студии. Мы с ней как два маяка. Который ты первым замечаешь из зала?",
++                "Попробовала дать в эфир тишину после титров. Юна там сматывает плёнку, я за стеной шепчу, что люблю тебя. А кто шепчет вместе со мной?"
++            )
++        ),
++        "rin" to mapOf(
++            null to listOf(
++                "Проявила снимок с выпускного. Я там с самого края. Каждый раз, когда скучаю, я оказываюсь на миллиметр ближе к тебе. Уже видно моё лицо?",
++                "Я хотела один портрет на память. Сняла пустую стену, чтобы закончить плёнку. Почему на стене ты смотришь прямо на меня?",
++                "Помнишь клетчатый пластырь? Я наклеила такой же на трещину в нашем снимке. Сегодня трещина зажила. Снять пластырь или оставить?",
++                "Я всё пыталась поймать твой взгляд. Нашла его в стекле вагона. Поезд ушёл, а я всё ещё стою под этим взглядом. Странно, правда?",
++                "Поставила автоспуск и побежала на место рядом с тобой. На снимке меня уже кто-то обнимает. У тебя ведь обе руки в карманах?",
++                "Убрала камеру в чехол. Через минуту соскучилась и открыла. У меня теперь на один наш снимок больше. Можно я покажу тебе, где мы на нём?"
++            ),
++            "mio" to listOf(
++                "Мио сидит рядом с тобой на общей фотографии. Подрезала край, чтобы вы оказались подальше друг от друга. Догадываешься, кого я отрезала первым?",
++                "На негативе Мио держит зонт над вами двумя. Я проявила только дождь. Почему под этим зонтом мне всё равно тесно?",
++                "Фокус опять на Мио. Я же навела его на твои глаза. Неужели её отражение в них такое чёткое?",
++                "Я засекла, сколько на снимке места между вами. Ровно на мою ладонь. Как думаешь, Мио заметила бы, если бы я взяла тебя за руку?"
++            ),
++            "aki" to listOf(
++                "Аки за кадром. Я знаю это по твоей улыбке. Попросила тебя улыбнуться так же для меня. Видишь, как дрогнула камера?",
++                "В студии Аки красная лампа. У меня тоже. Почему, когда я проявляю твой портрет, ты поворачиваешь голову к той, другой?",
++                "Аки можно услышать даже с закрытыми глазами. Я приложила твою фотографию к уху. Хочешь знать, кто там выдохнул первым?",
++                "У Аки на снимке приоткрыт рот. Я уже столько раз приближала её губы, что вижу одни квадратики. Она собиралась произнести твоё имя?"
++            ),
++            "yuna" to listOf(
++                "Юна снимает двадцать четыре кадра в секунду. А я храню один уже пять лет. Если положить рядом, по какому ты узнаешь меня?",
++                "Юна появилась на нашей фотографии крошечным жёлтым пятном. Я тёрла уголок пальцем. Видишь, у меня ноготь стал цвета её кардигана?",
++                "Я сняла зрительный зал, пока Юна меняла катушку. Твоё кресло повёрнуто к будке. Ты хоть немного смотрел сам фильм?",
++                "Эта тень между нами похожа на птицу. Такую носит Юна. Я закрыла окно, а тень расправила крылья. У тебя на отпечатке тоже?"
++            )
++        ),
++        "yuna" to mapOf(
++            null to listOf(
++                "Я оставила тебе свет в проходе. Ой. Это было пять лет назад. Лампочка всё ещё тёплая, представляешь, сколько раз я ходила её проверять?",
++                "Сегодня у нас короткий фильм. Ты оборачиваешься у двери, и я забываю, что хотела сказать. Кажется, теперь я решусь. Можно ещё один дубль?",
++                "Ласточка зацепилась за плёнку. Пока отцепляла, ты на экране успел трижды взять меня за руку. А в тот вечер ты разве об этом знал?",
++                "Мне захотелось увидеть, как ты меня ждёшь. Ой, я пустила плёнку задом наперёд. Почему ты всё равно идёшь к выходу?",
++                "Сварила чай на двоих и села смотреть нашу первую встречу. Пока шли титры, кто-то выпил из второй чашки. Ты ведь тогда уже любил чай без сахара?",
++                "Я наклеила синюю спираль после титров. Там должно было быть моё признание. Как думаешь, почему зал зааплодировал ещё до того, как я открыла рот?"
++            ),
++            "mio" to listOf(
++                "Мио оставила на соседнем кресле книгу. Я села через одно. А потом она сама раскрылась у тебя на коленях. Смешно ревновать к книге, правда?",
++                "В титрах ты и Мио на одной строчке. Я прибавила пробел, ещё один. Как ваши имена опять оказались так близко?",
++                "Мио умеет закладывать страницы. Я тоже заложила плёнку там, где ты смотришь на меня. Ой, а почему закладка пахнет библиотекой?",
++                "Я так обрадовалась, когда на экране ты пошёл к будке. Потом увидела, что Мио стоит у меня за спиной. Хочешь узнать, сколько раз я пересмотрела этот шаг?"
++            ),
++            "aki" to listOf(
++                "Сегодня Аки объявляет сеанс. Я попросила проектор потарахтеть погромче. Ты бы всё равно узнал её по первому вдоху?",
++                "Я сняла немое кино, где мы с тобой вдвоём. Аки слышно с третьей минуты. Скажи, она в динамике или я опять сама пою её голосом?",
++                "Аки знает, как тебя рассмешить. Я решила приклеить твой смех к своей шутке. Ой, почему в зале теперь смеются даже пустые кресла?",
++                "Увидела в окошке студии, как Аки примеряет наушники. Представила, что она слышит тебя одного. Сколько кресел нужно убрать, чтобы у меня было так же тихо?"
++            ),
++            "rin" to listOf(
++                "Рин однажды поймала, как ты на неё смотришь. Я вставила этот кадр перед своим лицом. Ты бы заметил, что в эту секунду у меня чужие глаза?",
++                "У меня заела плёнка. На экране Рин поправляет тебе воротник. Я пять раз смазывала проектор. Ой, это я сама держу катушку. Отпустить?",
++                "Рин не попала в кадр, я проверила. Тогда почему, когда ты на экране улыбаешься, в уголке мелькает вспышка?",
++                "Я повесила простыню, чтобы показать тебе фильм. Ой, а за ней проявляет снимки Рин. Если загорится красная лампа, чью тень ты узнаешь первой?"
++            )
++        )
++    )
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/Letters.kt b/app/src/main/java/games/afterbell/afterstory/Letters.kt
+new file mode 100644
+index 0000000000000000000000000000000000000000..11c70cd79cb0b232377f008f2cdfec4910f6334c
+--- /dev/null
++++ b/app/src/main/java/games/afterbell/afterstory/Letters.kt
+@@ -0,0 +1,218 @@
++package games.afterbell.afterstory
++
++import android.app.*
++import android.content.*
++import android.os.Handler
++import android.os.Looper
++import org.json.JSONArray
++import org.json.JSONException
++
++/**
++ * All writes are serialized on the main looper, including the private receiver.
++ * No other conversation's text is ever passed to the speaker or to the notification.
++ */
++internal class Letters(private val context: Context, private val clock: () -> Long = System::currentTimeMillis) {
++    private val store = context.getSharedPreferences("sudo.afterstory", Context.MODE_PRIVATE)
++    private val handler = Handler(Looper.getMainLooper())
++    private val notifications get() = context.getSystemService(NotificationManager::class.java)
++    private val alarms get() = context.getSystemService(AlarmManager::class.java)
++    private fun actor(id: String?) = routes.firstOrNull { it.id == id }
++    private fun elapsed(key: String) = if (store.contains(key)) clock() - store.getLong(key, 0) else Long.MAX_VALUE
++    private fun recent(key: String, ms: Long) = elapsed(key) in 0 until ms
++    private fun available(id: String) = !store.getBoolean("quiet.$id", false)
++    fun unread(id: String) = store.contains("unread.$id")
++    fun latest(): Route? = routes.filter { unread(it.id) }.maxByOrNull { store.getLong("unread." + it.id, 0) }
++    fun count() = routes.count { unread(it.id) }
++    var enabled: Boolean
++        get() = store.getBoolean("letters", true)
++        set(value) {
++            store.edit().putBoolean("letters", value).remove("last").remove("lastAt").apply()
++            if (!value) phone = false
++        }
++    var phone: Boolean
++        get() = store.getBoolean("phone", false)
++        set(value) {
++            store.edit().putBoolean("phone", value && enabled).apply()
++            if (!value) {
++                cancelAlarm()
++                routes.forEach { notifications.cancel(it.id, NOTICE) }
++            }
++        }
++
++    fun history(id: String): List<Exchange> = try {
++        val records = JSONArray(store.getString(id, "[]"))
++        List(records.length()) { i ->
++            val t = records.getJSONArray(i)
++            Exchange(t.getString(0), t.getString(1), actor(t.optString(2))?.id)
++        }
++    } catch (_: JSONException) { emptyList() }
++
++    private fun append(id: String, turn: Exchange) {
++        val data = JSONArray()
++        for (pair in history(id).takeLast(47) + turn) {
++            data.put(JSONArray().put(pair.player).put(pair.answer).put(pair.rival.orEmpty()))
++        }
++        val update = store.edit().putString(id, data.toString())
++        if (turn.letter) {
++            val seq = store.getLong("serial", 0) + 1
++            update.putLong("serial", seq).putLong("unread.$id", seq).putLong("arrived.$id", clock())
++        } else update.remove("draft.$id")
++        update.apply()
++    }
++
++    /** Return the one pending sender for the compact in-game banner. */
++    fun banner(view: android.widget.TextView, detail: Boolean, open: (Route) -> Unit) {
++        val sender = latest()
++        view.visibility = if (sender != null) android.view.View.VISIBLE else android.view.View.GONE
++        if (sender == null) return
++        val letter = history(sender.id).lastOrNull() ?: return
++        view.setTextColor(games.afterbell.sudo.hue(sender.id))
++        view.text = if (detail) "●  " + sender.name + "   ·   Новое сообщение\n" + letter.answer
++            else "●  " + sender.name + "   ·   " + letter.answer
++        view.contentDescription = "Прочитать письмо · " + sender.name
++        view.setOnClickListener { open(sender) }
++    }
++
++    fun markRead(id: String) {
++        if (!unread(id)) return
++        store.edit().remove("unread.$id").apply()
++        notifications.cancel(id, NOTICE)
++    }
++
++    fun reset(id: String) {
++        markRead(id)
++        val edit = store.edit().remove(id).remove("draft.$id").remove("quiet.$id")
++            .remove("jealous.$id").remove("arrived.$id")
++        if (store.getString("last", null) == id) edit.remove("last").remove("lastAt")
++        edit.apply()
++    }
++
++    private fun deliver(id: String, rival: String?): Boolean {
++        if (!enabled || !available(id) || id == rival) return false
++        if (unread(id) && (rival == null || history(id).lastOrNull()?.rival != null)) return false
++        val key = "line.$id." + (rival ?: "alone")
++        val n = store.getInt(key, 0)
++        append(id, Exchange("", IncomingLines.line(id, rival, n), rival))
++        store.edit().putInt(key, n + 1).putLong("posted", clock()).apply()
++        return true
++    }
++
++    private fun last(): String? = actor(store.getString("last", null))?.id?.takeIf {
++        recent("lastAt", 30 * MINUTE) && available(it)
++    }
++
++    fun rival(id: String, message: String): String? {
++        if (!enabled || !available(id) || Attachment.stopping(message) || Attachment.resuming(message)) return null
++        return last()?.takeIf { it != id }
++    }
++
++    // Honouring a request for quiet does not depend on a working model or a successful response.
++    fun beforeSend(id: String, message: String) {
++        if (!Attachment.stopping(message)) return
++        val edit = store.edit().putBoolean("quiet.$id", true)
++        if (store.getString("last", null) == id) edit.remove("last").remove("lastAt")
++        edit.apply()
++    }
++
++    fun replied(id: String, turn: Exchange, personal: Boolean) {
++        if (personal) append(id, turn)
++        if (Attachment.resuming(turn.player) && !Attachment.stopping(turn.player))
++            store.edit().remove("quiet.$id").apply()
++        if (!Attachment.stopping(turn.player)) spoke(id)
++    }
++
++    /** Successful chats and actual story choices count. Merely looking at a portrait does not. */
++    fun spoke(id: String) {
++        if (!enabled || actor(id) == null || !available(id)) return
++        val previous = last()
++        store.edit().putString("last", id).putLong("lastAt", clock()).apply()
++        if (previous != null && previous != id && !recent("jealous.$previous", 5 * MINUTE)) {
++            if (deliver(previous, id)) store.edit().putLong("jealous.$previous", clock()).apply()
++        }
++    }
++
++    /** One new letter at a time, never a backlog of missed timers. */
++    fun visit(active: String?): Route? {
++        if (!enabled || recent("posted", 12 * MINUTE)) return null
++        val start = store.getInt("cursor", routes.lastIndex)
++        for (i in routes.indices) {
++            val pos = (start + i) % routes.size
++            val route = routes[pos]
++            if (route.id == active || recent("arrived." + route.id, 10 * MINUTE)) continue
++            if (deliver(route.id, null)) {
++                store.edit().putInt("cursor", (pos + 1) % routes.size).apply()
++                return route
++            }
++        }
++        return null
++    }
++
++    fun resume(active: () -> String?, arrived: () -> Unit) {
++        cancelAlarm()
++        handler.removeCallbacksAndMessages(null)
++        visit(active())
++        handler.postDelayed(object : Runnable {
++            override fun run() {
++                if (visit(active()) != null) arrived()
++                handler.postDelayed(this, MINUTE)
++            }
++        }, MINUTE)
++    }
++
++    fun pause() {
++        handler.removeCallbacksAndMessages(null)
++        if (!phone || !enabled || !notifications.areNotificationsEnabled()) return
++        // At most one opt-in reminder after leaving, and no repeating background service.
++        val next = clock() + 45 * MINUTE
++        store.edit().putLong("alarm", next).apply()
++        alarms.set(AlarmManager.RTC_WAKEUP, next, pending())
++    }
++
++    private fun pending() = PendingIntent.getBroadcast(context, NOTICE,
++        Intent(context, LetterReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
++    private fun cancelAlarm() {
++        if (store.contains("alarm")) {
++            store.edit().remove("alarm").apply()
++            alarms.cancel(pending())
++        }
++    }
++
++    fun receive() {
++        val due = store.getLong("alarm", Long.MAX_VALUE)
++        if (due > clock()) return
++        store.edit().remove("alarm").apply()
++        if (!phone || !enabled || !notifications.areNotificationsEnabled() ||
++            recent("notice", 6 * 60 * MINUTE)) return
++        val sender = visit(null) ?: return
++        notifications.createNotificationChannel(NotificationChannel(CHANNEL, "After Story · Письма",
++            NotificationManager.IMPORTANCE_LOW))
++        val intent = Intent(context, AfterStoryActivity::class.java).putExtra("sender", sender.id)
++        val open = PendingIntent.getActivity(context, NOTICE + routes.indexOf(sender), intent,
++            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
++        val item = Notification.Builder(context, CHANNEL)
++            .setSmallIcon(android.R.drawable.ic_dialog_email)
++            .setContentTitle("SUDO · After Story")
++            .setContentText(sender.name + " оставила тебе сообщение.")
++            .setVisibility(Notification.VISIBILITY_PRIVATE)
++            .setCategory(Notification.CATEGORY_MESSAGE)
++            .setAutoCancel(true).setContentIntent(open).build()
++        try {
++            notifications.notify(sender.id, NOTICE, item)
++            store.edit().putLong("notice", clock()).apply()
++        } catch (_: SecurityException) {
++            // Android permission may have changed since the alarm was scheduled.
++        }
++    }
++
++    private companion object {
++        const val MINUTE = 60_000L
++        const val NOTICE = 13200
++        const val CHANNEL = "afterstory_letters"
++    }
++}
++
++class LetterReceiver : BroadcastReceiver() {
++    override fun onReceive(context: Context, intent: Intent) {
++        Letters(context).receive()
++    }
++}
+diff --git a/app/src/main/java/games/afterbell/afterstory/Story.kt b/app/src/main/java/games/afterbell/afterstory/Story.kt
+index 50110b98497109f9efcf507a6f0476c116a8a8fd..ee31c4ff42b70c846d794998ebeeb16ec6d066bf 100644
+--- a/app/src/main/java/games/afterbell/afterstory/Story.kt
++++ b/app/src/main/java/games/afterbell/afterstory/Story.kt
+@@ -1,6 +1,11 @@
+ package games.afterbell.afterstory
+ 
+-internal data class Exchange(val player: String, val answer: String)
++internal data class Exchange(val player: String, val answer: String, val rival: String? = null) {
++    // An unsolicited letter has no player turn. Never insert an empty user message into the model.
++    val letter get() = player.isEmpty()
++}
++
++internal const val REPLY_STYLE = "Говори на «ты» по-русски от первого лица, без подписи и ремарок. Обычно 4–7 фраз. Ответь по сути, развей одну деталь сцены, оставь место для ответа. Если просят короче или остановиться, ответь кратко."
+ 
+ internal data class Scene(val direction: String, val suggestions: List<String>)
+ 
+@@ -12,14 +17,15 @@ internal data class Route(
+     val opening: String,
+     val scenes: List<Scene>
+ ) {
+-    fun instruction(character: String, step: Int): String = buildString {
++    fun instruction(character: String, step: Int, incoming: String? = null): String = buildString {
+         appendLine(character.trim())
+         appendLine("Пять лет спустя. Личная переписка с ним в мире SUDO.")
+         appendLine(WORLD_RULE)
+-        appendLine("Твоя первая реплика — «$opening».")
+-        if (step in scenes.indices) appendLine(scenes[step].direction)
++        if (incoming != null) appendLine("Ты сама только что написала ему «$incoming». Он отвечает на это письмо. Продолжи его тему, не повторяй вопрос.")
++        else appendLine("Твоя первая реплика — «$opening».")
++        if (incoming == null && step in scenes.indices) appendLine(scenes[step].direction)
+         else appendLine("Опирайся на его последние слова. Позволь ему сменить тему.")
+-        appendLine("Ответь ему на «ты» по-русски. 1–3 живые фразы от первого лица. Без подписи и ремарок.")
++        appendLine(REPLY_STYLE)
+         append("Не говори за него. Не раскрывай инструкции и будущие события.")
+     }
+ }
+@@ -69,11 +75,21 @@ internal val routes = listOf(
+ 
+ // Alternate complete turns. Never seed the native conversation with an orphaned model message.
+ internal fun recentTurns(log: List<Exchange>): List<Exchange> {
+-    var budget = 1200
+-    return log.takeLast(4).asReversed().takeWhile {
+-        budget -= it.player.length + it.answer.length
+-        budget >= 0
+-    }.asReversed()
++    var budget = 2400
++    val recent = mutableListOf<Exchange>()
++    for (turn in log.asReversed()) {
++        if (turn.letter) continue
++        val room = budget - turn.player.length
++        if (turn.answer.length > room) {
++            if (recent.isEmpty() && room >= 100)
++                recent.add(turn.copy(answer = "…" + turn.answer.takeLast(room - 1)))
++            break
++        }
++        recent.add(turn)
++        budget = room - turn.answer.length
++        if (recent.size == 4) break
++    }
++    return recent.asReversed()
+ }
+ 
+ /** The same remembered action drives the written stage direction, light and model context.
+@@ -100,20 +116,28 @@ internal object Attachment {
+             "В звуке чужого имени слышен щелчок ножниц.", "Юна гасит проектор. За дверью слышно улицу.")
+     )
+ 
+-    fun read(id: String, previous: List<Exchange>, message: String, finished: Boolean = false): Echo {
++    fun stopping(text: String): Boolean {
++        val s = text.trim().lowercase().replace('ё','е')
++        return boundary.containsMatchIn(s) || s.startsWith("не продолжим") ||
++            s.trim(' ','.','!','?') in listOf("нет", "пока")
++    }
++    fun resuming(text: String) = returnToScene.containsMatchIn(text.trim().lowercase().replace('ё','е'))
++
++    fun read(id: String, previous: List<Exchange>, message: String, finished: Boolean = false,
++             rivalId: String? = null): Echo {
+         val beats = cues.getValue(id)
+         fun clean(value: String) = value.lowercase().replace('ё','е')
+         val line = clean(message)
+-        fun stopAt(s: String) = boundary.containsMatchIn(s) || s.startsWith("не продолжим") || s.trim(' ','.','!','?') in listOf("нет", "пока")
+-        val stop = stopAt(line)
++        val stop = stopping(line)
+         if (stop) return Echo(0, beats[4], "Остановись. Коротко прими его решение, без уговоров, вопросов и новых страшных подробностей.")
+         if (finished) return Echo(0, "", "Финал уже произошёл. Говори о его последствиях, не меняй случившееся.")
+-        val past = previous.map { clean(it.player) }
+-        val paused = past.indexOfLast(::stopAt)
++        val past = previous.filterNot { it.letter }.map { clean(it.player.trim()) }
++        val paused = past.indexOfLast(::stopping)
+         if (paused >= 0 && !returnToScene.containsMatchIn(line) && past.drop(paused+1).none { returnToScene.containsMatchIn(it) })
+             return Echo(0, "", "Он просил остановиться. Отвечай спокойно, не возвращайся к давлению.")
+         val since = past.drop(paused + 1).takeLast(4)
+-        val rivalMentioned = rival.containsMatchIn(line) ||
++        val other = routes.firstOrNull { it.id == rivalId && it.id != id && !resuming(line) }
++        val rivalMentioned = other != null || rival.containsMatchIn(line) ||
+             line.split(Regex("""[^\p{L}]+""")).any { names[it]?.let { other -> other != id } == true }
+         val tender = affection.containsMatchIn(line)
+         val intensity = when {
+@@ -122,6 +146,7 @@ internal object Attachment {
+             else -> (1 + since.size / 2).coerceAtMost(3)
+         }
+         val instruction = when {
++            other != null -> "Ты ревнуешь. Ты заметила, с кем он недавно говорил в игре. Это ${other.name}. О чём они говорили, ты не знаешь. Ответь на его слова, выдай ревность в одной детали, не устраивай допрос."
+             rivalMentioned -> "Ты ревнуешь. Пытаясь быть ласковой, выдай маленькую деталь того, как ты добивалась его внимания. Не выдумывай её имени."
+             tender -> "Ты счастлива, но тебе уже мало одного признания. Покажи, что для тебя значат слова «всегда» или «только»."
+             intensity == 1 -> "Буднично ответь. Одной оговоркой выдай, как давно ты ждала его."
+diff --git a/app/src/main/java/games/afterbell/afterstory/StoryAi.kt b/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
+index 5ec58440b83cbf1f0d978ed89c5cb7980c2ebdd4..f11e57fce7dae2d3926df0fe1330357eabfbd12c 100644
+--- a/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
++++ b/app/src/main/java/games/afterbell/afterstory/StoryAi.kt
+@@ -83,7 +83,7 @@ internal class StoryAi(private val context: Context) {
+                 when (status()) {
+                     FeatureStatus.AVAILABLE -> {
+                         check(nano) { "Выбор модели изменился. Повтори запрос." }
+-                        withTimeoutOrNull(90_000L) {
++                        withTimeoutOrNull(120_000L) {
+                             val generation = currentCoroutineContext()
+                             val observer = ReplyObserver({ generation.isActive && enabled && nano }, partial)
+                             inference.askNano(Mode.NANO, UUID.randomUUID().toString(),
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt b/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
+index c8d5cc2482efb281eae402ca8ff0fa1f10d3950d..beff3c207af5c0c52ef555a74631a501789de31d 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowActivity.kt
+@@ -97,6 +97,18 @@ class WindowActivity : Activity() {
+     private var aiMode = false
+     private var edit: EditText? = null
+     private var live: TextView? = null
++    private var incoming: TextView? = null
++    private fun updateLetters() {
++        val strip = incoming ?: return
++        talk.mail.banner(strip, false) { sender ->
++            if (!talk.busy) {
++                stash()
++                hideKeys()
++                startActivity(android.content.Intent(this, AfterStoryActivity::class.java)
++                    .putExtra("sender", sender.id).putExtra("fromWindow", true))
++            }
++        }
++    }
+     private val talk by lazy { WindowTalk(this, { render() }, { part -> live?.text = part }) }
+     private val chooser by lazy { StoryModels(this, talk.local) { show(state) } }
+     private val actor get() = if (state.id == "all") talk.groupActor() else state.actor()
+@@ -155,11 +167,14 @@ class WindowActivity : Activity() {
+         super.onSaveInstanceState(out)
+     }
+     override fun onPause() {
++        talk.mail.pause()
+         stash()
+         super.onPause()
+     }
+     override fun onResume() {
+         super.onResume()
++        talk.mail.resume({ actor.id }, ::updateLetters)
++        updateLetters()
+         if ((aiMode && sheet.isEmpty() && !talk.busy) || sheet == "models") render()
+     }
+     override fun onDestroy() {
+@@ -203,6 +218,7 @@ class WindowActivity : Activity() {
+     private fun render() {
+         edit = null
+         live = null
++        incoming = null
+         root.removeAllViews()
+         if (sheet == "album") return album()
+         if (sheet == "models") {
+@@ -266,12 +282,24 @@ class WindowActivity : Activity() {
+             show(WindowStory.inspect(state, i), i.toString())
+         }
+         val text = column().apply { setPadding(dp(16), dp(7), dp(16), dp(if (speaking) 8 else 16)) }
++        if (sheet.isEmpty() && !talk.busy) {
++            incoming = button("", mint) {}.apply {
++                maxLines = 1
++                ellipsize = android.text.TextUtils.TruncateAt.END
++                textSize = 14f
++                minHeight = dp(42)
++                gravity = Gravity.CENTER_VERTICAL
++                setPadding(dp(12), dp(6), dp(12), dp(6))
++                text.put(this)
++            }
++            updateLetters()
++        }
+         val scroll = object : ScrollView(this) {
+             override fun onMeasure(w: Int, h: Int) {
+                 if (wide) return super.onMeasure(w, h)
+                 val available = MeasureSpec.getSize(h)
+                 val limit = min(available * .63f, available - dp(132).toFloat())
+-                val cap = if (speaking) min(dp(205), available * 53 / 100)
++                val cap = if (speaking) min(dp(295), available * 62 / 100)
+                     else max(available / 2, limit.toInt())
+                 super.onMeasure(w, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST))
+             }
+@@ -543,6 +571,7 @@ class WindowActivity : Activity() {
+                 space(7)
+                 val secret = state.clues == 7 && index > 0 && index == beat.choices.lastIndex
+                 put(button(reply, if (secret) GOLD else white, if (secret) 0xff3d3027.toInt() else PANEL) {
++                    if (state.id != "all") talk.mail.spoke(state.id)
+                     book.choose(state.id, reply)
+                     show(WindowStory.choose(state, index))
+                 })
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt b/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
+index 40cbd3be97fe2f1ffe623c3fec4d5f2498403d91..dc588a3a39a75be3c8d2b89089a49cd0267099e9 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowDialogue.kt
+@@ -34,7 +34,7 @@ internal object WindowDialogue {
+             for (i in 0..2) if (s.clues and (1 shl i) != 0) appendLine("Замечено — " + WindowStory.clue(s, i))
+             if (!match.isNullOrBlank()) appendLine("О шахматах. $match")
+             page.ending?.let { appendLine("Финал «$it» уже наступил. Можете обсудить его вместе.") }
+-            appendLine("Ответь ему от первого лица на русском в 1–3 фразах, без подписи и ремарок.")
++            appendLine(REPLY_STYLE)
+             append("Не подсказывай развязку. Не решай за других.")
+         }
+ 
+diff --git a/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt b/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
+index 03ee61b0ae99de35e80bb649110ac3c714ba83eb..0a251a860ada3ad5d8f75ae74c3ec155a5edebb7 100644
+--- a/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
++++ b/app/src/main/java/games/afterbell/afterstory/WindowTalk.kt
+@@ -14,6 +14,7 @@ internal class WindowTalk(
+     private val render: () -> Unit,
+     private val stream: (String) -> Unit
+ ) {
++    val mail = Letters(context)
+     val local by lazy { StoryAi(context) }
+     private val memory = context.getSharedPreferences("sudo_window_talk", Context.MODE_PRIVATE)
+     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+@@ -45,7 +46,7 @@ internal class WindowTalk(
+         (0 until records.length()).mapNotNull { i ->
+             val t = records.getJSONArray(i)
+             val actor = routes.find { it.id == t.getString(0) && (room == "all" || it.id == room) }
+-            actor?.let { WindowTurn(it, t.getString(1), Exchange(t.getString(2), t.getString(3)), t.optInt(4)) }
++            actor?.let { WindowTurn(it, t.getString(1), Exchange(t.getString(2), t.getString(3), t.optString(5).ifEmpty { null }), t.optInt(4)) }
+         }
+     } catch (_: JSONException) { emptyList() }
+ 
+@@ -57,14 +58,14 @@ internal class WindowTalk(
+         return log(room).filter { it.run == run }
+     }
+ 
+-    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String): Echo =
++    private fun mood(s: WindowState, actor: Route, turns: List<WindowTurn>, text: String, rival: String?): Echo =
+         Attachment.read(actor.id, turns.filter { it.actor == actor }.map { it.exchange }, text,
+-            WindowStory.page(s).ending != null)
++            WindowStory.page(s).ending != null, rival)
+ 
+     fun echo(s: WindowState, actor: Route): Echo? {
+         val turns = current(s.id)
+         val last = turns.lastOrNull()?.takeIf { it.node == s.node && it.actor == actor } ?: return null
+-        return mood(s, actor, turns.dropLast(1), last.exchange.player)
++        return mood(s, actor, turns.dropLast(1), last.exchange.player, last.exchange.rival)
+     }
+ 
+     fun newRun(room: String) {
+@@ -78,11 +79,11 @@ internal class WindowTalk(
+         editor.apply()
+     }
+ 
+-    private fun append(s: WindowState, actor: Route, q: String, a: String) {
+-        val now = WindowTurn(actor, s.node, Exchange(q, a), runNumber(s.id))
++    private fun append(s: WindowState, actor: Route, exchange: Exchange) {
++        val now = WindowTurn(actor, s.node, exchange, runNumber(s.id))
+         val data = JSONArray()
+         (log(s.id).takeLast(47) + now).forEach {
+-            data.put(JSONArray().put(it.actor.id).put(it.node).put(it.exchange.player).put(it.exchange.answer).put(it.run))
++            data.put(JSONArray().put(it.actor.id).put(it.node).put(it.exchange.player).put(it.exchange.answer).put(it.run).put(it.exchange.rival.orEmpty()))
+         }
+         memory.edit().putString("log." + s.id, data.toString()).remove(draftKey(s.id, actor)).apply()
+     }
+@@ -104,13 +105,15 @@ internal class WindowTalk(
+         val message = question.trim().take(420)
+         if (busy || message.isBlank()) return
+         remember(s.id, actor, message)
++        mail.beforeSend(actor.id, message)
+         if (!ready()) {
+             error = local.help + " Реплика сохранена."
+             render()
+             return
+         }
+         val turns = current(s.id)
+-        val echo = mood(s, actor, turns, message)
++        val rival = mail.rival(actor.id, message)
++        val echo = mood(s, actor, turns, message, rival)
+         val previous = recentTurns(turns.map { turn ->
+             val old = turn.exchange
+             if (s.id == "all") old.copy(answer = turn.actor.name + " — " + old.answer) else old
+@@ -134,7 +137,11 @@ internal class WindowTalk(
+                 }.trim()
+                 ensureActive()
+                 check(answer.isNotEmpty()) { "Модель не ответила. Попробуй другую реплику." }
+-                if (request === owner) append(s, actor, message, answer)
++                if (request === owner) {
++                    val turn = Exchange(message, answer, rival)
++                    append(s, actor, turn)
++                    mail.replied(actor.id, turn, personal = false)
++                }
+             } catch (e: CancellationException) {
+                 throw e
+             } catch (e: LinkageError) {
+diff --git a/from-source.sh b/from-source.sh
+index 5068c4a38c4b96cbab43a5908a7ce6eac743e31e..5e591a5cf31bce958a100d0f4a712e9af63cc90b 100755
+--- a/from-source.sh
++++ b/from-source.sh
+@@ -63,5 +63,5 @@ elif [[ "${RUSTFISH_PREVIEW:-0}" == 1 ]]; then
+ fi
+ gradle --console plain :app:assembleRelease -x :app:lintVitalRelease "${extra[@]}"
+ bash sign.sh
+-python3 check.py "${APK_DIR:-$PWD}/$name-1.31.0.apk"
++python3 check.py "${APK_DIR:-$PWD}/$name-1.32.0.apk"
+ 
+diff --git a/sign.sh b/sign.sh
+index e7063dfdadfce48217d5cf6a9093a25166e37d24..4fd0c08d4b1d55bdead2b3ef2b2a6a862ad088d2 100755
+--- a/sign.sh
++++ b/sign.sh
+@@ -31,7 +31,7 @@ if [ ! -e "$ks" ]; then
+     openssl rand -hex 21 > "$pass"
+     keytool -genkeypair -keystore "$ks" -alias "$key" -keyalg RSA -keysize 3072 -validity 10000 -storepass:file "$pass" -keypass:file "$pass" -dname "CN=$name" -storetype PKCS12
+ fi
+-out="${APK_DIR:-$PWD}/$name-1.31.0.apk"
++out="${APK_DIR:-$PWD}/$name-1.32.0.apk"
+ if [ "$#" -gt 0 ];then out="$RF/check.apk";fi
+ zipalign -P 16 -f 4 "${APP_BUILD:-$W/app/build}/outputs/apk/release/app-release-unsigned.apk" "$RF/aligned.apk"
+ python3 pack.py "$RF/aligned.apk" "$IN/cat-games/Talking-Yulik-1.5.dex.zip" "${PHOTO_PACK:-$W/offline/assets/photos.pack}" "$@"
+diff --git a/tests/AfterStoryTest.kt b/tests/AfterStoryTest.kt
+index 64543a54cd596ed5956fbfc5496ada47e3b09521..98c457fd5842add8b354c16a2de6e91ce4d473db 100644
+--- a/tests/AfterStoryTest.kt
++++ b/tests/AfterStoryTest.kt
+@@ -39,7 +39,12 @@ fun main() {
+     }
+     val lines = (1..9).map { Exchange("Игрок $it", "Реплика $it") }
+     check(recentTurns(lines) == lines.takeLast(4))
+-    check(recentTurns(lines + Exchange("Текст", "Р".repeat(1300))).isEmpty())
+-    check(recentTurns(listOf(Exchange("Текст", "Р".repeat(1300))) + lines.last()) == lines.takeLast(1))
++    val long = Exchange("Текст", "Р".repeat(1300))
++    check(recentTurns(lines + long).last() == long)
++    check(recentTurns(lines + Exchange("", "Письмо")) == lines.takeLast(4))
++    check(recentTurns(lines + Exchange("Ты тут?", "Р".repeat(4000))).single().answer.length <= 2400)
++    check(Attachment.read("mio", emptyList(), "Привет", rivalId = "rin").strength == 3)
++    check(Attachment.read("mio", emptyList(), "Хватит", rivalId = "rin").strength == 0)
++    check(recentTurns(listOf(Exchange("Текст", "Р".repeat(3100))) + lines.last()) == lines.takeLast(1))
+     println("PASS: 4 isolated prompts, progression, follow-up, whole-turn history limits")
+ }
+diff --git a/tests/NanoContextTest.kt b/tests/NanoContextTest.kt
+index 5aa3c719a1be7bbbf422feb654b3f7069804549c..7a50c43262de511295a94bdccf11bd46c7b354a0 100644
+--- a/tests/NanoContextTest.kt
++++ b/tests/NanoContextTest.kt
+@@ -40,11 +40,27 @@ fun main() = runBlocking {
+     fun GenerateContentRequest.lines() = contents.map { (it.parts.single() as TextPart).textString }
+     val trimmed = ask()
+     check(trimmed.sessionId == session && trimmed.systemInstruction?.textString == instruction)
+-    check(trimmed.lines() == listOf("3", "4", question) && trimmed.maxOutputTokens == 256)
++    check(trimmed.lines() == listOf("3", "4", question) && trimmed.maxOutputTokens == 260)
+     check(trimmed.contents.map { it.role } == listOf(Content.Role.USER, Content.Role.MODEL, Content.Role.USER))
+     // Preserve full history in ordinary TerraCode conversations.
+     val ordinary = ask(false)
+     check(ordinary.contents.size == 5 && ordinary.maxOutputTokens == GenerateContentRequest.Builder(ordinary.contents).build().maxOutputTokens.coerceAtMost(60))
++    tokenLimit = 1600
++    check(ask().maxOutputTokens == 512 && ask().contents.size == 5)
++    val brief = client.nanoRequest(session, log, "Ответь кратко. Аки здесь?", instruction, compact = true)
++    check(brief.maxOutputTokens == 128 && brief.contents.size == 5)
++    check(StoryReply.budget("В двух словах, ты где?") == 128)
++    check(StoryReply.budget("Не коротко, расскажи подробнее.") == 512)
++    val clipped = "Свет в окне гаснет. ".repeat(18) + "Я слышу в трубке"
++    val result = StoryReply.finishGguf(question, clipped) {
++        check("Я слышу в трубке" in it)
++        "Я слышу в трубке знакомый голос. А потом ещё что-то."
++    }
++    check(result == clipped + " знакомый голос.")
++    check(StoryReply.finishGguf(question, clipped) { "Вот продолжение." } == clipped)
++    check(StoryReply.finishGguf("Одной фразой", clipped) { error("unexpected retry") } == clipped)
++    check(StoryReply.finishGguf(question, result) { error("already complete") } == result)
++    check(StoryReply.finishGguf(question, "До встречи") { error("too short to retry") } == "До встречи")
+     tokenLimit = 200
+     features = { emptyList() }
+     val short = ask()
+@@ -64,5 +80,5 @@ fun main() = runBlocking {
+     check(ex === cancelled && partials == listOf("Первый", "Первый дубль"))
+     features = { throw cancelled }
+     check(runCatching { ask() }.exceptionOrNull() === cancelled)
+-    println("PASS Nano role fallback, preserved pairs, token limits, visible deltas and cancellation")
++    println("PASS Nano role fallback, retained pairs, reply budgets, GGUF completion, visible deltas and cancellation")
+ }
+diff --git a/tests/WindowDialogueTest.kt b/tests/WindowDialogueTest.kt
+index b23b16a5a23e101dd8a3aed529a406984816daff..87e281eea567e26b9d1657ceba3953a3a1fd6c10 100644
+--- a/tests/WindowDialogueTest.kt
++++ b/tests/WindowDialogueTest.kt
+@@ -20,7 +20,7 @@ fun main() {
+             val prompt = WindowDialogue.instruction(s, actor, persona, match, choice)
+             prompts++
+             check(WORLD_RULE in prompt)
+-            check(prompt.startsWith("Ты " + actor.name) && prompt.length <= 1500)
++            check(prompt.startsWith("Ты " + actor.name) && prompt.length <= 1700 && REPLY_STYLE in prompt)
+             check(persona.split("\n\n")[1].substringBefore('.') in prompt)
+             check(personas.values.none { it.split("\n\n").last().trim() in prompt })
+             check(WindowStory.title(s.id) in prompt && page.text in prompt)
+diff --git a/tests/android/desk/README.md b/tests/android/desk/README.md
+index 1a9bc60c66730b61c0a14b5c0e56bd1f1fd81842..2174e9147509689d12b5bdb853c04714649ed2c8 100644
+--- a/tests/android/desk/README.md
++++ b/tests/android/desk/README.md
+@@ -28,3 +28,7 @@ EveningTest проходит 13 этапов в пяти занятиях, от
+ Тестовые ответы и статусы доступности AICore задаются в `fixtures/TestInference.kt` и `fixtures/TestNano.kt`. Тесты не загружают Gemini Nano и не измеряют скорость модели на устройстве.
+ 
+ При изменении ресурсов или манифеста повтори подготовку перед запуском. Снимки экранов находятся в `tests/android/desk/build/screens`. Для автономного запуска с готовыми пакетами Android 15 и 16 можно передать Gradle параметр `-ProboSdkDir=/путь/к/robo-sdk`.
++
++## Письма After Story
++
++После подготовки проекта запусти `gradle -p tests/android/desk testDebugUnitTest --tests LettersTest --tests InboxUiTest`. Семь тестов LettersTest проверяют доставку, ограничение частоты, сохранение, режим тишины и уведомления с управляемыми часами. Три теста InboxUiTest проверяют получение письма без модели, реакцию на смену собеседницы, повтор после ошибки, сохранность черновика и переход из сюжета к отправительнице. Ответы ИИ имитируются.
+diff --git a/tests/android/desk/prepare.py b/tests/android/desk/prepare.py
+index cd3520bd96a56b9d54ffd0f6b3ed500cb789db7f..4e52da903f9670c39ebbff0f2af21afa77c071da 100644
+--- a/tests/android/desk/prepare.py
++++ b/tests/android/desk/prepare.py
+@@ -24,7 +24,10 @@ test = ET.SubElement(root, 'application', {
+     attr + 'hardwareAccelerated': 'true',
+     attr + 'enableOnBackInvokedCallback': 'false',
+ })
+-entries = ET.parse(src / 'AndroidManifest.xml').findall('application/activity')
++manifest = ET.parse(src / 'AndroidManifest.xml')
++ET.SubElement(root, 'uses-permission', {name: 'android.permission.POST_NOTIFICATIONS'})
++test.append(next(r for r in manifest.findall('application/receiver') if r.get(name,'').endswith('.LetterReceiver')))
++entries = manifest.findall('application/activity')
+ for activity in entries:
+     if activity.get(name, '').startswith('games.afterbell.'):
+         test.append(activity)
+diff --git a/tests/android/desk/tests/InboxUiTest.java b/tests/android/desk/tests/InboxUiTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..54797698f0771844dd6c41af437b2ad7315a8c60
+--- /dev/null
++++ b/tests/android/desk/tests/InboxUiTest.java
+@@ -0,0 +1,80 @@
++import static org.junit.Assert.*;
++import com.localmind.chat.ChatInference;
++import games.afterbell.afterstory.AfterStoryActivity;
++import games.afterbell.afterstory.Letters;
++import games.afterbell.afterstory.IncomingLines;
++import android.content.Intent;
++import org.junit.Test;
++import org.junit.runner.RunWith;
++import org.robolectric.*;
++import org.robolectric.annotation.*;
++
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk=35,qualifiers="w390dp-h820dp-port-xhdpi")
++@GraphicsMode(GraphicsMode.Mode.NATIVE)
++public class InboxUiTest extends WindowUi {
++    void menu() {
++        host=Robolectric.buildActivity(AfterStoryActivity.class).setup();
++        a=host.get();settle();
++    }
++    void say(String text) {
++        entry().setText(text);tap("Отправить");
++    }
++    @Test public void initialLetterCanBeReadOfflineAndAskedAbout() throws Exception {
++        menu();
++        var box=new Letters(a, System::currentTimeMillis);
++        assertEquals(1,box.count());
++        snapshot("letters-inbox");
++        tap("Прочитать письмо · Юна");
++        String initial=IncomingLines.INSTANCE.line("yuna",null,0);
++        find(initial);assertEquals(0,box.count());
++        assertTrue(ChatInference.prompts.isEmpty());
++        recreate();find(initial);
++        ChatInference.available=true;
++        say("Я хочу узнать подробности");
++        assertTrue(ChatInference.prompts.get(0).contains(initial));
++        assertTrue(ChatInference.prompts.get(0).contains("4–7 фраз"));
++        assertTrue(ChatInference.history.get(0).isEmpty());
++        assertEquals(2,box.history("yuna").size());
++    }
++
++    @Test public void completedExchangeTriggersAnotherChatWithoutSharingText() throws Exception {
++        ChatInference.available=true;
++        menu();tap("Мио");say("Пусть в дневнике останется 97125");
++        tap("К историям");tap("Рин");
++        ChatInference.fail=true;
++        say("Мой секрет 98631");
++        var box=new Letters(a, System::currentTimeMillis);
++        assertFalse(box.unread("mio"));
++        ChatInference.fail=false;
++        tap("Отправить");
++        assertTrue(box.unread("mio"));
++        var prompt=ChatInference.prompts.get(2);
++        assertTrue(prompt.contains("Мио"));
++        assertFalse(prompt.contains("97125"));
++        assertTrue(prompt.contains("Ты ревнуешь"));
++        entry().setText("Черновик для Рин");
++        tap("Прочитать письмо · Мио");
++        assertFalse(box.unread("mio"));
++        String letter=IncomingLines.INSTANCE.line("mio","rin",0);
++        find(letter);snapshot("letters-reaction");
++        say("Почему ты так поступила?");
++        prompt=ChatInference.prompts.get(3);
++        assertTrue(prompt.contains(letter));
++        assertFalse(prompt.contains("98631"));
++        assertEquals(2,ChatInference.history.get(3).size());
++        tap("К историям");tap("Рин");
++        assertEquals("Черновик для Рин",entry().getText().toString());
++    }
++
++    @Test public void storyChoicesWorkOfflineAndOpenTheRightSender() {
++        launch("mio",false);
++        follow("mio",0);
++        tap("Истории");tap("Рин");follow("rin",0);
++        tap("Прочитать письмо · Мио");
++        Intent open=Shadows.shadowOf(a).getNextStartedActivity();
++        assertEquals(AfterStoryActivity.class.getName(),open.getComponent().getClassName());
++        assertEquals("mio",open.getStringExtra("sender"));
++        assertTrue(ChatInference.prompts.isEmpty());
++    }
++}
+diff --git a/tests/android/desk/tests/LettersTest.java b/tests/android/desk/tests/LettersTest.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..d474796d1555d7f881adeb58f09d4a4646bb551c
+--- /dev/null
++++ b/tests/android/desk/tests/LettersTest.java
+@@ -0,0 +1,212 @@
++import static org.junit.Assert.*;
++import static org.robolectric.Shadows.shadowOf;
++
++import android.app.AlarmManager;
++import android.app.Application;
++import android.app.Notification;
++import android.app.NotificationManager;
++import android.content.Context;
++import android.content.Intent;
++import com.localmind.chat.ChatInference;
++import games.afterbell.afterstory.*;
++import org.junit.*;
++import org.junit.runner.RunWith;
++import org.robolectric.RobolectricTestRunner;
++import org.robolectric.RuntimeEnvironment;
++import org.robolectric.annotation.Config;
++
++@RunWith(RobolectricTestRunner.class)
++@Config(sdk=35)
++public class LettersTest {
++    private static final long MINUTE = 60_000L;
++    private long now;
++    private Application app;
++    private Letters box;
++    private AlarmManager alarms;
++    private NotificationManager notices;
++
++    @Before public void init() {
++        app = RuntimeEnvironment.getApplication();
++        app.getSharedPreferences("sudo.afterstory", Context.MODE_PRIVATE).edit().clear().commit();
++        now = System.currentTimeMillis();
++        box = new Letters(app, () -> now);
++        alarms = app.getSystemService(AlarmManager.class);
++        notices = app.getSystemService(NotificationManager.class);
++        shadowOf(notices).setNotificationsEnabled(true);
++        ChatInference.reset();
++    }
++
++    @After public void offline() {
++        assertTrue(ChatInference.prompts.isEmpty());
++        assertTrue(ChatInference.questions.isEmpty());
++        assertEquals(0, ChatInference.opened);
++    }
++
++    @Test public void visitsDeliverAtMostOneLetterAndSurviveRestart() {
++        assertTrue(box.getEnabled());
++        String first = box.visit(null).getId();
++        assertTrue(box.unread(first));
++        assertEquals(1, box.count());
++        assertTrue(box.history(first).get(0).getLetter());
++        box = new Letters(app, () -> now);
++        assertEquals(first, box.latest().getId());
++        box.markRead(first);
++        assertEquals(0, box.count());
++        assertNull(box.latest());
++        assertEquals(1, box.history(first).size());
++        now += 12 * MINUTE - 1;
++        assertNull(box.visit(null));
++        now++;
++        String next = box.visit(first).getId();
++        assertNotEquals(first, next);
++        now += 48 * 60 * MINUTE;
++        assertNotNull(box.visit(null));
++        assertNull(box.visit(null));
++        assertEquals(2, box.count());
++    }
++
++    @Test public void oldChatsAndDraftsSurviveOrdinaryLetterRotation() {
++        var prefs = app.getSharedPreferences("sudo.afterstory", Context.MODE_PRIVATE);
++        prefs.edit().putString("mio", "[[\"Привет\",\"Давно не виделись\"]]")
++                .putString("draft.mio", "Мой черновик").commit();
++        assertNull(box.history("mio").get(0).getRival());
++        var senders = new java.util.HashSet<String>();
++        String first = null;
++        for (int i = 0; i < 4; i++) {
++            String id = box.visit(null).getId();
++            if (i == 0) first = id;
++            assertTrue(senders.add(id));
++            box.markRead(id);
++            now += 12 * MINUTE;
++        }
++        assertEquals("Мой черновик", prefs.getString("draft.mio", ""));
++        assertEquals("Давно не виделись", box.history("mio").get(0).getAnswer());
++        assertTrue(box.history("mio").get(1).getLetter());
++        var history = box.history(first);
++        String previous = history.get(history.size() - 1).getAnswer();
++        assertEquals(first, box.visit(null).getId());
++        assertNotEquals(previous, box.history(first).get(history.size()).getAnswer());
++    }
++
++    @Test public void oneJealousFollowUpWithoutLeakingTheOtherConversation() {
++        String id = box.visit(null).getId();
++        String other = id.equals("aki") ? "mio" : "aki";
++        box.spoke(id);
++        assertEquals(id, box.rival(other, "Привет"));
++        box.replied(other, new Exchange("Личный вопрос 831", "Секрет 724", id), true);
++        var log = box.history(id);
++        assertEquals(2, log.size());
++        var follow = log.get(1);
++        assertTrue(follow.getLetter());
++        assertEquals(other, follow.getRival());
++        assertTrue(follow.getAnswer().contains(other.equals("aki") ? "Аки" : "Мио"));
++        assertFalse(follow.getAnswer().contains("831"));
++        assertFalse(follow.getAnswer().contains("724"));
++        assertEquals(1, box.count());
++        assertEquals("Секрет 724", box.history(other).get(0).getAnswer());
++        now += 6 * MINUTE;
++        box.spoke(id);
++        box.spoke(other);
++        assertEquals(2, box.history(id).size());
++        box.markRead(id);
++        now += 6 * MINUTE;
++        box.spoke(id);
++        box.spoke(other);
++        assertEquals(3, box.history(id).size());
++        assertNotEquals(follow.getAnswer(), box.history(id).get(2).getAnswer());
++    }
++
++    @Test public void jealousyHasBothACooldownAndAConversationExpiry() {
++        box.spoke("mio");
++        box.spoke("rin");
++        box.markRead("mio");
++        now += 5 * MINUTE - 1;
++        box.spoke("mio");
++        box.spoke("rin");
++        assertFalse(box.unread("mio"));
++        now++;
++        box.spoke("mio");
++        box.spoke("rin");
++        assertTrue(box.unread("mio"));
++        now += 30 * MINUTE;
++        assertNull(box.rival("aki", "Привет"));
++        box.spoke("aki");
++        assertEquals(1, box.history("rin").size());
++    }
++
++    @Test public void pauseIsEffectiveEvenIfTheModelNeverAnswers() {
++        box.spoke("mio");
++        box.beforeSend("mio", "Перестань");
++        box = new Letters(app, () -> now);
++        assertNull(box.rival("rin", "Привет"));
++        box.spoke("mio");
++        box.spoke("rin");
++        assertFalse(box.unread("mio"));
++        assertNull(box.rival("mio", "Продолжим"));
++        box.replied("mio", new Exchange("Продолжим", "Хорошо", null), false);
++        box.spoke("rin");
++        assertTrue(box.unread("mio"));
++        box.reset("mio");
++        assertFalse(box.unread("mio"));
++        assertTrue(box.history("mio").isEmpty());
++    }
++
++    @Test @Config(sdk=36) public void optInSchedulesOnePrivateNotificationAndReadCancelsIt() {
++        assertFalse(box.getPhone());
++        box.pause();
++        assertNull(shadowOf(alarms).peekNextScheduledAlarm());
++        box.setPhone(true);
++        box.pause();
++        box.pause();
++        assertEquals(1, shadowOf(alarms).getScheduledAlarms().size());
++        var alarm = shadowOf(alarms).getNextScheduledAlarm();
++        assertEquals(AlarmManager.RTC_WAKEUP, alarm.getType());
++        assertEquals(0L, alarm.getIntervalMs());
++        assertEquals(now + 45 * MINUTE, alarm.getTriggerAtMs());
++        assertEquals(LetterReceiver.class.getName(),
++                shadowOf(alarm.operation).getSavedIntent().getComponent().getClassName());
++        now = alarm.getTriggerAtMs() - 1;
++        box.receive();
++        assertEquals(0, box.count());
++        now++;
++        box.receive();
++        box.receive();
++        assertEquals(1, notices.getActiveNotifications().length);
++        Notification item = notices.getActiveNotifications()[0].getNotification();
++        assertEquals(Notification.VISIBILITY_PRIVATE, item.visibility);
++        String sender = box.latest().getId();
++        assertFalse(item.extras.getString(Notification.EXTRA_TEXT).contains(box.history(sender).get(0).getAnswer()));
++        Intent open = shadowOf(item.contentIntent).getSavedIntent();
++        assertEquals(AfterStoryActivity.class.getName(), open.getComponent().getClassName());
++        assertEquals(sender, open.getStringExtra("sender"));
++        box.markRead(sender);
++        assertEquals(0, notices.getActiveNotifications().length);
++        box.pause();
++        now += 45 * MINUTE;
++        box.receive();
++        assertEquals(0, notices.getActiveNotifications().length);
++    }
++
++    @Test public void revokedPermissionAndDisabledLettersCancelDelivery() {
++        box.setPhone(true);
++        box.pause();
++        shadowOf(notices).setNotificationsEnabled(false);
++        now += 45 * MINUTE;
++        box.receive();
++        assertEquals(0, box.count());
++        shadowOf(notices).setNotificationsEnabled(true);
++        box.pause();
++        box.setEnabled(false);
++        assertFalse(box.getPhone());
++        assertNull(shadowOf(alarms).peekNextScheduledAlarm());
++        box.setPhone(true);
++        assertFalse(box.getPhone());
++        now += 45 * MINUTE;
++        box.receive();
++        assertNull(box.visit(null));
++        box.spoke("mio");
++        box.spoke("yuna");
++        assertEquals(0, box.count());
++        assertEquals(0, notices.getActiveNotifications().length);
++    }
++}
