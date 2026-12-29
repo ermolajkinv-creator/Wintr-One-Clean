@@ -1,0 +1,35 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Rustfish</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><button data-do="back" data-i="back" aria-label="Назад"></button><b id="brand"><svg viewBox="0 0 42 36"><path fill="currentColor" d="M1 7L13 14Q23 3 39 15L41 18Q27 33 12 22L2 30L5 18Z"/><path fill="#13161c" d="M28 9Q19 19 29 28Q14 19 28 9"/><circle cx="33" cy="16" r="2" fill="#13161c"/></svg>Rustfish</b><div class="grow"></div><button data-do="practice" data-i="target" aria-label="Тренировка" id="openPractice"></button><button id="openTalk" data-do="talk" data-i="chat" aria-label="Чат с соперником" hidden></button><button data-do="sound" id="sound" aria-label="Звук"></button><button data-do="settings" data-i="settings" aria-label="Настройки"></button></header>
+<main>
+<section id="arena"><div class="seat" id="north"></div>
+<div id="board" aria-label="Шахматная доска"></div><div class="seat" id="south"></div></section>
+<section id="controls">
+<div id="line"><strong id="status">Загрузка…</strong><span id="counter"></span></div>
+<div id="strip"></div>
+<div id="play"><div hidden id="catHint" role="status"></div><button id="bubble" data-do="talk" hidden></button><div class="tools">
+<button data-do="undo"><i data-i="undo"></i>Отмена</button>
+<button data-do="hint"><i data-i="bulb"></i>Совет</button>
+<button data-do="flip"><i data-i="flip"></i>Поворот</button>
+<button data-do="bots"><i data-i="bot"></i>Боты</button>
+<button data-do="options"><i data-i="more"></i>Ещё</button>
+</div>
+<div class="pair"><button data-do="review" class="secondary"><i data-i="stats"></i>Разбор</button><button class="primary" data-do="bots" id="start"><i data-i="plus"></i>Новая партия</button></div></div>
+<div id="review" hidden>
+<button data-do="analysis" id="analysis" class="secondary"><i data-i="stats"></i>Итоги и тренировка</button><div id="graph"></div><div id="advice"></div>
+<div class="pair"><button data-do="prev" data-i="left" aria-label="Прошлый ход"></button><button data-do="coach" class="primary"><i data-i="star"></i>LocalMind</button><button data-do="next" data-i="right" aria-label="Следующий ход"></button><button data-do="closeReview" data-i="x" aria-label="К игре"></button></div>
+</div>
+</section>
+</main>
+<section id="practice" hidden aria-label="Шахматный тренажёр">
+ <div id="drillHeader"><button data-do="endDrill" data-i="back" aria-label="Вернуться к партии"></button><b id="drillTitle"></b><span class="grow"></span><button data-do="practice" data-i="list" aria-label="Выбрать задание"></button></div>
+ <div id="drillBoard" aria-label="Доска тренажёра"></div>
+ <div id="drillPanel"></div>
+</section>
+<div id="modal" hidden><section id="sheet" role="dialog" aria-modal="true"><div id="head"><h2 id="caption"></h2><button data-i="x" data-do="dismiss" aria-label="Закрыть"></button></div><div id="body"></div></section></div>
+<div id="snack" hidden></div>
+<script src="art.js"></script><script src="play.js"></script><script src="club.js"></script><script src="kotiki.js"></script><script src="talk.js"></script><script src="practice.js"></script><script src="report.js"></script>
+</body></html>

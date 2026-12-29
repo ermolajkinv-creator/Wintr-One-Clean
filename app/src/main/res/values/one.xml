@@ -1,0 +1,10 @@
+<resources>
+<string name="app_name">Котики</string>
+<style name="OneTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#101117</item>
+    <item name="android:colorAccent">#BCB1FF</item>
+    <item name="android:navigationBarColor">#101117</item>
+    <item name="android:statusBarColor">#101117</item>
+    <item name="android:windowLightStatusBar">false</item>
+</style>
+</resources>

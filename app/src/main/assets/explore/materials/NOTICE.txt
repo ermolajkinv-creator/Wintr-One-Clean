@@ -1,0 +1,11 @@
+CC0 1.0 assets downloaded from Poly Haven, https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+Unmodified 1k diffuse textures (JPG) and 1k HDR environment maps.
+https://polyhaven.com/a/asphalt_02
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/brick_wall_001
+https://polyhaven.com/a/concrete_tile_facade
+https://polyhaven.com/a/rectangular_paving
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/qwantani_night_puresky
+https://polyhaven.com/a/qwantani_dusk_1_puresky

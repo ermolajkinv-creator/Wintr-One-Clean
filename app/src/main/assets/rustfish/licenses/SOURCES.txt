@@ -1,0 +1,82 @@
+Wintr One · Independent UCI executables for Android ARM64
+
+Stockfish 19 © Stockfish developers, GPL v3 (see GPL-3.0.txt)
+Original unmodified executable from the upstream stockfish-android-arm64-universal archive.
+Complete corresponding source, build scripts and authors:
+https://github.com/official-stockfish/Stockfish/tree/sf_19
+https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+NNUE networks (names selected by src/evaluate.h and the upstream build):
+https://github.com/official-stockfish/networks
+
+PlentyChess 8.0.0 © Yoshie2000 and contributors, GPL v3 (see GPL-3.0.txt)
+Original unmodified PlentyChess-8.0.0-android-neon.
+Corresponding source, network.txt (0178r), download and compilation instructions:
+https://github.com/Yoshie2000/PlentyChess/tree/b-v8.0.0
+https://github.com/Yoshie2000/PlentyChess/releases/tag/b-v8.0.0
+
+Reckless 0.9.0 © Arseniy Surkov, Shahin M. Shahin and Styx, AGPL v3
+(see AGPL-3.0.txt). Corresponding source and network:
+https://github.com/codedeliveryservice/Reckless/tree/v0.9.0
+https://github.com/codedeliveryservice/RecklessNetworks/releases/download/networks/v54-5478683c.nnue
+https://crates.io/crates/libc/0.2.175
+Wintr One 1.10.0 packaging changes to build manifest, 2026-12-19:
+Syzygy disabled, omit its build dependencies cc and bindgen, use local libc 0.2.175.
+Engine source code and network are unchanged. Rust 1.100.1, Android NDK r28c.
+Source retrieval, checksums and build instructions for all three engines:
+https://github.com/ermolajkinv-creator/Wintr-One/blob/v1.10.0/tools/engines.sh
+
+Rustfish communicates with the separate programs by UCI over standard I/O.
+Torch is not distributed with this app.
+
+Wintr One 1.11.0 · additional ARM64 engines · 2026-12-19
+Sources, pinned network downloads, exact port patches and dependency locks:
+https://github.com/ermolajkinv-creator/Wintr-One/tree/v1.12.0/tools/uci
+Run bash tools/engines.sh from the Wintr One source tree (Linux x86_64,
+NDK r28c, Rust 1.100.1, aarch64-linux-android, patch, curl, tar, unzip).
+
+Berserk 14 © Jay Honnold and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/jhonnold/berserk/tree/14
+https://github.com/jhonnold/berserk-networks/releases/download/networks/berserk-9b84c340af7e.nn
+No changes to the engine sources.
+
+Obsidian 16.0 © Gabriele Lombardo and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/gab8192/Obsidian/tree/v16.0
+https://github.com/gab8192/Obsidian-nets/releases/download/nets/net87perm.bin
+Wintr ARM64 port uses SIMDe v0.8.2 (SIMDe.txt) and aligned_alloc/free.
+https://github.com/simd-everywhere/simde/tree/v0.8.2
+
+Viridithas 20.0.0 © Cosmo Bobak · MIT (Viridithas.txt)
+https://github.com/cosmobobak/viridithas/tree/v20.0.0
+https://github.com/cosmobobak/viridithas-networks/releases/download/v109/sandhi-s2-b200.nnue.zst
+Wintr ARM64 port restores local alignment and replaces SDOT with baseline NEON.
+
+Cinder 0.6.1 © Bruno Dutra · GPLv3 (GPL-3.0.txt)
+https://github.com/brunocodutra/cinder/tree/v0.6.1
+Unmodified Cinder sources. bytemuck 1.25.2 portable SIMD trait bounds
+updated for Rust 1.100 (bytemuck.txt). https://crates.io/crates/bytemuck/1.25.2
+
+Leela Chess Zero 0.32.1 © LCZero Authors · GPLv3 (GPL-3.0.txt)
+https://github.com/LeelaChessZero/lc0/tree/v0.32.1
+https://github.com/LeelaChessZero/lc0/releases/tag/v0.32.1
+Unmodified Android ARM64 executable and its embedded network, BLAS backend.
+
+Wintr One 1.12.0 · Android ARM64, NDK r28c, unmodified upstream sources.
+Source archives, network checksums and compilation commands:
+https://github.com/ermolajkinv-creator/Wintr-One/blob/v1.12.0/tools/uci/mobile.sh
+
+Koivisto 9.0 © Kim Kåhre, Finn Eggers and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/Luecx/Koivisto/tree/v9.0
+https://github.com/Luecx/KoivistoNetworks/tree/8cae81230c6bf36733a292ee7633602dfbbe9c49
+Embedded default.net from the v9.0 networks submodule.
+
+Ethereal 14.00 © Andrew Grant, Alayan, Laldon and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/AndyGrant/Ethereal/tree/v14.00
+Open classical evaluation (USE_NNUE=0).
+
+Weiss 2.0 © Terje Kirstihagen and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/TerjeKir/weiss/tree/v2.0
+
+Smallbrain 7.0.0 © Disservin and contributors · GPLv3 (GPL-3.0.txt)
+https://github.com/Disservin/Smallbrain/tree/7.0.0
+Embedded nn-dfb6dafd17fab88-380.nnue from the same source archive.
+Upstream reports a date-based dev identifier in its UCI handshake.

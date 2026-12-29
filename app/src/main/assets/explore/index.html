@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' blob: 'wasm-unsafe-eval';worker-src 'self' blob:;child-src blob:;object-src 'none';style-src 'self' 'unsafe-inline';font-src 'self' data:;connect-src 'self' https://tile.googleapis.com https://tiles.openfreemap.org https://s3.amazonaws.com https://photon.komoot.io https://api.panoramax.xyz blob: data:;img-src 'self' https://tile.googleapis.com https://panoramax.osm.tw https://nl.panoramax.xyz https://images.panoramax.osm.be https://panoramax.openstreetmap.es https://panoramax.ign.fr https://panoramax.openstreetmap.fr https://panoramax-storage-public-fast.s3.gra.perf.cloud.ovh.net blob: data:;base-uri 'none';frame-src 'none'">
+<title>WinterExplore</title><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="main.css"></head><body>
+<div id="atlas"></div><div id="flat" hidden></div><div id="street" hidden></div>
+<div id="geoScene" hidden></div>
+<div id="geoCredits" hidden><strong>Google Maps</strong><div id="geoSources"></div></div>
+<div id="vignette"></div>
+<div id="marker"><div><svg viewBox="0 0 40 40"><path fill="#112d38" d="M20 5 32 32 20 26 8 32Z"/></svg></div></div>
+<header><div class="brand"><svg viewBox="0 0 40 40"><path fill="#b5f87d" d="m1 11 8 1 5 14 4-9 4 9 3-7 8-3-10 21-5-9-5 9Z"/><path fill="#fff" d="m15 12 23-10-6 13-4-5Z"/></svg>Winter<span>Explore</span></div>
+<div id="info" class="glass"><button data-a="places" class="find"><i data-i="search"></i><div><b id="name">Нью-Йорк</b><small id="position">Манхэттен</small></div></button><button data-a="save" id="star" aria-label="Сохранить место"></button></div>
+</header>
+<div id="left"><button class="glass" id="googleButton" data-a="googleHub">Google</button>
+<button class="glass" id="altitude" data-a="altitude" hidden>1,7 м</button><button class="glass" data-a="photos" id="photos" aria-label="Улицы с фотосъёмкой">Фото</button><button class="pill glass" data-a="view" id="view">3D</button><button class="glass" id="undo" data-a="undo" hidden aria-label="Предыдущая точка"><i data-i="undo"></i></button></div>
+<div id="right"><button class="glass north" data-a="north" aria-label="На север"><small>С</small><svg viewBox="0 0 32 32" id="needle"><path fill="#ff936d" d="M16 0 23 16 16 13 9 16Z"/><path fill="white" d="M16 32 23 16 16 13 9 16Z"/></svg></button>
+<div class="glass zoom"><button data-a="in" aria-label="Приблизить"><i data-i="plus"></i></button><button data-a="out" aria-label="Отдалить"><i data-i="minus"></i></button></div></div>
+<div id="provider" hidden><div id="exthead"><button data-a="leave"><i data-i="back"></i> К карте</button><b id="providerName"></b><button data-a="launch" aria-label="В браузере"><i data-i="external"></i></button></div><div id="webport"></div><button id="take" data-a="take">Перенести центр в WinterExplore</button></div>
+<div id="player">
+ <div id="stick" role="button" aria-label="Джойстик для движения" hidden><div id="knob"></div></div>
+ <div class="travel"><button class="glass" id="speed" data-a="speed" hidden>×1</button><button id="walk" data-a="walk"><i data-i="walk"></i>Гулять в 3D</button></div>
+</div>
+<button id="walkSpot" data-a="cancelGoal" hidden></button>
+<button id="mini" class="glass" data-a="walk" aria-label="Открыть карту" hidden>
+ <canvas id="miniCanvas" width="216" height="216"></canvas>
+ <span id="dir"></span>
+</button>
+
+<button id="tip" class="glass" data-a="walk">Выбери улицу на карте</button>
+<button id="byline" data-a="copyright" hidden></button>
+<button id="credits" data-a="about">© OpenStreetMap · OpenFreeMap</button>
+<nav class="glass" id="dock"><button data-a="places"><i data-i="pin"></i>Места</button><button data-a="maps"><i data-i="layers"></i>Карты</button><button data-a="music"><i data-i="music"></i>Музыка</button><button data-a="chat"><i data-i="spark"></i>LocalMind</button></nav>
+<div id="shade" hidden></div><section id="sheet" class="glass" hidden><div id="handle"></div><div class="row heading"><h2 id="title"></h2><button class="round" data-a="close" aria-label="Закрыть"><i data-i="x"></i></button></div><div id="content"></div></section>
+<div id="toast" hidden></div>
+<script src="compat.js"></script><script src="samples.js"></script><script src="vendor/vec.js"></script><script src="vendor/maplibre-gl.js"></script><script src="atlas.js"></script><script src="scenery.js"></script><script src="projection.js"></script><script src="relief.js"></script><script src="architecture.js"></script><script src="vichuga.js"></script><script src="directory.js"></script><script src="streets.js"></script><script src="street.js"></script><script src="movement.js"></script><script src="app.js"></script><script src="photos.js"></script><script src="google.js"></script><script src="facades.js"></script><script src="companion.js"></script></body></html>

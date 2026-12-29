@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Wintru — примерка тем</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:#171c1b;color:#f2f0e9;font:16px/1.5 "Inter","Open Sans",system-ui,sans-serif}
+main{width:min(980px,100%);margin:auto;padding:30px clamp(18px,4vw,48px) 36px}
+header{display:flex;align-items:center;gap:12px;padding:0 0 20px;border-bottom:1px solid #35403c;font-size:26px;font-weight:700;letter-spacing:-1.3px}.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(130deg,#d4ffaa 0 34%,#709d77 35% 63%,#d4ffaa 64%);transform:rotate(-8deg)}
+.grid{display:grid;grid-template-columns: minmax(240px,1fr) minmax(285px,1fr);align-items:center;gap:clamp(20px,5vw,62px);padding-top:30px}
+.preview{display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#425048,#29342e 62%,#242c28);border:1px solid #3c493f;border-radius:26px;padding:23px 10px}
+.phone{isolation:isolate;position:relative;width:min(255px,100%);aspect-ratio:9/18.8;border:6px solid #171918;border-radius:35px;overflow:hidden;background:#584042;box-shadow:0 9px 23px #18201d80;color:white;font-size:13px;font-weight:700}
+.wall{position:absolute;inset:0;z-index:-3;background:
+radial-gradient(ellipse 75% 54% at 110% 100%,#1e4040 29%,#b1d1b3 52%,transparent 53%),
+radial-gradient(ellipse 90% 44% at 12% 16%,#30393f 22%,#626771 42%,#c09287 63%,#ffc3a0 82%,transparent 83%),
+linear-gradient(145deg,#544857 30%,#bb886f 55%,#eac39b 71%,#526e62 94%);}
+#wallImage{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-2}
+[hidden]{display:none!important}.bar{position:relative;height:39px;background:linear-gradient(#0006,transparent);display:flex;align-items:center;justify-content:space-between;padding:0 13px;text-shadow:0 1px 3px #000b;font-size:12px}
+#clock[data-place=center]{position:absolute;left:50%;transform:translateX(-50%)}#clock[data-place=right]{margin-left:auto;margin-right:6px}.cluster{display:flex;gap:4px;align-items:center;margin-left:auto}#clock[data-place=right]+.cluster{margin-left:0}.signal{display:flex;gap:1px;align-items:flex-end}.signal i{width:2px;background:#fff;border-radius:1px}.signal i:nth-child(1){height:3px}.signal i:nth-child(2){height:5px}.signal i:nth-child(3){height:7px}.signal i:nth-child(4){height:9px}
+.battery{height:11px;width:19px;border:1px solid #fffc;border-radius:3px;position:relative;background:linear-gradient(to right,#fff 0 72%,transparent 72%)}.battery:after{content:"";position:absolute;background:#fff9;width:2px;height:4px;right:-3px;top:2.4px;border-radius:0 2px 2px 0}
+#bar[data-battery=inside] .battery{width:23px;height:14px;background:#f4f4ef;border:0;color:#171c1b;text-shadow:none;font-size:10px;line-height:14px;text-align:center}#bar[data-battery=inside] .battery:before{content:"72"}#bar:not([data-battery=beside]) .percent{display:none}.percent{margin-left:2px}
+.gesture{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);height:4px;width:29%;background:white;border-radius:8px;box-shadow:0 0 3px #0006}
+.dock{position:absolute;bottom:31px;left:12px;right:12px;display:flex;gap:7px;justify-content:center;align-items:center}.dock img{width:clamp(27px,4vw,40px);height:40px;object-fit:contain;filter:drop-shadow(0 1px 3px #0004)}
+h1{font-size:clamp(32px,5vw,48px);letter-spacing:-.06em;line-height:1.04;margin:0 0 12px}.intro{margin:0 0 21px;color:#c1cbc4;max-width:38ch}.pick{display:inline-flex;align-items:center;gap:10px;background:#d9f9b9;color:#1d3022;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.pick:hover{background:#e6ffcb}.pick:before{content:"+";font:24px/1 system-ui}button:focus-visible,input:focus-visible+span{outline:2px solid #f1e0a4;outline-offset:3px}
+#status{color:#c3d6c6;font-size:13px;margin:12px 0 20px;overflow-wrap:anywhere;white-space:pre-line}#status.error{color:#ffc6a9}
+fieldset{border:0;border-top:1px solid #3c4740;padding:14px 0 18px;margin:0}legend{float:left;width:100%;padding:0 0 9px;font-size:15px;font-weight:650}.choices{display:flex;flex-wrap:wrap;gap:5px;clear:both}.choices label{cursor:pointer;position:relative}.choices input{position:absolute;opacity:0;width:1px;height:1px}.choices span{display:block;padding:7px 10px;border:1px solid #4a594e;border-radius:8px;color:#d4dcd4;font-size:14px}.choices input:checked+span{background:#344a39;border-color:#94b58b;color:#eff8e6}button.reset{background:transparent;color:#c5d6c6;border:0;border-bottom:1px solid #667d6c;padding:1px 0;cursor:pointer;font:inherit;font-size:13px}
+@media(max-width:650px){main{padding-top:16px}.grid{grid-template-columns:1fr;gap:24px;padding-top:18px}.preview{padding:12px}.phone{width:139px;aspect-ratio:9/16;border-width:4px;border-radius:23px}.bar{font-size:9px;padding:0 7px;height:24px}.dock{bottom:22px;gap:3px}.dock img{width:23px;height:23px}.settings{max-width:460px;width:100%;margin:auto}}
+</style></head>
+<body><main><header><span class="mark" aria-hidden="true"></span>Wintru</header><div class="grid">
+<div class="preview" aria-label="Макет телефона"><div class="phone"><div class="wall"></div><img id="wallImage" alt="Обои темы" hidden><div class="bar" id="bar" data-battery="beside"><span id="clock" data-place="left">20:59</span><span class="cluster"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span><i class="battery" aria-hidden="true"></i><span class="percent">72%</span></span></div><div class="dock" id="dock"></div><span class="gesture"></span></div></div>
+<section class="settings"><h1>Примерка тем</h1><p class="intro">Открой MTZ с компьютера и посмотри, как обои, иконки и строка состояния выглядят вместе.</p>
+<input id="file" type="file" accept=".mtz,.zip" hidden><button class="pick" id="choose" type="button">Открыть тему</button>
+<p aria-live="polite" id="status">На макете — встроенные обои.</p>
+<fieldset><legend>Положение часов</legend><div class="choices"><label><input type="radio" name="time" value="left" checked><span>Слева</span></label><label><input type="radio" name="time" value="center"><span>По центру</span></label><label><input type="radio" name="time" value="right"><span>Справа</span></label></div></fieldset>
+<fieldset><legend>Заряд батареи</legend><div class="choices"><label><input type="radio" name="battery" value="beside" checked><span>Процент рядом</span></label><label><input type="radio" name="battery" value="inside"><span>Внутри</span></label><label><input type="radio" name="battery" value="none"><span>Без процента</span></label></div></fieldset>
+<button type="button" class="reset" id="reset" hidden>Вернуть встроенные обои</button></section>
+</div></main>
+<script>/* Local reader for static MIUI theme resources; no theme code is interpreted. */
+(() => {
+  "use strict";
+
+  const MiB = 1024 * 1024;
+  const MAX_FILE = 64 * MiB;
+  const MAX_ENTRIES = 8192;
+  const MAX_ICONS = 96;
+  const MAX_ICON_PIXELS = 8 * MiB;
+  const decoder = new TextDecoder("utf-8");
+  const u16 = (v, p) => v.getUint16(p, true);
+  const u32 = (v, p) => v.getUint32(p, true);
+  const view = bytes => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const fail = message => { throw new Error(message); };
+  const broken = () => fail("Файл MTZ повреждён или имеет неподдерживаемый формат ZIP.");
+  const textAt = (b, p, text) => Array.from(text).every((c, i) => b[p + i] === c.charCodeAt(0));
+
+  const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+    for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+    return n >>> 0;
+  });
+
+  function checksum(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function archive(bytes, budget) {
+    const v = view(bytes);
+    let end = bytes.length - 22;
+    const floor = Math.max(0, end - 65535);
+    while (end >= floor &&
+           (u32(v, end) !== 0x06054b50 || end + 22 + u16(v, end + 20) !== bytes.length)) end--;
+    if (end < floor) broken();
+    const count = u16(v, end + 10);
+    if (u16(v, end + 4) || u16(v, end + 6) || u16(v, end + 8) !== count) broken();
+    const start = u32(v, end + 16), size = u32(v, end + 12);
+    if (start + size > end) broken();
+    if (count > budget.entries || size > 4 * MiB) fail("В теме слишком много записей ZIP.");
+    budget.entries -= count;
+    const files = [];
+    let p = start;
+    for (let i = 0; i < count; i++) {
+      if (p + 46 > start + size || u32(v, p) !== 0x02014b50) broken();
+      const namesize = u16(v, p + 28);
+      const next = p + 46 + namesize + u16(v, p + 30) + u16(v, p + 32);
+      if (next > start + size) broken();
+      if (namesize > 0 && namesize <= 512) {
+        const name = decoder.decode(bytes.subarray(p + 46, p + 46 + namesize));
+        if (!/[\\:\x00-\x1f]/.test(name) && !name.split("/").some(part => !part || part === "." || part === "..")) {
+          files.push({ name, path: name.toLowerCase(), flag: u16(v, p + 8), method: u16(v, p + 10),
+            crc: u32(v, p + 16), stored: u32(v, p + 20), length: u32(v, p + 24),
+            offset: u32(v, p + 42), nameAt: p + 46, namesize });
+        }
+      }
+      p = next;
+    }
+    if (p !== start + size) broken();
+
+    async function read(entry, limit) {
+      const { offset, length, stored, method, flag } = entry;
+      if (flag & 1) fail("Зашифрованные темы MTZ пока не поддерживаются.");
+      if (method !== 0 && method !== 8) fail("Тема использует неподдерживаемый метод сжатия.");
+      if (length > limit || length > budget.output || stored > budget.input) {
+        fail("Ресурсы темы превышают допустимый размер при распаковке.");
+      }
+      if (offset + 30 > start || u32(v, offset) !== 0x04034b50 ||
+          u16(v, offset + 8) !== method || u16(v, offset + 6) !== flag ||
+          u16(v, offset + 26) !== entry.namesize) broken();
+      const begin = offset + 30 + entry.namesize + u16(v, offset + 28);
+      if (begin + stored > start) broken();
+      for (let i = 0; i < entry.namesize; i++) {
+        if (bytes[entry.nameAt + i] !== bytes[offset + 30 + i]) broken();
+      }
+      budget.output -= length;
+      budget.input -= stored;
+      const compressed = bytes.subarray(begin, begin + stored);
+      let result;
+      if (method === 0) {
+        if (length !== stored) broken();
+        result = compressed;
+      } else {
+        let transform;
+        try { transform = new DecompressionStream("deflate-raw"); }
+        catch { fail("Для распаковки этой темы обнови Chrome, Firefox или Safari."); }
+        // Keep individual input writes small: malformed size fields must not
+        // cause an inflater to emit an entire ZIP bomb in a single transform.
+        let pos = 0;
+        const source = new ReadableStream({
+          pull(controller) {
+            if (pos >= compressed.length) { controller.close(); return; }
+            const n = Math.min(pos + 2048, compressed.length);
+            controller.enqueue(compressed.subarray(pos, n));
+            pos = n;
+          }
+        });
+        const reader = source.pipeThrough(transform).getReader();
+        result = new Uint8Array(length);
+        let used = 0;
+        try {
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (used + value.length > length) broken();
+            result.set(value, used);
+            used += value.length;
+          }
+        } catch {
+          await reader.cancel().catch(() => {});
+          broken();
+        } finally { reader.releaseLock(); }
+        if (used !== length) broken();
+      }
+      if (checksum(result) !== entry.crc) broken();
+      return result;
+    }
+    return { files, read };
+  }
+
+  // Read dimensions before handing any picture to the browser. Reject
+  // animated PNG/WebP and bound both each bitmap and all icon pixels together.
+  function bitmap(b) {
+    const n = b.length, v = view(b);
+    if (n >= 33 && b[0] === 137 && textAt(b, 1, "PNG\r\n\x1a\n") &&
+        v.getUint32(8) === 13 && textAt(b, 12, "IHDR")) {
+      const width = v.getUint32(16), height = v.getUint32(20);
+      let image = false;
+      for (let p = 8; p + 12 <= n;) {
+        const len = v.getUint32(p);
+        if (p + 12 + len > n || textAt(b, p + 4, "acTL") || textAt(b, p + 4, "fcTL")) return null;
+        if (textAt(b, p + 4, "IDAT")) image = true;
+        if (textAt(b, p + 4, "IEND")) return image && len === 0 ? ["image/png", width, height] : null;
+        p += 12 + len;
+      }
+    } else if (n > 12 && b[0] === 255 && b[1] === 216) {
+      let p = 2;
+      while (p + 4 <= n && b[p++] === 255) {
+        while (p < n && b[p] === 255) p++;
+        const kind = b[p++];
+        if (kind === 0xd9 || kind === 0xda || p + 2 > n) return null;
+        if (kind === 1 || (kind >= 0xd0 && kind <= 0xd7)) continue;
+        const size = v.getUint16(p);
+        if (size < 2 || p + size > n) return null;
+        if (kind >= 0xc0 && kind <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(kind)) {
+          return size >= 8 ? ["image/jpeg", v.getUint16(p + 5), v.getUint16(p + 3)] : null;
+        }
+        p += size;
+      }
+    } else if (n >= 26 && textAt(b, 0, "RIFF") && textAt(b, 8, "WEBP") && u32(v, 4) === n - 8) {
+      const u24 = p => b[p] + (b[p + 1] << 8) + (b[p + 2] << 16);
+      let canvas = null, picture = null;
+      for (let p = 12; p + 8 <= n;) {
+        const len = u32(v, p + 4), body = p + 8;
+        if (body + len > n) return null;
+        if (textAt(b, p, "ANIM") || textAt(b, p, "ANMF")) return null;
+        if (textAt(b, p, "VP8X")) {
+          if (canvas || len !== 10 || (b[body] & 2)) return null;
+          canvas = [1 + u24(body + 4), 1 + u24(body + 7)];
+        } else if (textAt(b, p, "VP8L") && len >= 5 && b[body] === 0x2f) {
+          if (picture) return null;
+          const bits = u32(v, body + 1);
+          picture = [1 + (bits & 16383), 1 + ((bits >>> 14) & 16383)];
+        } else if (textAt(b, p, "VP8 ") && len >= 10 &&
+                 b[body + 3] === 157 && b[body + 4] === 1 && b[body + 5] === 42) {
+          if (picture) return null;
+          picture = [u16(v, body + 6) & 16383, u16(v, body + 8) & 16383];
+        }
+        p = body + len + (len & 1);
+      }
+      if (picture && (!canvas || canvas.every((v, i) => v === picture[i]))) return ["image/webp", ...picture];
+    }
+    return null;
+  }
+
+  function themeTitle(bytes) {
+    const source = decoder.decode(bytes);
+    if (/<!(?:DOCTYPE|ENTITY)\b/i.test(source)) return "";
+    const doc = new DOMParser().parseFromString(source, "application/xml");
+    if (doc.getElementsByTagName("parsererror").length) return "";
+    const title = Array.from(doc.documentElement.children).find(el => /^(?:title|name)$/i.test(el.localName));
+    return (title?.textContent || "").replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, " ").trim().slice(0, 100);
+  }
+
+  // Icon modules normally store res/drawable-*/<Android package>.png.
+  // Some exporters unpack that module beneath icons/ in the outer MTZ.
+  function iconEntry(entry, nested) {
+    let path = entry.path;
+    if (!nested) {
+      if (!path.startsWith("icons/")) return false;
+      path = path.slice(6);
+    }
+    return /^(?:(?:res\/)?drawable(?:-[a-z0-9-]+)?\/|(?:res\/)?(?:icons|customized_icons)\/)?[^/]+\.(?:png|jpe?g|webp)$/.test(path) &&
+           !/\/(?:icon_(?:background|mask|pattern|border|cover)|icon_launcher_(?:background|foreground))\./.test("/" + path);
+  }
+
+  function wallpaperRank({ path }) {
+    if (/^wallpaper\/default_wallpaper(?:\.(?:png|jpe?g|webp))?$/.test(path)) return 0;
+    if (/^(?:wallpaper\/)?(?:home_wallpaper|wallpaper|default_wallpaper)\.(?:png|jpe?g|webp)$/.test(path)) return 1;
+    if (/^wallpaper\/[^/]+\.(?:png|jpe?g|webp)$/.test(path) && !path.includes("lock")) return 2;
+    return 3;
+  }
+
+  async function readWintruTheme(file) {
+    if (!file || typeof file.arrayBuffer !== "function" || !Number.isSafeInteger(file.size) || file.size < 22) {
+      fail("Выбери файл темы MIUI с расширением .mtz.");
+    }
+    if (file.size > MAX_FILE) fail("Файл темы должен быть не больше 64 МиБ.");
+    const budget = { output: 64 * MiB, input: 80 * MiB, entries: MAX_ENTRIES };
+    const data = new Uint8Array(await file.arrayBuffer());
+    if (data.length !== file.size) fail("Не удалось прочитать файл темы целиком.");
+    const outer = archive(data, budget);
+    const description = outer.files.find(e => e.path === "description.xml");
+    const fallback = String(file.name || "").replace(/\.mtz$/i, "").replace(/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/g, "").trim().slice(0, 100) || "Тема MIUI";
+    const name = description && description.length <= 64 * 1024 ? (themeTitle(await outer.read(description, 64 * 1024)) || fallback) : fallback;
+    let wallpaper = null;
+    const backdrops = outer.files.filter(e => wallpaperRank(e) < 3 && e.length <= 14 * MiB);
+    backdrops.sort((a, b) => wallpaperRank(a) - wallpaperRank(b));
+    for (const e of backdrops.slice(0, 6)) {
+      const bytes = await outer.read(e, 14 * MiB);
+      const picture = bitmap(bytes);
+      if (picture && picture[1] > 0 && picture[2] > 0 && Math.max(picture[1], picture[2]) <= 8192 &&
+          picture[1] * picture[2] <= 20 * MiB) {
+        wallpaper = new Blob([bytes], { type: picture[0] });
+        break;
+      }
+    }
+
+    const icons = [], seen = new Set();
+    let pixels = 0, attempts = 0;
+    async function loadIcons(zip, nested) {
+      const candidates = zip.files.filter(e => e.length <= 2 * MiB && iconEntry(e, nested));
+      // Package-specific icons provide useful matches ahead of generic artwork.
+      const packageFirst = e => /(?:^|\/)[a-z0-9_]+\.[a-z0-9_]+\.[^/]+\./i.test(e.path) ? 0 : 1;
+      candidates.sort((a, b) => packageFirst(a) - packageFirst(b));
+      for (const e of candidates) {
+        if (icons.length >= MAX_ICONS || attempts >= 256 || pixels >= MAX_ICON_PIXELS) break;
+        const label = e.name.split("/").pop().replace(/\.[^.]+$/, "");
+        if (!label || seen.has(label.toLowerCase())) continue;
+        attempts++;
+        const bytes = await zip.read(e, 2 * MiB);
+        const info = bitmap(bytes);
+        if (!info || info[1] < 1 || info[2] < 1 || Math.max(info[1], info[2]) > 1024 ||
+            pixels + info[1] * info[2] > MAX_ICON_PIXELS) continue;
+        pixels += info[1] * info[2];
+        seen.add(label.toLowerCase());
+        icons.push({ name: label, blob: new Blob([bytes], { type: info[0] }) });
+      }
+    }
+    await loadIcons(outer, false);
+    const module = outer.files.find(e => e.path === "icons" || e.path === "icons.zip");
+    if (module && icons.length < MAX_ICONS && attempts < 256) {
+      const bytes = await outer.read(module, 32 * MiB);
+      if (bytes[0] === 80 && bytes[1] === 75) await loadIcons(archive(bytes, budget), true);
+    }
+    if (!wallpaper && !icons.length) fail("В теме нет поддерживаемых статичных обоев или иконок PNG, JPEG или WebP.");
+    return { name, wallpaper, icons };
+  }
+
+  globalThis.readWintruTheme = readWintruTheme;
+})();
+</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const fileInput=byId('file'), statusLine=byId('status'), wallpaper=byId('wallImage'), dock=byId('dock'), reset=byId('reset');
+let generation=0, urls=[];
+function clearImages(){
+ wallpaper.hidden=true;
+ wallpaper.removeAttribute('src');
+ dock.replaceChildren();
+ for(const url of urls)URL.revokeObjectURL(url);
+ urls=[];
+}
+function setStatus(message,error=false){
+ statusLine.textContent=message;
+ statusLine.classList.toggle('error',error);
+}
+async function loadPicture(blob){
+ const url=URL.createObjectURL(blob);
+ const img=new Image();
+ img.src=url;
+ try{await img.decode();return {img,url};}
+ catch{URL.revokeObjectURL(url);return null;}
+}
+byId('choose').onclick=()=>fileInput.click();
+fileInput.onchange=async()=>{
+ const file=fileInput.files[0];fileInput.value='';
+ if(!file)return;
+ const token=++generation;
+ setStatus('Читаю тему…');
+ try{
+  const theme=await readWintruTheme(file);
+  if(token!==generation)return;
+  const [wall,icons]=await Promise.all([
+    theme.wallpaper?loadPicture(theme.wallpaper):null,
+    Promise.all(theme.icons.slice(0,4).map(async item=>({name:item.name,pic:await loadPicture(item.blob)})))
+  ]);
+  const loaded=icons.filter(item=>item.pic);
+  const nextUrls=[...(wall?[wall.url]:[]),...loaded.map(item=>item.pic.url)];
+  if(token!==generation){for(const u of nextUrls)URL.revokeObjectURL(u);return;}
+  if(!nextUrls.length)throw Error('В этой теме не нашлось подходящих статичных обоев или иконок.');
+  clearImages(); urls=nextUrls;
+  if(wall){wallpaper.src=wall.url;wallpaper.hidden=false;}
+  for(const item of loaded){item.pic.img.alt=item.name;dock.appendChild(item.pic.img);}
+  reset.hidden=false;
+  setStatus(theme.name+'\n'+[wall?'Обои темы':'Встроенные обои', 'Иконок на макете: '+loaded.length].join(' · '));
+ }catch(e){if(token===generation)setStatus(e.message || 'Не удалось прочитать тему.',true);}
+};
+reset.onclick=()=>{
+ generation++;clearImages();reset.hidden=true;setStatus('На макете — встроенные обои.');
+};
+for(const radio of document.querySelectorAll('input[type="radio"]')){
+ radio.addEventListener('change',()=>{
+   if(radio.name==='time')byId('clock').dataset.place=radio.value;
+   if(radio.name==='battery')byId('bar').dataset.battery=radio.value;
+ });
+}
+</script></body></html>
