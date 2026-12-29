@@ -12,7 +12,7 @@ sdkmanager 'emulator' 'platform-tools' 'system-images;android-34;google_apis;x86
 ```
 
 3. Путь к SDK определяется по `WINTR_ONE_SDK`, `~/.local/share/wintr-android-sdk`, `ANDROID_HOME`, `ANDROID_SDK_ROOT` или `~/Android/Sdk`. Профиль проверяет наличие ARM64 в списке поддерживаемых ABI при загрузке. Проверены Emulator 37.3.10 и образ API 34 ревизии 14. Новая ревизия образа может отличаться.
-4. Скачай [подписанный Wintr-One-1.13.0.apk](https://github.com/ermolajkinv-creator/Wintr-One/releases/tag/v1.13.0) в «Загрузки» или укажи его кнопкой «Выбрать APK». Для закрытого репозитория нужен вход в GitHub. Размер файла 1 078 971 167 байт. При установке сверяется SHA-256 `eae44e12374e9666a6bae8ba41ccaea9ef44f78a06115c6783e17c9096e65b6c`. Указатель Git LFS вместо APK не подходит.
+4. Скачай [подписанный Wintr-One-1.13.0.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/v1.13.0) в «Загрузки» или укажи его кнопкой «Выбрать APK». Размер файла 1 078 971 167 байт. При установке сверяется SHA-256 `eae44e12374e9666a6bae8ba41ccaea9ef44f78a06115c6783e17c9096e65b6c`. Указатель Git LFS вместо APK не подходит.
 5. Если хочешь установить и отдельную Desk из исходников, сначала выполни в корне проекта `bash desk/build.sh`. В готовом архиве для Linux APK Desk уже есть.
 6. В каталоге с этим файлом выполни `/usr/bin/python3 -I install.py` без sudo. Затем открой **Wintr One** в меню приложений. На первом запуске дождись загрузки Android и установки пакетов. SDK и полный APK в Linux-архив не входят.
 

@@ -12,7 +12,7 @@
 
 Установите подписанный APK поверх Wintr One 1.4, 1.5, 1.5.1, 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.10.0, 1.11.0 или 1.12.0. Для всех модулей нужен Android 9+ на ARM64. Модели LocalMind и прошивка iWinter в комплект не входят. Сохранения отдельного WinterExplore хранятся в его собственном профиле и автоматически не переносятся.
 
-**[Загрузить Android-версию 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One/releases/tag/v1.13.0)**
+**[Загрузить Android-версию 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/v1.13.0)**
 
 ## Rustfish 0.7.0
 
