@@ -99,7 +99,7 @@ kotlin -classpath build/before-tests games.afterbell.before.BeforeStoryTestKt
 
 # TerraOne Chess 1.23.0 · SUDO
 
-Патч для исходников [TerraOne Chess 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One/tree/terraone-chess-v1.21.0). Установленный пакет сохраняет имя `dev.wintr.suite.rustschool` при сборке с `-PrustfishPreview`. Изменения из отдельной разработки 1.22 в эту основу не входят.
+Патч для исходников [TerraOne Chess 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/tree/terraone-chess-v1.21.0). Установленный пакет сохраняет имя `dev.wintr.suite.rustschool` при сборке с `-PrustfishPreview`. Изменения из отдельной разработки 1.22 в эту основу не входят.
 
 ## Игры
 
@@ -128,7 +128,7 @@ java -cp build/tests dev.wintr.suite.SearchTest
 (cd tools/pc-delta && python3 -m unittest)
 ```
 
-Двоичный патч для компьютера принимает только [исходный APK 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One/blob/downloads/TerraOne-Chess-1.21.0.apk), проверяет его SHA-256 и восстанавливает неподписанный APK. Сам APK не меняется. Инструкция находится в README.txt внутри ZIP. Для мобильного TerraOne Patcher требуется отдельно подписанный .tpatch.
+Двоичный патч для компьютера принимает только [исходный APK 1.21.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.21.0/TerraOne-Chess-1.21.0.apk), проверяет его SHA-256 и восстанавливает неподписанный APK. Сам APK не меняется. Инструкция находится в README.txt внутри ZIP. Для мобильного TerraOne Patcher требуется отдельно подписанный .tpatch.
 
 ## TerraOne 1.21.0
 
@@ -160,7 +160,7 @@ TerraFont 1.0 используется в оболочке, экранах Compo
 * Интернет-режим подключается только по вашему выбору. Публичный MQTT-сервер EMQX видит IP, тему, объём и время сообщений. Снимки состояния шифруются на телефоне с помощью AES-GCM, соединение использует TLS. Храните код в секрете. Каждый, у кого он есть, может войти в комнату и влиять на общий прогресс. Для подключения нужны доступ к серверу и правильное время на устройствах. Доступность публичного сервера не гарантирована.
 * При сборке Gradle извлекает текстуры и Three.js из исходного автономного файла `app/src/main/legacy/Sever.html` в `sever/media.js`. Изменения игры вносятся в `app/src/main/assets/Sever.html` и `assets/sever/`. Модель лица основана на данных MediaPipe, лицензия в `assets/sever/NOTICE.txt`.
 
-[Предыдущая версия Wintr One 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One/blob/downloads/Wintr-One-1.18.0.apk?raw=true)
+[Предыдущая версия Wintr One 1.18.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.18.0/Wintr-One-1.18.0.apk)
 
 ## Котики в Rustfish
 
@@ -174,7 +174,7 @@ TerraFont 1.0 используется в оболочке, экранах Compo
 
 ## Перенос моделей из отдельного LocalMind
 
-1. Установите [LocalMind GPU 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One/blob/downloads/LocalMind-GPU-1.13.0.apk?raw=true) поверх отдельного LocalMind GPU. Удалять прежнее приложение не нужно. Если внутри него нет моделей, этот шаг можно пропустить.
+1. Установите [LocalMind GPU 1.13.0](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/v1.13.0/LocalMind-GPU-1.13.0.apk) поверх отдельного LocalMind GPU. Удалять прежнее приложение не нужно. Если внутри него нет моделей, этот шаг можно пропустить.
 2. В TerraOne откройте **LocalMind → Каталог Gallery → В LocalMind → Найти или импортировать файл → Из отдельного LocalMind**.
 3. В системном окне выберите **LocalMind GPU → Модели** через боковое меню, если папка не открылась сразу. Подтвердите доступ к папке.
 4. Нажмите на отдельный файл или **Импортировать все**. При пакетном импорте точные копии с тем же именем пропускаются, текущая модель чата не меняется.
