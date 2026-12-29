@@ -75,3 +75,9 @@
 Архив Source code на странице релиза содержит исходники. Для установки нужен файл APK.
 
 [К исходникам](https://github.com/ermolajkinv-creator/Wintr-One-Clean/tree/v1.1.0)
+
+- [TerraOne-Chess-1.24.0.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.24.0/TerraOne-Chess-1.24.0.apk)
+- [TerraOne-Chess-Preview-1.29.1.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.29.1/TerraOne-Chess-Preview-1.29.1.apk)
+- [TerraOne-Chess-Preview-1.30.0.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.30.0/TerraOne-Chess-Preview-1.30.0.apk)
+- [TerraOne-Chess-Preview-1.31.0.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.31.0/TerraOne-Chess-Preview-1.31.0.apk)
+- [TerraOne-Chess-Preview-1.32.0.apk](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/download/terraone-chess-v1.32.0/TerraOne-Chess-Preview-1.32.0.apk)

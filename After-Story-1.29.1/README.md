@@ -22,4 +22,4 @@
 
 Снимки сделаны в тестах Android с имитацией статусов и ответов модели. Если система сообщает, что Gemini Nano недоступна, можно подключить совместимую модель для GPU через TerraCode. Все сюжетные сцены, звонок и головоломки работают и без ИИ.
 
-[Перейти к релизу и загрузкам](https://github.com/ermolajkinv-creator/Wintr-One/releases/tag/terraone-chess-v1.29.1)
+[Перейти к релизу и загрузкам](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.29.1)

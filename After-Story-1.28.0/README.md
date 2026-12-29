@@ -28,4 +28,4 @@
 
 ## Файлы проекта
 
-[Исходники игры](https://github.com/ermolajkinv-creator/Wintr-One/tree/9a5eb8d2d225e19c2e7541f498cc8e9d9db986df) · [Исходники утилиты](../TerraOne-Local-1.28.0-sources.zip?raw=true) · [SHA-256](../TerraOne-1.28.0.sha256)
+[Исходники игры](https://github.com/ermolajkinv-creator/Wintr-One-Clean/tree/9a5eb8d2d225e19c2e7541f498cc8e9d9db986df) · [Исходники утилиты](../TerraOne-Local-1.28.0-sources.zip?raw=true) · [SHA-256](../TerraOne-1.28.0.sha256)

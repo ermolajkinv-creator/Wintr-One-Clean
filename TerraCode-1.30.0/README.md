@@ -13,7 +13,7 @@
 3. Нажми **Собрать .tpatch**. Открой сохранённый файл в **TerraOne Patcher 2** на том же устройстве и подтверди обновление.
 4. Если у тебя **TerraOne Chess · Тест**, установи полный APK «Тест» поверх предыдущего тестового. Сохранения у двух версий раздельные.
 
-[Открыть релиз и скачать файлы](https://github.com/ermolajkinv-creator/Wintr-One/releases/tag/terraone-chess-v1.30.0)
+[Открыть релиз и скачать файлы](https://github.com/ermolajkinv-creator/Wintr-One-Clean/releases/tag/terraone-chess-v1.30.0)
 
 ## Как запустить SUDO · Линия 02
 
