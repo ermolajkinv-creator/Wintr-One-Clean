@@ -1,5 +1,0 @@
-@import url("terra.css");
-body, button, input, select, textarea, h1, h2, h3, h4 {
-  font-family: TerraFont, system-ui, sans-serif !important;
-}
-pre, code, kbd { font-family: monospace; }
