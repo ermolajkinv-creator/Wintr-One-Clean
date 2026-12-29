@@ -1,6 +1,6 @@
 # TerraEmu 0.5.0
 
-[**Скачать APK · 12,7 МиБ**](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.5.0.apk?raw=true)  ·  [Полные исходники и зависимости](https://github.com/ermolajkinv-creator/Wintr-One/blob/terraemu/dist/TerraEmu-0.5.0-full-source.zip?raw=true)  ·  [SHA-256](dist/SHA256SUMS)
+[**Скачать APK · 12,7 МиБ**](https://github.com/ermolajkinv-creator/Wintr-One-Clean/blob/terraemu/dist/TerraEmu-0.5.0.apk?raw=true)  ·  [Полные исходники и зависимости](https://github.com/ermolajkinv-creator/Wintr-One-Clean/blob/terraemu/dist/TerraEmu-0.5.0-full-source.zip?raw=true)  ·  [SHA-256](dist/SHA256SUMS)
 
 <p>
   <img src="screenshots/create.png" width="216" alt="Выбор профиля TerraEmu">
