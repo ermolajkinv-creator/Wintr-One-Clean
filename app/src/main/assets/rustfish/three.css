@@ -1,0 +1,62 @@
+.wideThree{width:100%;margin:10px 0}
+body.inThree{margin:0;overflow:hidden;background:#10171e}
+body.inThree>:not(#three):not(script){display:none!important}
+#three{font:15px/1.35 system-ui,sans-serif;color:#f5f8fa;background:#10171e;position:fixed;inset:0;overflow:auto;user-select:none;--mint:#94ecc5;--dim:#a1b1bd;--tile:#1c2934;--w:min(100vw - 16px,640px,max(326px,125vh - 474px))}
+#three [hidden],#three[hidden]{display:none!important}
+#three *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+#three button{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;gap:7px;cursor:pointer;touch-action:manipulation;border:0;border-radius:13px;font:inherit;font-weight:650;color:inherit;background:transparent;padding:0}
+#three button:active{filter:brightness(.88)}
+#three button:disabled{opacity:.42}
+#three svg,#three img{display:block;width:21px;height:21px;pointer-events:none}
+#three .frame{width:min(100%,660px);margin:auto;padding:0 8px 18px}
+#three .top,#three .seat3,#three .summary,#three .legend,#three .tools3,#three .modes,#three .moves3{display:flex;align-items:center;gap:8px}
+#three .top{height:61px;padding:0 4px;border-bottom:1px solid #ffffff15}
+#three .top strong{font-size:22px;letter-spacing:-.7px}
+#three .top button{width:40px;height:42px}
+#three .mark svg{width:36px;height:36px}
+#three .top em{font-style:normal;color:var(--mint)}
+#three small{font-size:13px;font-weight:500;display:block;color:var(--dim)}
+#three .top small{margin-left:auto;background:var(--tile);padding:4px 10px;border-radius:8px;font-weight:bold}
+#three .arena{width:min(100%,var(--w));margin:auto}
+#three .seat3{height:clamp(41px,6.6vh,60px);padding:0 6px}
+#three .seat3 img{height:30px;width:30px;background:#95aaa9;border-radius:9px;padding:2px}
+#three .turn span{border-radius:50%;width:8px;height:8px;background:var(--mint);box-shadow:0 0 0 4px #94ecc51a;margin-left:4px}
+#three .grid3{display:grid;grid-template-columns:repeat(10,1fr);overflow:hidden;border-radius:10px;box-shadow:0 6px 20px #0003}
+#three .grid3 button{position:relative;aspect-ratio:1;border-radius:0;background:#f1e7cb;color:#48706a}
+#three .grid3 .dark{background:#65978b;color:#fff4d8}
+#three .grid3 .recent{background:#b3ca75}
+#three .grid3 .sel{background:#ffd479}
+#three .grid3 .danger{background:#f58170}
+#three .grid3 :is(svg,img){position:absolute;width:94%;height:94%;inset:3%}
+#three .grid3 :is(i,u){position:absolute;font:bold clamp(8px,2.1vw,12px) system-ui;text-decoration:none}
+#three i{top:0;left:2px}
+#three u{right:2px;bottom:0}
+#three :is(.capture,.target):after{content:'';position:absolute;border-radius:50%;background:#102e2a66;width:30%;height:30%}
+#three .capture:after{width:82%;height:82%;border:3px solid #ff8959;background:none}
+#three .panel3{padding:5px 6px}
+#three .modes{background:#080f16;padding:4px;border-radius:15px;color:var(--dim)}
+#three .modes button{height:39px;flex:1}
+#three .modes .on{background:#273c44;color:var(--mint)}
+#three .summary{justify-content:space-between;font-size:19px;margin:17px 2px 6px}
+#three .moves3{height:32px;overflow:auto;white-space:nowrap;color:var(--dim);font-size:14px;scrollbar-width:none}
+#three .moves3 span:last-child{color:var(--mint)}
+#three .tools3{margin:14px 0}
+#three .tools3 button{height:48px;flex:1;background:var(--tile);font-size:14px;gap:4px}
+#three .tools3 button:last-child{flex:1.35;background:var(--mint);color:#11261f}
+#three .legend{border-top:1px solid #ffffff18;padding-top:13px}
+#three .legend button{flex:1;text-align:left;justify-content:flex-start;font-size:14px}
+#three .legend svg{width:42px;height:42px;flex-shrink:0}
+#three .shade{position:fixed;inset:0;display:grid;place-items:center;background:#050d16ba;padding:14px;z-index:4}
+#three [role=dialog]{width:min(100%,420px);padding:20px;background:#1a2631;border-radius:24px;max-height:92vh;overflow:auto}
+#three h2{margin:0 0 15px}
+#three p{color:#d0dbe4;line-height:1.5}
+#three .promote{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#three .promote button{background:#729e91}
+#three .promote :is(img,svg){width:60px;height:60px}
+@media(max-width:370px){#three .tools3 button,#three .legend button{font-size:12px}#three .legend svg{width:30px}}
+@media(min-width:700px) and (orientation:landscape){
+ #three .frame{display:grid;grid-template-columns:min(54vw,100vh) 1fr;width:min(100%,1120px);gap:0 15px}
+ #three .arena{grid-area:1/1/3/2;width:100%}
+ #three .top{grid-column:2}
+ #three .panel3{min-width:0}
+}

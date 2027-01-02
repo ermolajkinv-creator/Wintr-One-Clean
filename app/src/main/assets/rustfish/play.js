@@ -365,6 +365,7 @@ function share(){
  send('share',{text:Object.keys(tags).map(k=>'['+k+' "'+tags[k]+'"]').join('\n')+'\n\n'+notation.map((s,i)=>(i%2?'':(1+i/2)+'. ')+s).join(' ')+' '+res})
 }
 function back(){
+ if(window.Three?.active())return Three.back();
  if(Practice.active())return $('modal').hidden?Practice.exit():dismiss();
  if(!$('modal').hidden&&$('modeSearch'))return coach();
  if(!$('modal').hidden&&$('catSearch'))return $('body').querySelector('[data-do="train:none"]')?coach():bots();
@@ -399,6 +400,7 @@ function act(k,v){
   report=[];resetCoach();snapshot();break;
  case 'hint':requestHint(false);break;
  case 'flip':flip=!flip;persist();draw();break;
+ case 'three':dismiss();Three.open();break;
  case 'options':other();break;case 'settings':settings();break;
  case 'games':games();break;
  case 'load':{

@@ -96,6 +96,7 @@ const Club=(()=>{
   const completed=rivals.length-remaining.length;
   const own=b=>row('pick:'+b.id,b.name,'Ур. '+b.level+' · '+b.note,portrait(b),player.id===b.id&&side!==2);
   sheet('Выбери соперника','<div class="clubActions">'+action('create','Создать бота','plus')+action('pick:duo','Вдвоём','human','secondary')+'</div>'+
+   action('three','Шахматы 3.0 · 10×8','star','secondary wideThree')+
    Kotiki.banner()+
    (custom.length?'<h3>Мои боты</h3><div class="list">'+custom.map(own).join('')+'</div>':'')+
    '<div class="clubIntro"><div class="grow"><b>Клуб Rustfish</b><small>Побеждено '+completed+' из '+rivals.length+'</small></div>'+
