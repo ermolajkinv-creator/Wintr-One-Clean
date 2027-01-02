@@ -15,6 +15,18 @@ with sync_playwright() as pw:
  p.reload();assert p.locator('.moves3 span').count()==2
  cmd('undo');cmd('duo');tap(77);tap(56);cmd('flip');cmd('help');cmd('cancel');cmd('plus');cmd('ok')
  cmd('infom');assert 'поменяться' in p.locator('.guide').inner_text();cmd('cancel')
+ # a2-a4 a7-a5: neither the board nor the history may offer a4xa5.
+ tap(60);tap(40);tap(10);tap(30);tap(40)
+ assert not p.locator('[data-square="30"].capture').count()
+ tap(30)
+ assert p.locator('.moves3 span').count()==2
+ assert 'чёрных' in p.locator('[data-square="30"]').get_attribute('aria-label')
+ p.evaluate('''const key="rustfish.three.v1"; const data=JSON.parse(localStorage.getItem(key)); data.history.push({i:40,j:30});localStorage.setItem(key,JSON.stringify(data))''')
+ p.reload();assert 'Партия восстановлена' in p.locator('[role=dialog]').inner_text()
+ cmd('cancel');assert p.locator('.moves3 span').count()==2
+ cmd('undo');tap(11);tap(31);tap(40);tap(31)
+ assert p.locator('.moves3 span').last.inner_text()=='a4×b5'
+ cmd('plus');cmd('ok')
  tap(64);assert p.locator('.swap').count()==4
  tap(74);assert '⇄' in p.locator('.moves3').inner_text()
  p.reload();assert 'Ферзь' in p.locator('[data-square="64"]').get_attribute('aria-label')

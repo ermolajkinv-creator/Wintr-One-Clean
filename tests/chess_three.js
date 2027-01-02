@@ -68,3 +68,25 @@ prom.powers=true;
 assert.equal(V.legal(prom).filter(m=>m.i===10).length,9);
 for(const t of 'THM')assert.equal(play(prom,10,0,t).b[0],t);
 console.log('Abilities OK');
+for(const turn of [1,-1]){
+ const from=turn===1?63:13,step=-10*turn;
+ const pawn=turn===1?'P':'p',enemy=turn===1?'r':'R';
+ const board=position({5:'k',75:'K',[from]:pawn});
+ board.turn=turn;
+ const one=from+step,two=one+step;
+ assert(can(board,from,one)&&can(board,from,two));
+ board.b[two]=enemy;
+ assert(can(board,from,one)&&!can(board,from,two));
+ board.b[two]='';
+ board.b[one]=enemy;
+ assert(!can(board,from,one)&&!can(board,from,two));
+ board.b[one+1]=enemy;
+ assert(can(board,from,one+1));
+ board.b[one]=pawn;
+ assert(!can(board,from,one)&&!can(board,from,two));
+ const last=turn===1?3:73;
+ const promotion=position({5:'k',75:'K',[last-step]:pawn,[last]:enemy,[last-1]:enemy});
+ promotion.turn=turn;
+ assert(!can(promotion,last-step,last)&&can(promotion,last-step,last-1));
+}
+console.log('Pawn captures OK');

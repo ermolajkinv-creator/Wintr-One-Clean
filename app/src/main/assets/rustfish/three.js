@@ -56,6 +56,7 @@ window.Three=(()=>{
   history.push(m);s=V.move(s,m);states.push(s);keys.push(V.key(s));selected=-1
  }
  function open(){
+  let rolledBack=false;
   reset();
   try{
    const data=JSON.parse(localStorage.getItem('rustfish.three.v1'));
@@ -65,12 +66,13 @@ window.Three=(()=>{
     if(!data.powers&&data.history.length)reset(false);
     for(const step of data.history){
      const m=V.legal(s).find(x=>x.i===step.i&&x.j===step.j&&x.promote===step.promote);
-     if(!m)break;
+     if(!m){rolledBack=true;break}
      push(m)
     }
    }
   }catch{reset()}
-  root.hidden=false;document.body.classList.add('inThree');closeDialog()
+  root.hidden=false;document.body.classList.add('inThree');closeDialog();
+  if(rolledBack)show('<h2>Партия восстановлена</h2><p>В записи есть ход, который нарушает правила. Игра вернулась к позиции перед ним. Последующие ходы отменены.</p>')
  }
  function back(){
   if(!shade.hidden)return closeDialog();

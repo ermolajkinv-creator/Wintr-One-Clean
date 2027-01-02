@@ -50,7 +50,15 @@ const Variant=(()=>{
     const j=pos(x+dx,y-d);
     if(j>=0&&(attack||b[j]||j===s.ep))add(j)
    }
-   if(!attack&&add(pos(x,y-d))&&y===(d===1?6:1))add(pos(x,y-2*d));
+   // Forward moves require vacant squares, including the double-step landing.
+   const one=pos(x,y-d);
+   if(!attack&&one>=0&&!b[one]){
+    out.push(one);
+    if(y===(d===1?6:1)){
+     const two=pos(x,y-2*d);
+     if(!b[two])out.push(two)
+    }
+   }
    return out
   }
   if('nac'.includes(t))for(const [dx,dy] of jumps)add(pos(x+dx,y+dy));
