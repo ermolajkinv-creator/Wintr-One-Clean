@@ -14,6 +14,15 @@ with sync_playwright() as pw:
  print(p.locator('.moves3').text_content())
  p.reload();assert p.locator('.moves3 span').count()==2
  cmd('undo');cmd('duo');tap(77);tap(56);cmd('flip');cmd('help');cmd('cancel');cmd('plus');cmd('ok')
+ cmd('infom');assert 'поменяться' in p.locator('.guide').inner_text();cmd('cancel')
+ tap(64);assert p.locator('.swap').count()==4
+ tap(74);assert '⇄' in p.locator('.moves3').inner_text()
+ p.reload();assert 'Ферзь' in p.locator('[data-square="64"]').get_attribute('aria-label')
+ cmd('undo');tap(71);tap(11);assert '×' in p.locator('.moves3').inner_text()
+ cmd('undo');tap(78);tap(58);cmd('undo')
+ p.evaluate('''localStorage.setItem("rustfish.three.v1",JSON.stringify({bot:false,flip:false,history:[{i:71,j:50}]}))''')
+ p.reload();assert 'Конь' in p.locator('[data-square="50"]').get_attribute('aria-label')
+ cmd('plus');cmd('ok');assert 'Пушка' in p.locator('[data-square="71"]').get_attribute('aria-label')
  for w,h in [(320,640),(412,900),(844,390)]:
   p.set_viewport_size(dict(width=w,height=h));print(p.locator('.grid3').bounding_box())
  p.route('**/cats/*',lambda r:r.fulfill(path='app/src/main/assets/rustfish/pieces/bp.svg'))

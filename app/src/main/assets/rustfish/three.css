@@ -60,3 +60,22 @@ body.inThree>:not(#three):not(script){display:none!important}
  #three .top{grid-column:2}
  #three .panel3{min-width:0}
 }
+#three .grid3 .swap{box-shadow:inset 0 0 0 3px #8f52df}
+#three .swap:after{content:'⇄';position:absolute;right:0;bottom:0;background:#6632ab;color:#fff;font:bold 13px/1.1 system-ui;padding:0 2px;border-radius:4px}
+#three .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#three .legend>small{grid-column:1/-1}
+#three .expanded{grid-template-columns:repeat(6,minmax(0,1fr))}
+#three .expanded button{grid-column:span 3}
+#three .expanded button:nth-child(-n+3){grid-column:span 2;flex-direction:column;text-align:center;gap:0;background:var(--tile);padding:5px 0 8px}
+#three .expanded button:nth-child(-n+3) small{font-size:11px}
+#three .legend button.picked{box-shadow:inset 0 0 0 2px var(--mint)}
+#three .guide{display:flex;align-items:center;gap:14px;border-top:1px solid #ffffff26}
+#three .guide svg{flex:none;width:52px;height:52px}
+#three .guide p{font-size:14px;line-height:1.45}
+#three .guide b{color:var(--mint)}
+#three .promote :is(img,svg){max-height:14vh}
+@media(max-height:840px) and (orientation:portrait){
+ #three .summary{margin-top:9px}
+ #three .tools3{margin:8px 0}
+ #three .legend{padding-top:8px}
+}
